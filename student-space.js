@@ -171,15 +171,8 @@
     try {
       const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(form, () => message(authStatus, 'Vérification anti-robot en cours… Si la case « Vérifiez que vous êtes humain » apparaît, cochez-la : l’envoi partira toute seule.')) : '';
       message(authStatus, 'Connexion…');
-      const email = form.elements.email.value.trim().toLowerCase(), password = form.elements.password.value;
-      try { await api.signIn(email, password, captchaToken); }
-      catch (error) {
-        // Clavier iPhone : la « ponctuation intelligente » transforme ' en ’, " en « », -- en —.
-        // Le mot de passe ne correspond alors plus : on réessaie une fois avec la ponctuation simple.
-        const plain = password.replace(/[‘’‚′]/g, "'").replace(/[“”„″«»]/g, '"').replace(/[–—]/g, '-').replace(/\u00a0/g, ' ');
-        if (plain === password || !/invalid_credentials|invalid login credentials/i.test(String(error.code) + error.message)) throw error;
-        await api.signIn(email, plain, captchaToken);
-      }
+      // Adresse mise en minuscules et ponctuation du téléphone corrigée par api.signIn (toutes les connexions).
+      await api.signIn(form.elements.email.value, form.elements.password.value, captchaToken);
       form.elements.password.value = '';
       await openDashboard();
     } catch (error) { message(authStatus, captchaMessage(error), true); }
