@@ -18,6 +18,25 @@
     finally { clearTimeout(timer); }
   }
 
+  // Messages du serveur de comptes traduits en français (le code d'erreur d'origine est conservé).
+  const MESSAGES_AUTH = {
+    invalid_credentials: 'Adresse e-mail ou mot de passe incorrect. Vérifiez l’adresse, puis le mot de passe avec « Afficher » (majuscules, apostrophes, remplissage automatique d’un ancien mot de passe).',
+    email_not_confirmed: 'Adresse e-mail pas encore confirmée : ouvrez le lien reçu par e-mail, puis reconnectez-vous.',
+    user_banned: 'Ce compte est suspendu. Contactez l’administrateur.',
+    user_not_found: 'Aucun compte ne correspond à cette adresse e-mail.',
+    user_already_exists: 'Un compte existe déjà avec cette adresse e-mail.',
+    email_exists: 'Un compte existe déjà avec cette adresse e-mail.',
+    email_address_invalid: 'Adresse e-mail non valide.',
+    weak_password: 'Mot de passe trop faible : choisissez-en un plus long.',
+    same_password: 'Le nouveau mot de passe doit être différent de l’ancien.',
+    signup_disabled: 'Les inscriptions sont fermées pour le moment.',
+    over_request_rate_limit: 'Trop de tentatives. Patientez quelques minutes, puis réessayez.',
+    over_email_send_rate_limit: 'Trop d’e-mails envoyés. Patientez une heure, puis réessayez.',
+    mfa_verification_failed: 'Code incorrect ou expiré. Saisissez le code affiché maintenant dans l’application Authenticator.',
+    mfa_challenge_expired: 'Le délai est dépassé : saisissez le nouveau code affiché dans l’application Authenticator.',
+    validation_failed: 'Informations incomplètes ou non valides.'
+  };
+  const MESSAGES_ANCIENS = { 'invalid login credentials': 'invalid_credentials', 'email not confirmed': 'email_not_confirmed' };
   async function decode(response) {
     let data;
     try { data = await response.json(); }
@@ -28,9 +47,11 @@
     if (!response.ok) {
       // Limite de Supabase atteinte (connexions trop nombreuses depuis le même réseau, ex. une salle de classe).
       const busy = response.status === 429 ? 'Trop de connexions en même temps depuis ce réseau. Patientez une à deux minutes, puis réessayez.' : '';
-      const error = new Error(busy || data.msg || data.error_description || data.message || data.error || `Erreur ${response.status}`);
+      const brut = data.msg || data.error_description || data.message || data.error || `Erreur ${response.status}`;
+      const code = data.error_code || MESSAGES_ANCIENS[String(brut).toLowerCase()] || data.code || data.error || '';
+      const error = new Error(busy || MESSAGES_AUTH[code] || brut);
       error.status = response.status;
-      error.code = data.error_code || data.code || data.error || '';
+      error.code = code;
       throw error;
     }
     return data;
@@ -58,11 +79,21 @@
   }
   // Jeton anti-robot (Cloudflare Turnstile) vérifié par Supabase Auth à chaque connexion et inscription.
   const security = captchaToken => captchaToken ? { gotrue_meta_security: { captcha_token: captchaToken } } : {};
+  // Clavier iPhone et iPad : la « ponctuation intelligente » transforme ' en ’, " en « », -- en —.
+  const ponctuationSimple = text => text.replace(/[‘’‚′]/g, "'").replace(/[“”„″«»]/g, '"').replace(/[–—]/g, '-').replace(/\u00a0/g, ' ');
   async function signIn(email, password, captchaToken) {
-    const data = await boundedDecode(URL + '/auth/v1/token?grant_type=password', {
+    const essai = secret => boundedDecode(URL + '/auth/v1/token?grant_type=password', {
       method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, ...security(captchaToken) })
+      body: JSON.stringify({ email: String(email).trim().toLowerCase(), password: secret, ...security(captchaToken) })
     });
+    let data;
+    try { data = await essai(password); }
+    catch (error) {
+      // Mot de passe refusé et tapé avec la ponctuation du téléphone : un seul nouvel essai en ponctuation simple.
+      const simple = ponctuationSimple(password);
+      if (simple === password || error.code !== 'invalid_credentials') throw error;
+      data = await essai(simple);
+    }
     remember(data);
     return data;
   }
