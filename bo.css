@@ -1533,3 +1533,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .expected-results{margin:4px 0 12px;padding:8px 12px;border-left:3px solid rgba(120,150,190,.6);background:rgba(120,150,190,.08);border-radius:6px}
 .expected-results ul{margin:4px 0 0;padding-left:18px;font-size:13px;opacity:.9}
 .task-principal{color:#f3a21b;font-weight:700}
+.task-shared{color:#7fc4ff;font-weight:600}.task-shared u{text-decoration-thickness:2px}
+.criterion-suggested{display:block;font-size:11px;color:#9bc53d}
+.criterion-note{display:block;margin:4px 0 6px;padding:0}
+.criterion-note input{width:100%;padding:6px 9px;border-radius:8px;border:1px dashed rgba(120,150,190,.55);background:transparent;color:inherit;font:inherit;font-size:13px}
+@media print{.criterion-note input:placeholder-shown{display:none}}

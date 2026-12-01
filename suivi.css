@@ -180,3 +180,5 @@ html body .su-primary:disabled{opacity:.7}
 .su-master button.su-auto small::after{content:' · auto';font-weight:700}
 .su-auto-note{font-size:11px;opacity:.8}
 .su-master-wrap{grid-column:1/-1}
+.su-crit-note{display:block;margin:2px 0 8px}
+.su-crit-note input{width:100%;padding:6px 9px;border-radius:8px;border:1px dashed rgba(255,255,255,.3);background:transparent;color:inherit;font:inherit;font-size:13px}
