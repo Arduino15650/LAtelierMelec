@@ -1538,3 +1538,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .criterion-note{display:block;margin:4px 0 6px;padding:0}
 .criterion-note input{width:100%;padding:6px 9px;border-radius:8px;border:1px dashed rgba(120,150,190,.55);background:transparent;color:inherit;font:inherit;font-size:13px}
 @media print{.criterion-note input:placeholder-shown{display:none}}
+/* Résultats et récap CCF : le tableau défile dans son cadre ; la ligne des activités reste visible en haut
+   (défilement vertical) comme la colonne des élèves reste visible à gauche (défilement horizontal). */
+html body:not(#mx-a):not(#mx-b):not(#mx-c):not(#mx-d) .dashboard-table-wrap{max-height:calc(100dvh - 150px)!important;overflow:auto!important;padding:0!important;overscroll-behavior:contain}
+html body:not(#mx-a):not(#mx-b):not(#mx-c):not(#mx-d) .dashboard-table thead th{position:sticky!important;top:0!important;z-index:3!important;background:#061325!important;box-shadow:inset 0 -2px 0 rgba(243,162,27,.6)}
+html body:not(#mx-a):not(#mx-b):not(#mx-c):not(#mx-d) .dashboard-table thead th:first-child{left:0!important;z-index:5!important}
+html body:not(#mx-a):not(#mx-b):not(#mx-c):not(#mx-d) .dashboard-table tbody th{position:sticky!important;left:0!important;z-index:2!important;background:#061325!important}
