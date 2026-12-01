@@ -161,3 +161,9 @@ test('SUIVI : nouvelles évaluations notées par tâche avec maîtrise globale a
   assert.equal(S.isBlankEval(undefined), true); assert.equal(S.isBlankEval(old), false);
 });
 
+
+test('résultats attendus du BO présents pour chaque tâche', () => {
+  global.window = global; require('../referential.js');
+  const M = window.MELEC;
+  Object.keys(M.links).forEach(tid => assert.ok((M.expectedResults[tid] || []).length >= 2, tid));
+});
