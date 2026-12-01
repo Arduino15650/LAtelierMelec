@@ -111,16 +111,24 @@ test('critères du BO dans SUIVI&PFMP, ancienne grille conservée', () => {
   for (const e of S.exams) for (const c of e.competencies) assert.deepEqual(c.criteria, S.boCriteria[c.code]);
 });
 
-test('critères du BO rangés sous leur tâche, même table que le référentiel', () => {
+test('critères du BO rangés sous leur tâche, même table que le référentiel, toutes les tâches du tableau des blocs', () => {
   const S = require('../suivi-core.js');
   global.window = global; require('../referential.js');
-  assert.deepEqual(S.boCriterionTasks, window.MELEC.criterionTasks);
+  const M = window.MELEC;
+  assert.deepEqual(S.boCriterionTasks, M.criterionTasks);
+  M.competencies.forEach(c => {
+    const map = M.criterionTasks[c.id];
+    Object.entries(M.links).filter(([, o]) => o[c.id]).forEach(([tid]) => assert.ok((map[tid] || []).length, `${c.id} / ${tid} : au moins un critère`));
+    Object.keys(map).forEach(tid => assert.ok(M.links[tid]?.[c.id], `${c.id} / ${tid} : tâche du tableau des blocs`));
+    c.criteria.forEach((_, i) => assert.ok(Object.values(map).some(l => l.includes(i)), `${c.id} critère ${i} placé`));
+  });
+  assert.ok(M.criterionTasks.C2['T3-1'].includes(7)); // santé-sécurité aussi sous T3-1
   const c2 = S.exams.find(e => e.key === 'e31').competencies.find(c => c.code === 'C2');
-  const placed = S.criteriaByTask(c2);
-  assert.deepEqual(placed.byTask[0], [0, 1]); // T1-3 : inventaire, bon d'approvisionnement
-  assert.deepEqual(placed.common, [7]); // santé-sécurité : commun à toutes les tâches
-  S.exams.forEach(e => e.competencies.forEach(c => { const p = S.criteriaByTask(c);
-    assert.equal(p.byTask.flat().length + p.common.length, c.criteria.length, c.code + ' : chaque critère placé une seule fois'); }));
+  const legacy = S.criteriaByTask(c2);
+  assert.equal(legacy.byTask.flat().length + legacy.common.length, c2.criteria.length);
+  const per = S.tasksCriteria(c2);
+  assert.deepEqual(per.byTask[0], [0, 1]); assert.deepEqual(per.common, []);
+  assert.equal(S.taskCriterionKey(c2, 2, 7), 'C2-t2-b7');
   assert.equal(S.taskNoteKey(c2, 2), 'C2-task-2');
   assert.deepEqual(S.emptyEval().notes, {});
 });
@@ -144,11 +152,12 @@ test('SUIVI : nouvelles évaluations notées par tâche avec maîtrise globale a
   const c2 = S.exams.find(e => e.key === 'e31').competencies.find(c => c.code === 'C2');
   const old = { mastery: {}, tasks: { 'C2-task-0': 'N4' }, criteria: { 'C2-b0': 'N2' } };
   assert.ok(Math.abs(S.competencyResult(old, c2).factor - (1 + 1 / 3) / 2) < 1e-9); // ancien calcul
-  const ev = { ...old, scoring: 'v3' };
-  const r = S.competencyResult(ev, c2), t0 = (1 + 1 / 3) / 2; // T1-3 et son critère
+  const ev = { mastery: {}, tasks: { 'C2-task-0': 'N4' }, criteria: { 'C2-t0-b0': 'N2' }, scoring: 'v3' };
+  const r = S.competencyResult(ev, c2), t0 = (1 + 1 / 3) / 2; // T1-3 et son critère évalué pour T1-3
   assert.equal(r.masteryAuto, 2); assert.equal(r.masteryManual, false); // 67 % → N3
   const mw = c2.tasks.length;
   assert.ok(Math.abs(r.factor - (2 / 3 * mw + t0) / (mw + 1)) < 1e-9);
   assert.equal(S.competencyResult({ ...ev, mastery: { C2: -1 } }, c2).excluded, true);
   assert.equal(S.isBlankEval(undefined), true); assert.equal(S.isBlankEval(old), false);
 });
+

@@ -508,10 +508,10 @@
             (() => { const r = K.competencyResult(ev, c), auto = ev.scoring === 'v3' && ev.mastery[c.code] == null ? r.masteryAuto : null;
             return el('div', { class: 'su-master-wrap' }, ev.scoring === 'v3' && ev.mastery[c.code] !== -1 ? el('small', { class: 'su-auto-note', text: r.masteryManual ? (r.masteryAuto != null && r.masteryAuto !== ev.mastery[c.code] ? `Ajustée par l’enseignant · calcul tâches et critères : ${K.levels[r.masteryAuto].code}` : 'Positionnée par l’enseignant') : auto != null ? `Automatique : moyenne des tâches et critères = ${Math.round(r.detail * 100)} % → ${K.levels[auto].code}. Cliquez un niveau pour l’ajuster.` : 'Se positionne automatiquement dès qu’une tâche ou un critère est évalué.' }) : null,
             el('div', { class: 'su-master' }, [{ code: 'NE', title: 'Non évalué', color: '#718096' }, ...K.levels].map((l, i) => el('button', { type: 'button', disabled: locked || null, class: ev.mastery[c.code] === i - 1 ? 'sel' : auto === i - 1 ? 'sel su-auto' : '', style: `--level:${l.color}`, onclick: () => toggleMaster(c.code, i - 1) }, el('b', { text: l.code }), el('small', { text: l.title }))))); })()),
-          (() => { const placed = K.criteriaByTask(c);
+          (() => { const v3 = ev.scoring === 'v3', placed = v3 ? K.tasksCriteria(c) : K.criteriaByTask(c), keyOf = (i, j) => v3 ? K.taskCriterionKey(c, i, j) : K.criterionKey(c, j);
             return el('div', { class: 'su-sub' }, el('h5', { text: 'Tâches, critères d’évaluation du référentiel (BO) et niveaux constatés' }),
               c.tasks.map((t, i) => el('div', { class: 'su-task' }, choiceRow(t, `${c.code}-task-${i}`, 'tasks', disabled),
-                placed.byTask[i].length ? el('div', { class: 'su-task-criteria' }, el('h6', { text: 'Critères d’évaluation' }), placed.byTask[i].map(j => choiceRow(c.criteria[j], K.criterionKey(c, j), 'criteria', disabled))) : null,
+                placed.byTask[i].length ? el('div', { class: 'su-task-criteria' }, el('h6', { text: 'Critères d’évaluation' }), placed.byTask[i].map(j => choiceRow(c.criteria[j], keyOf(i, j), 'criteria', disabled))) : null,
                 el('label', { class: 'su-task-note' }, el('span', { text: 'Précision sur le ou les critères' }),
                   el('textarea', { rows: 2, disabled: disabled || null, value: ev.notes[K.taskNoteKey(c, i)] || '', placeholder: 'Facultatif : observation, condition de réalisation, point à reprendre…',
                     oninput: e => patch({ notes: { ...ev.notes, [K.taskNoteKey(c, i)]: e.target.value } }, false) })))),
@@ -771,9 +771,9 @@
     y = addLines(doc, `Note automatique pondérée : ${total.toFixed(2)} /20`, y + 3, 13, 'bold');
     exam.competencies.forEach(c => { const r = K.competencyResult(ev, c);
       y = addLines(doc, `${c.code} — ${c.title} (${r.evaluated ? (r.factor * 20).toFixed(2) + '/20' : r.excluded ? 'Non évalué' : 'À évaluer'})`, y + 5, 12, 'bold');
-      const placed = K.criteriaByTask(c), notes = ev.notes || {};
+      const v3 = ev.scoring === 'v3', placed = v3 ? K.tasksCriteria(c) : K.criteriaByTask(c), notes = ev.notes || {}, keyOf = (i, j) => v3 ? K.taskCriterionKey(c, i, j) : K.criterionKey(c, j);
       c.tasks.forEach((t, i) => { y = addLines(doc, `${ev.tasks[`${c.code}-task-${i}`] || '—'} · ${t}`, y, 9, 'bold');
-        placed.byTask[i].forEach(j => { y = addLines(doc, `      ${ev.criteria[K.criterionKey(c, j)] || '—'} · ${c.criteria[j]}`, y, 9); });
+        placed.byTask[i].forEach(j => { y = addLines(doc, `      ${ev.criteria[keyOf(i, j)] || '—'} · ${c.criteria[j]}`, y, 9); });
         const note = (notes[K.taskNoteKey(c, i)] || '').trim(); if (note) y = addLines(doc, `      Précision : ${note}`, y, 9); });
       if (placed.common.length) { y = addLines(doc, 'Commun à toutes les tâches :', y, 9, 'bold'); placed.common.forEach(j => { y = addLines(doc, `      ${ev.criteria[K.criterionKey(c, j)] || '—'} · ${c.criteria[j]}`, y, 9); }); }
       if (K.hasLegacy(ev, c)) { y = addLines(doc, 'Ancienne grille :', y, 9); c.legacyCriteria.forEach((t, i) => { y = addLines(doc, `${ev.criteria[K.legacyKey(c, i)] || '—'} · ${t}`, y, 9); }); } });
