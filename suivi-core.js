@@ -69,6 +69,24 @@
       'Les besoins du client sont collectés', 'Le fonctionnement et les conditions d’utilisation sont expliqués',
       'Les choix technologiques et économiques sont présentés', 'La satisfaction du client est recueillie'])
   };
+  // Critères d'évaluation du référentiel (BO, arrêté de création du Bac Pro MELEC), au mot près.
+  // Ils remplacent la grille résumée de l'ancienne application ; ses critères restent lisibles
+  // (« ancienne grille ») pour les évaluations déjà notées, sans perte de niveau.
+  const boCriteria = {
+    C1: ["Les informations nécessaires sont recueillies", "Les contraintes techniques et d’exécution sont repérées", "Les contraintes liées à l’efficacité énergétique sont repérées", "Les risques professionnels sont évalués", "Les mesures de prévention de santé et sécurité au travail sont proposées", "Les contraintes environnementales sont recensées", "Les interactions avec les autres intervenants sont repérées", "Les habilitations et certifications nécessaires à l’opération sont identifiées"],
+    C2: ["Après inventaire, les matériels, équipements et outillages manquants sont listés", "Le bon d’approvisionnement ou bon de commande est complété", "Les tâches sont réparties en fonction des habilitations et des certifications des électriciens affectés", "La répartition des tâches prend en compte l’avancement des autres intervenants", "Les activités sont organisées de manière chronologique", "Les contraintes propres au poste de travail y compris environnementales sont prises en compte", "Les activités sont (ré)organisées en fonction des aléas (techniques, organisationnels, etc.)", "Les règles de santé et de sécurité au travail sont respectées", "Le poste de travail est organisé avec ergonomie", "Le poste de travail est approvisionné en matériels, équipements et outillages", "Le lieu d’activité est restitué quotidiennement propre et en ordre"],
+    C3: ["Le dossier technique des opérations est constitué et complet", "La solution technique proposée répond au besoin du client et elle est pertinente", "La solution technique proposée intègre les enjeux d’efficacité énergétique"],
+    C4: ["Les matériels sont posés conformément aux prescriptions et règles de l’art", "Le façonnage est réalisé conformément aux prescriptions et règles de l’art", "Les câblages et les raccordements sont réalisés conformément aux prescriptions et règles de l’art", "Les adaptations techniques nécessaires sont réalisées", "Les réalisations respectent les contraintes liées à l’efficacité énergétique", "Les autocontrôles sont réalisés et les fiches d’autocontrôles sont complétées", "Les déchets sont triés et évacués de manière sélective", "Le consommable est utilisé sans gaspillage", "Les règles de santé et de sécurité au travail sont respectées", "Les procédures de respect de l’environnement des lieux et des biens sont appliquées"],
+    C5: ["Les contrôles (visuels, caractéristiques etc.) sont réalisés", "Les mesures (électriques, dimensionnelles, etc.) sont réalisées", "Les mesures liées à l’efficacité énergétique sont réalisées", "Les essais adaptés sont réalisés", "Les grandeurs contrôlées sont correctement interprétées au regard des prescriptions", "Les règles de santé et de sécurité au travail sont respectées"],
+    C6: ["Les réglages sont réalisés conformément aux prescriptions", "Les réglages prennent en compte l’efficacité énergétique", "Les paramétrages guidés sont réalisés conformément aux prescriptions", "Les règles de santé et de sécurité au travail sont respectées"],
+    C7: ["L’installation est mise en fonctionnement conformément aux prescriptions", "Le fonctionnement est conforme aux spécifications du cahier des charges (y compris celles liées à l’efficacité énergétique)", "Les opérations nécessaires à la levée de réserves sont faites", "Les règles de santé et de sécurité au travail sont respectées"],
+    C8: ["Les informations relatives au dysfonctionnement sont analysées", "Le fonctionnement de l’installation est analysé", "Le diagnostic est posé", "Le diagnostic est pertinent et complet", "Les règles de santé et de sécurité au travail sont respectées"],
+    C9: ["Le matériel électrique à remplacer est identifié", "Le matériel électrique à remplacer est correctement déposé", "Le matériel électrique de remplacement est correctement choisi", "Le matériel électrique de remplacement est correctement installé", "Le fonctionnement est vérifié après rétablissement des énergies", "Les règles de santé et de sécurité au travail sont respectées"],
+    C10: ["Les applications numériques (logiciels de représentation graphique, de dimensionnement, de chiffrage, etc.) sont exploitées avec pertinence", "La recherche d’information est faite avec pertinence", "Les moyens et outils de communication numériques sont exploités avec pertinence", "Les moyens et outils de communication sont exploités de manière éthique et responsable"],
+    C11: ["Les documents à compléter sont identifiés", "Les informations nécessaires sont identifiées", "Les documents sont complétés ou modifiés correctement"],
+    C12: ["Les informations nécessaires à la communication (les contraintes des autres intervenants, les aléas rencontrés, les consignes de la hiérarchie, la préparation de la réunion de chantier etc.) sont identifiées", "Les contraintes techniques sont expliquées", "Les choix technologiques sont argumentés", "Les choix économiques sont expliqués", "Les contraintes techniques liées à la performance énergétique de l’installation sont expliquées", "L’état d’avancement de l’opération est justifié", "Les difficultés sont remontées à la hiérarchie"],
+    C13: ["Les besoins du client sont collectés", "Les contraintes techniques d’utilisation et de performances énergétiques de l’installation sont expliquées", "Les usages et le fonctionnement de l’installation sont maîtrisés par le client/usager", "Les choix technologiques et économiques sont expliqués", "L’état d’avancement de l’opération et ses contraintes sont expliqués", "Les prestations complémentaires sont expliquées", "La satisfaction client est collectée"]
+  };
   const exams = [
     { key: 'e2', label: 'E2', title: 'Préparation d’une opération', coefficient: 3, competencies: [
       C('C1', 'Analyser les conditions de l’opération et son contexte', 0.3, [T.t11, T.t12, T.t14], [
@@ -93,6 +111,11 @@
         'Le matériel à remplacer est identifié et correctement déposé', 'Le matériel de remplacement est correctement choisi et installé',
         'Le fonctionnement est vérifié après rétablissement des énergies', 'Les règles de santé et de sécurité sont respectées'])] }
   ];
+  exams.forEach(e => e.competencies.forEach(c => { c.legacyCriteria = c.criteria; c.criteria = boCriteria[c.code] || c.criteria; }));
+  // Clés : critères du BO « C2-b0 », anciens critères « C2-0 ».
+  const criterionKey = (c, i) => `${c.code}-b${i}`;
+  const legacyKey = (c, i) => `${c.code}-${i}`;
+  const hasLegacy = (ev, c) => (c.legacyCriteria || []).some((_, i) => ev?.criteria?.[legacyKey(c, i)]);
 
   // ───────── Utilitaires ─────────
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -294,7 +317,8 @@
     const values = [], mastery = ev?.mastery?.[c.code];
     if (mastery != null && mastery >= 0) values.push(levels[mastery].factor);
     c.tasks.forEach((_, i) => { const f = criterionFactor(ev?.tasks?.[`${c.code}-task-${i}`] || ''); if (f != null) values.push(f); });
-    c.criteria.forEach((_, i) => { const f = criterionFactor(ev?.criteria?.[`${c.code}-${i}`] || ''); if (f != null) values.push(f); });
+    c.criteria.forEach((_, i) => { const f = criterionFactor(ev?.criteria?.[criterionKey(c, i)] || ''); if (f != null) values.push(f); });
+    (c.legacyCriteria || []).forEach((_, i) => { const f = criterionFactor(ev?.criteria?.[legacyKey(c, i)] || ''); if (f != null) values.push(f); });
     return { evaluated: values.length > 0, excluded: false, factor: values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0 };
   }
   const slotFor = (s, exam, contextId, context) => (context === 'pfmp' || s.pfmps.some(p => p.id === contextId)) ? pfmpEvaluationSlot(exam.key, contextId) : evaluationSlot(exam.key, contextId);
@@ -313,7 +337,9 @@
       const m = ev.mastery?.[c.code];
       if (typeof m !== 'number') return false;
       if (m === -1) return true;
-      return c.tasks.every((_, i) => Boolean(ev.tasks?.[`${c.code}-task-${i}`])) && c.criteria.every((_, i) => Boolean(ev.criteria?.[`${c.code}-${i}`]));
+      const bo = c.criteria.every((_, i) => Boolean(ev.criteria?.[criterionKey(c, i)]));
+      const legacy = hasLegacy(ev, c) && c.legacyCriteria.every((_, i) => Boolean(ev.criteria?.[legacyKey(c, i)]));
+      return c.tasks.every((_, i) => Boolean(ev.tasks?.[`${c.code}-task-${i}`])) && (bo || legacy);
     });
   }
   function attestationIsReady(s, pfmp, studentId) {
@@ -345,6 +371,6 @@
   return { levels, levelDescriptions, exams, uid, formatBirthDate, norm, header, studentKey, teacherKey, tutorKey, mergeUnique, mergeClassNames,
     nameKey, studentNameKey, splitRosterName, linkRoster, enrichStudents,
     studentsFromRows, teachersFromRows, reconcileImportedTeachers, tutorsFromRows, removeStudentReferences, removeTeacherReferences,
-    emptyHeader, emptyEval, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
+    emptyHeader, emptyEval, boCriteria, criterionKey, legacyKey, hasLegacy, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
     competencyResult, score, completion, examFullyCompleted, attestationIsReady, getOrCreateAttestation, activityScore, pdfName };
 });

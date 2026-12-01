@@ -505,7 +505,8 @@
           el('header', {}, el('i', { text: (c.weight * 100).toFixed(1) + '%' }), el('div', {}, el('span', { text: c.code }), el('h4', { text: c.title }), el('small', { text: `Poids : ${(c.weight * 20).toFixed(2)} points sur 20` })),
             el('div', { class: 'su-master' }, [{ code: 'NE', title: 'Non évalué', color: '#718096' }, ...K.levels].map((l, i) => el('button', { type: 'button', disabled: locked || null, class: ev.mastery[c.code] === i - 1 ? 'sel' : '', style: `--level:${l.color}`, onclick: () => toggleMaster(c.code, i - 1) }, el('b', { text: l.code }), el('small', { text: l.title }))))),
           el('div', { class: 'su-sub' }, el('h5', { text: 'Tâches associées et niveaux d’évaluation' }), c.tasks.map((t, i) => choiceRow(t, `${c.code}-task-${i}`, 'tasks', disabled))),
-          el('div', { class: 'su-sub' }, el('h5', { text: 'Critères d’évaluation et niveaux constatés' }), c.criteria.map((t, i) => choiceRow(t, `${c.code}-${i}`, 'criteria', disabled)))); }),
+          el('div', { class: 'su-sub' }, el('h5', { text: 'Critères d’évaluation du référentiel (BO) et niveaux constatés' }), c.criteria.map((t, i) => choiceRow(t, K.criterionKey(c, i), 'criteria', disabled))),
+          K.hasLegacy(ev, c) ? el('div', { class: 'su-sub su-legacy' }, el('h5', { text: 'Ancienne grille (critères déjà notés avant la mise en conformité)' }), c.legacyCriteria.map((t, i) => choiceRow(t, K.legacyKey(c, i), 'criteria', disabled))) : null); }),
       el('section', { class: 'su-score' }, el('div', {}, el('span', { text: 'Note automatique pondérée' }), el('b', { text: total.toFixed(2) + ' /20' })),
         el('div', {}, exam.competencies.map(c => { const r = K.competencyResult(ev, c); return el('span', {}, el('strong', { text: c.code + ' : ' }), r.evaluated ? (c.weight * 20 * r.factor).toFixed(2) : '—'); }))),
       el('section', { class: 'su-card su-fields' }, field('Appréciation', el('textarea', { disabled: locked || null, value: ev.appreciation || '', oninput: e => patch({ appreciation: e.target.value }, false) }), 'su-wide'),
@@ -761,7 +762,8 @@
     exam.competencies.forEach(c => { const r = K.competencyResult(ev, c);
       y = addLines(doc, `${c.code} — ${c.title} (${r.evaluated ? (r.factor * 20).toFixed(2) + '/20' : r.excluded ? 'Non évalué' : 'À évaluer'})`, y + 5, 12, 'bold');
       c.tasks.forEach((t, i) => { y = addLines(doc, `${ev.tasks[`${c.code}-task-${i}`] || '—'} · ${t}`, y, 9); });
-      c.criteria.forEach((t, i) => { y = addLines(doc, `${ev.criteria[`${c.code}-${i}`] || '—'} · ${t}`, y, 9); }); });
+      c.criteria.forEach((t, i) => { y = addLines(doc, `${ev.criteria[K.criterionKey(c, i)] || '—'} · ${t}`, y, 9); });
+      if (K.hasLegacy(ev, c)) { y = addLines(doc, 'Ancienne grille :', y, 9); c.legacyCriteria.forEach((t, i) => { y = addLines(doc, `${ev.criteria[K.legacyKey(c, i)] || '—'} · ${t}`, y, 9); }); } });
     if (ev.appreciation) { y = addLines(doc, 'Appréciation', y + 5, 12, 'bold'); addLines(doc, ev.appreciation, y, 10); }
     doc.save(`${exam.key}-${K.pdfName(st.lastName + '-' + st.firstName)}.pdf`);
   }

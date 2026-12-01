@@ -162,3 +162,4 @@ html body:not(#st-a):not(#st-b) #teacherPrimaryNav .nav[data-view="suivi"].activ
 html body .su-att-head h4{--st-ink:#111;color:#111!important;-webkit-text-fill-color:#111!important;letter-spacing:.02em}
 html body .su-levels article:nth-child(2) header span,html body .su-levels article:nth-child(3) header span{color:#1a0d00!important;-webkit-text-fill-color:#1a0d00!important}
 html body .su-primary:disabled{opacity:.7}
+.su-sub.su-legacy{opacity:.75;border-left:2px dashed rgba(255,255,255,.25);padding-left:10px}
