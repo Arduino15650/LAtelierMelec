@@ -167,3 +167,15 @@ test('résultats attendus du BO présents pour chaque tâche', () => {
   const M = window.MELEC;
   Object.keys(M.links).forEach(tid => assert.ok((M.expectedResults[tid] || []).length >= 2, tid));
 });
+
+test('croisement BO : tâches principales (III.2.1) = grilles SUIVI, dans le tableau des blocs, et chaque critère sur au moins une tâche principale', () => {
+  const S = require('../suivi-core.js');
+  global.window = global; require('../referential.js');
+  const M = window.MELEC;
+  S.exams.forEach(e => e.competencies.forEach(c => assert.deepEqual(c.tasks.map(t => t.split(' ')[0]), M.principalTasks[c.code], c.code)));
+  M.competencies.forEach(c => {
+    const p = M.principalTasks[c.id], m = M.criterionTasks[c.id];
+    p.forEach(t => assert.ok(M.links[t]?.[c.id], `${c.id} ${t} dans le tableau des blocs`));
+    c.criteria.forEach((_, i) => assert.ok(p.some(t => (m[t] || []).includes(i)), `${c.id} critère ${i} sur une tâche principale`));
+  });
+});
