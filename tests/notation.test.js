@@ -34,3 +34,15 @@ test('NE sur la maîtrise globale exclut la compétence', () => {
   const r = N.activityResult({ ...base, scoring: 'v3' }, { 'mastery:C2': 'NE', 'C2:0': 'N4' });
   assert.equal(r.note, null); assert.equal(r.count, 0);
 });
+
+test('maîtrise globale automatique : niveau le plus proche de la moyenne pondérée, compté dans la note', () => {
+  const a = { ...base, scoring: 'v3', masteryWeights: { C2: 2 } };
+  const scores = { 'task:C2:T1-3': 'N4', 'C2:0': 'N4', 'C2:1': 'N3', 'task:C2:T2-1': 'N3' };
+  const r = N.competencyResult(a, scores, 'C2', map.C2);
+  const t13 = (1 + 1 + 2 / 3) / 3, t21 = 2 / 3, detail = (t13 + t21) / 2;
+  close(r.detail, detail); assert.equal(r.masteryAuto, 'N3'); // 78 % → N3 assert.equal(r.masteryManual, false);
+  close(r.factor, (2 / 3 * 2 + t13 + t21) / 4);
+  const manual = N.competencyResult(a, { ...scores, 'mastery:C2': 'N2' }, 'C2', map.C2);
+  assert.equal(manual.masteryManual, true); close(manual.factor, (1 / 3 * 2 + t13 + t21) / 4);
+  assert.equal(N.nearestLevel(0.1), 'N1'); assert.equal(N.nearestLevel(0.4), 'N2'); assert.equal(N.nearestLevel(0.7), 'N3');
+});

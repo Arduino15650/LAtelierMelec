@@ -21,6 +21,8 @@
   const levelFactor = value => Object.prototype.hasOwnProperty.call(LEVELS, value) ? LEVELS[value]
     : Object.prototype.hasOwnProperty.call(LEGACY, value) ? LEGACY[value] : null;
   // Toute valeur enregistrée qui n'est pas un niveau (NE…) sur la maîtrise globale exclut la compétence.
+  // Niveau le plus proche d'une moyenne (0 à 1) : N1 < 1/6 ≤ N2 < 1/2 ≤ N3 < 5/6 ≤ N4.
+  const nearestLevel = f => f < 1 / 6 ? 'N1' : f < 1 / 2 ? 'N2' : f < 5 / 6 ? 'N3' : 'N4';
   const isNE = value => value !== undefined && levelFactor(value) === null;
   const coef = value => { const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : 1; };
   const weighted = items => {
@@ -66,7 +68,7 @@
       return { factor: factors.length ? factors.reduce((s, v) => s + v, 0) / factors.length : null, count, total: allKeys.length, tasks: {} };
     }
     const placed = placeCriteria(activity, cid, mapping), taskResults = {};
-    const items = [{ factor: levelFactor(scores[masteryKey]), weight: masteryWeight(activity, cid) }];
+    const items = [];
     tasks.forEach(tid => {
       const factor = weighted([{ factor: levelFactor(scores[`task:${cid}:${tid}`]), weight: 1 },
         ...(placed.byTask[tid] || []).map(key => ({ factor: levelFactor(scores[key]), weight: criterionWeight(activity, key) }))]);
@@ -75,7 +77,13 @@
     });
     const loose = [...placed.common, ...placed.other];
     if (loose.length) items.push({ factor: weighted(loose.map(key => ({ factor: levelFactor(scores[key]), weight: criterionWeight(activity, key) }))), weight: 1 });
-    return { factor: weighted(items), count, total: allKeys.length, tasks: taskResults };
+    // Maîtrise globale : si l'enseignant ne l'a pas positionnée, elle prend automatiquement le niveau
+    // le plus proche de la moyenne pondérée des tâches et critères (même couleur), et compte dans la note.
+    const detail = weighted(items), manual = levelFactor(scores[masteryKey]) !== null;
+    const masteryAuto = detail === null ? null : nearestLevel(detail);
+    const masteryFactor = manual ? levelFactor(scores[masteryKey]) : masteryAuto ? LEVELS[masteryAuto] : null;
+    const factor = weighted([{ factor: masteryFactor, weight: masteryWeight(activity, cid) }, ...items]);
+    return { factor, count, total: allKeys.length, tasks: taskResults, detail, masteryAuto, masteryManual: manual };
   }
 
   // mappingFor(cid) → MELEC.criterionTasks[cid] (facultatif).
@@ -90,5 +98,5 @@
     };
   }
 
-  return { levelFactor, coef, taskIds, criterionKeys, taskWeight, criterionWeight, masteryWeight, placeCriteria, competencyResult, activityResult };
+  return { levelFactor, nearestLevel, coef, taskIds, criterionKeys, taskWeight, criterionWeight, masteryWeight, placeCriteria, competencyResult, activityResult };
 });
