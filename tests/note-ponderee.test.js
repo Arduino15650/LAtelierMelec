@@ -10,6 +10,7 @@ const calcul = source.slice(0, source.indexOf('/* Le verrou est propre'));
 const context = { window: {}, state: { students: [], activities: [] }, scoreResult: null, studentScore: null, grade: null,
   addEventListener() {}, document: { addEventListener() {} } };
 context.window.addEventListener = () => {};
+context.window.MelecNotation = require('../notation.js');
 vm.createContext(context);
 vm.runInContext(calcul, context);
 const scoreResult = context.scoreResult;

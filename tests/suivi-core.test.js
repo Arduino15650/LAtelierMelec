@@ -110,3 +110,17 @@ test('critères du BO dans SUIVI&PFMP, ancienne grille conservée', () => {
   // Toutes les compétences de E2, E31, E32 utilisent la liste du BO.
   for (const e of S.exams) for (const c of e.competencies) assert.deepEqual(c.criteria, S.boCriteria[c.code]);
 });
+
+test('critères du BO rangés sous leur tâche, même table que le référentiel', () => {
+  const S = require('../suivi-core.js');
+  global.window = global; require('../referential.js');
+  assert.deepEqual(S.boCriterionTasks, window.MELEC.criterionTasks);
+  const c2 = S.exams.find(e => e.key === 'e31').competencies.find(c => c.code === 'C2');
+  const placed = S.criteriaByTask(c2);
+  assert.deepEqual(placed.byTask[0], [0, 1]); // T1-3 : inventaire, bon d'approvisionnement
+  assert.deepEqual(placed.common, [7]); // santé-sécurité : commun à toutes les tâches
+  S.exams.forEach(e => e.competencies.forEach(c => { const p = S.criteriaByTask(c);
+    assert.equal(p.byTask.flat().length + p.common.length, c.criteria.length, c.code + ' : chaque critère placé une seule fois'); }));
+  assert.equal(S.taskNoteKey(c2, 2), 'C2-task-2');
+  assert.deepEqual(S.emptyEval().notes, {});
+});

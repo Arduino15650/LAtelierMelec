@@ -113,6 +113,32 @@
   ];
   exams.forEach(e => e.competencies.forEach(c => { c.legacyCriteria = c.criteria; c.criteria = boCriteria[c.code] || c.criteria; }));
   // Clés : critères du BO « C2-b0 », anciens critères « C2-0 ».
+  // Rangement des critères sous les tâches : même table que MELEC.criterionTasks (referential.js).
+  // Un critère absent vaut pour toutes les tâches de la compétence.
+  const boCriterionTasks = {
+    C1: { 'T1-1': [0, 1], 'T1-2': [2, 3, 4, 5], 'T1-4': [6, 7] },
+    C2: { 'T1-3': [0, 1], 'T1-4': [2], 'T2-1': [5, 8, 9], 'T2-4': [4], 'T2-5': [3, 6], 'T2-6': [10] },
+    C3: { 'T1-1': [0, 1, 2] },
+    C4: { 'T2-2': [0, 1, 3], 'T2-3': [2, 5], 'T2-6': [4, 6, 7, 9] },
+    C5: { 'T3-1': [2, 3] },
+    C6: { 'T3-1': [0, 1, 2] },
+    C7: { 'T3-1': [0], 'T3-2': [2] },
+    C8: { 'T4-2': [0, 1, 2, 3, 4] },
+    C9: {},
+    C10: { 'T1-1': [0], 'T1-2': [1], 'T5-2': [2, 3] },
+    C11: { 'T1-1': [0, 1], 'T5-1': [2] },
+    C12: { 'T1-2': [1, 4], 'T2-4': [6], 'T2-5': [0], 'T5-2': [2, 3, 5] },
+    C13: { 'T5-2': [1, 2, 4], 'T5-3': [0, 3, 5, 6] }
+  };
+  const taskCode = t => String(t).split(' ')[0];
+  // { byTask: [[indices du critère] pour chaque tâche de c.tasks], common: [indices] }
+  const criteriaByTask = c => {
+    const map = boCriterionTasks[c.code] || {}, codes = c.tasks.map(taskCode), byTask = codes.map(() => []), common = [];
+    const owner = {}; Object.entries(map).forEach(([tid, list]) => list.forEach(i => { owner[i] = tid; }));
+    c.criteria.forEach((_, i) => { const at = codes.indexOf(owner[i]); if (at >= 0) byTask[at].push(i); else common.push(i); });
+    return { byTask, common };
+  };
+  const taskNoteKey = (c, i) => `${c.code}-task-${i}`;
   const criterionKey = (c, i) => `${c.code}-b${i}`;
   const legacyKey = (c, i) => `${c.code}-${i}`;
   const hasLegacy = (ev, c) => (c.legacyCriteria || []).some((_, i) => ev?.criteria?.[legacyKey(c, i)]);
@@ -292,7 +318,7 @@
       pfmps: state.pfmps.map(p => ({ ...p, assignments: Object.fromEntries(Object.entries(p.assignments).map(([id, a]) => [id, removed.has(a.teacherId) ? { ...a, teacherId: '' } : a])) })) };
   }
   const emptyHeader = () => ({ logoDataUrl: '', schoolName: '', address: '', phone: '', ddfptEmail: '' });
-  const emptyEval = () => ({ mastery: {}, tasks: {}, criteria: {}, appreciation: '', jury: '', date: '' });
+  const emptyEval = () => ({ mastery: {}, tasks: {}, criteria: {}, notes: {}, appreciation: '', jury: '', date: '' });
   const emptyAttestationFields = () => ({ hostStructure: '', companyName: '', companyAddress: '', companyPhone: '', totalWeeks: '', absenceDays: '', absenceDetails: '', signedAtCity: '', signedAtDate: '', signerName: '' });
   function cleanState(saved) {
     saved = saved || {};
@@ -371,6 +397,6 @@
   return { levels, levelDescriptions, exams, uid, formatBirthDate, norm, header, studentKey, teacherKey, tutorKey, mergeUnique, mergeClassNames,
     nameKey, studentNameKey, splitRosterName, linkRoster, enrichStudents,
     studentsFromRows, teachersFromRows, reconcileImportedTeachers, tutorsFromRows, removeStudentReferences, removeTeacherReferences,
-    emptyHeader, emptyEval, boCriteria, criterionKey, legacyKey, hasLegacy, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
+    emptyHeader, emptyEval, boCriteria, boCriterionTasks, criteriaByTask, taskNoteKey, criterionKey, legacyKey, hasLegacy, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
     competencyResult, score, completion, examFullyCompleted, attestationIsReady, getOrCreateAttestation, activityScore, pdfName };
 });

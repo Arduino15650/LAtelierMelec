@@ -139,6 +139,11 @@
     return Object.prototype.hasOwnProperty.call(legacy, value) ? legacy[value] : null;
   }
   function score(activity) {
+    // Même calcul que l'espace enseignant (notation.js), y compris la notation pondérée par tâche et par critère.
+    if (window.MelecNotation) {
+      const r = window.MelecNotation.activityResult(activity, activity.scores || {}, cid => MELEC.criterionTasks?.[cid]);
+      return { note: r.note, competencies: r.all.map(c => ({ id: c.id, factor: c.factor })) };
+    }
     const scores = activity.scores || {};
     const competencies = (Array.isArray(activity.competencies) ? activity.competencies : []).map(id => {
       const masteryKey = `mastery:${id}`;
