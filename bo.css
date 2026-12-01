@@ -1532,3 +1532,4 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .mastery-auto-note{display:block;margin-top:5px;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.8}
 .expected-results{margin:4px 0 12px;padding:8px 12px;border-left:3px solid rgba(120,150,190,.6);background:rgba(120,150,190,.08);border-radius:6px}
 .expected-results ul{margin:4px 0 0;padding-left:18px;font-size:13px;opacity:.9}
+.task-principal{color:#f3a21b;font-weight:700}
