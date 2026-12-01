@@ -113,31 +113,38 @@
   ];
   exams.forEach(e => e.competencies.forEach(c => { c.legacyCriteria = c.criteria; c.criteria = boCriteria[c.code] || c.criteria; }));
   // Clés : critères du BO « C2-b0 », anciens critères « C2-0 ».
-  // Rangement des critères sous les tâches : même table que MELEC.criterionTasks (referential.js).
-  // Un critère absent vaut pour toutes les tâches de la compétence.
+  // Rangement des critères sous les tâches : même table que MELEC.criterionTasks (referential.js),
+  // couvrant toutes les tâches du tableau des blocs de compétences ; un critère peut servir à plusieurs tâches.
   const boCriterionTasks = {
-    C1: { 'T1-1': [0, 1], 'T1-2': [2, 3, 4, 5], 'T1-4': [6, 7] },
-    C2: { 'T1-3': [0, 1], 'T1-4': [2], 'T2-1': [5, 8, 9], 'T2-4': [4], 'T2-5': [3, 6], 'T2-6': [10] },
+    C1: { 'T1-1': [0, 1, 2, 5], 'T1-2': [0, 1, 2, 3, 4, 5], 'T1-4': [3, 6, 7], 'T5-3': [0, 1, 2, 5] },
+    C2: { 'T1-3': [0, 1], 'T1-4': [2, 3], 'T2-1': [5, 7, 8, 9], 'T2-2': [5, 7, 9], 'T2-3': [5, 7, 9], 'T2-4': [2, 3, 4, 6], 'T2-5': [3, 4, 6], 'T2-6': [5, 7, 10], 'T3-1': [4, 5, 7, 9], 'T3-2': [4, 6, 7], 'T4-1': [0, 1, 4, 7, 9], 'T4-2': [0, 1, 6, 7, 10] },
     C3: { 'T1-1': [0, 1, 2] },
-    C4: { 'T2-2': [0, 1, 3], 'T2-3': [2, 5], 'T2-6': [4, 6, 7, 9] },
-    C5: { 'T3-1': [2, 3] },
-    C6: { 'T3-1': [0, 1, 2] },
-    C7: { 'T3-1': [0], 'T3-2': [2] },
-    C8: { 'T4-2': [0, 1, 2, 3, 4] },
-    C9: {},
-    C10: { 'T1-1': [0], 'T1-2': [1], 'T5-2': [2, 3] },
-    C11: { 'T1-1': [0, 1], 'T5-1': [2] },
-    C12: { 'T1-2': [1, 4], 'T2-4': [6], 'T2-5': [0], 'T5-2': [2, 3, 5] },
-    C13: { 'T5-2': [1, 2, 4], 'T5-3': [0, 3, 5, 6] }
+    C4: { 'T2-2': [0, 1, 3, 4, 5, 8], 'T2-3': [2, 3, 4, 5, 8], 'T2-6': [6, 7, 8, 9] },
+    C5: { 'T2-2': [0, 1, 5], 'T2-3': [0, 1, 5], 'T3-1': [0, 1, 2, 3, 4, 5], 'T3-2': [0, 1, 4, 5], 'T4-1': [0, 1, 2, 4, 5], 'T4-2': [0, 1, 3, 4, 5] },
+    C6: { 'T3-1': [0, 1, 2, 3], 'T3-2': [0, 2, 3], 'T4-2': [0, 2, 3] },
+    C7: { 'T3-1': [0, 1, 3], 'T3-2': [1, 2, 3], 'T4-1': [0, 1, 3], 'T4-2': [0, 1, 3] },
+    C8: { 'T3-1': [0, 1, 2, 4], 'T3-2': [0, 1, 2, 4], 'T4-2': [0, 1, 2, 3, 4] },
+    C9: { 'T3-1': [0, 2, 3, 4, 5], 'T3-2': [0, 1, 2, 3, 4, 5], 'T4-1': [0, 1, 2, 3, 4, 5], 'T4-2': [0, 1, 2, 3, 4, 5] },
+    C10: { 'T1-1': [0, 1], 'T1-2': [1, 2], 'T1-3': [0, 1], 'T1-4': [0, 2], 'T2-1': [1], 'T2-2': [0, 1], 'T2-3': [0, 1], 'T2-4': [2, 3], 'T2-5': [2, 3], 'T2-6': [1], 'T3-1': [0, 1], 'T3-2': [0, 2], 'T4-1': [0, 1], 'T4-2': [0, 1], 'T5-1': [0, 2, 3], 'T5-2': [2, 3], 'T5-3': [0, 1, 2, 3] },
+    C11: { 'T1-1': [0, 1], 'T1-3': [0, 1, 2], 'T2-2': [0, 2], 'T2-3': [0, 2], 'T5-1': [0, 1, 2], 'T5-3': [1, 2] },
+    C12: { 'T1-1': [0, 1], 'T1-2': [0, 1, 4], 'T1-3': [0, 3], 'T1-4': [0, 6], 'T2-4': [0, 5, 6], 'T2-5': [0, 5, 6], 'T5-1': [1, 2, 4], 'T5-2': [1, 2, 3, 4, 5], 'T5-3': [2, 3, 4, 6] },
+    C13: { 'T5-1': [1, 2], 'T5-2': [1, 2, 4], 'T5-3': [0, 3, 5, 6] }
   };
   const taskCode = t => String(t).split(' ')[0];
   // { byTask: [[indices du critère] pour chaque tâche de c.tasks], common: [indices] }
+  // Placement unique (évaluations saisies avant la notation par tâche) : chaque critère sous la première tâche principale qui l'utilise.
   const criteriaByTask = c => {
     const map = boCriterionTasks[c.code] || {}, codes = c.tasks.map(taskCode), byTask = codes.map(() => []), common = [];
-    const owner = {}; Object.entries(map).forEach(([tid, list]) => list.forEach(i => { owner[i] = tid; }));
-    c.criteria.forEach((_, i) => { const at = codes.indexOf(owner[i]); if (at >= 0) byTask[at].push(i); else common.push(i); });
+    c.criteria.forEach((_, i) => { const at = codes.findIndex(t => (map[t] || []).includes(i)); if (at >= 0) byTask[at].push(i); else common.push(i); });
     return { byTask, common };
   };
+  // Notation par tâche : chaque tâche principale reçoit tous ses critères, évalués pour cette tâche (clé propre à la tâche).
+  const tasksCriteria = c => {
+    const map = boCriterionTasks[c.code] || {}, codes = c.tasks.map(taskCode), byTask = codes.map(t => (map[t] || []).filter(i => i < c.criteria.length));
+    const used = new Set(byTask.flat());
+    return { byTask, common: c.criteria.map((_, i) => i).filter(i => !used.has(i)) };
+  };
+  const taskCriterionKey = (c, i, j) => `${c.code}-t${i}-b${j}`;
   const isBlankEval = ev => !ev || ['mastery', 'tasks', 'criteria'].every(k => !ev[k] || !Object.keys(ev[k]).length);
   const taskNoteKey = (c, i) => `${c.code}-task-${i}`;
   const criterionKey = (c, i) => `${c.code}-b${i}`;
@@ -345,8 +352,8 @@
   const mean = list => { const v = list.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const nearestLevelIndex = f => f < 1 / 6 ? 0 : f < 1 / 2 ? 1 : f < 5 / 6 ? 2 : 3;
   function hierarchicalResult(ev, c, mastery) {
-    const placed = criteriaByTask(c), items = [];
-    c.tasks.forEach((_, i) => { const f = mean([criterionFactor(ev?.tasks?.[`${c.code}-task-${i}`] || ''), ...placed.byTask[i].map(j => criterionFactor(ev?.criteria?.[criterionKey(c, j)] || ''))]); if (f != null) items.push({ f, w: 1 }); });
+    const placed = tasksCriteria(c), items = [];
+    c.tasks.forEach((_, i) => { const f = mean([criterionFactor(ev?.tasks?.[`${c.code}-task-${i}`] || ''), ...placed.byTask[i].map(j => criterionFactor(ev?.criteria?.[taskCriterionKey(c, i, j)] || ''))]); if (f != null) items.push({ f, w: 1 }); });
     const common = mean(placed.common.map(j => criterionFactor(ev?.criteria?.[criterionKey(c, j)] || ''))); if (common != null) items.push({ f: common, w: 1 });
     const iw = items.reduce((n, x) => n + x.w, 0), detail = iw ? items.reduce((n, x) => n + x.f * x.w, 0) / iw : null;
     const manual = mastery != null && mastery >= 0, masteryAuto = detail == null ? null : nearestLevelIndex(detail);
@@ -378,8 +385,13 @@
     if (!ev?.date || !ev.jury) return false;
     return exam.competencies.every(c => {
       const m = ev.mastery?.[c.code];
-      if (typeof m !== 'number') return false;
       if (m === -1) return true;
+      if (ev.scoring === 'v3') {
+        const placed = tasksCriteria(c);
+        return c.tasks.every((_, i) => Boolean(ev.tasks?.[`${c.code}-task-${i}`]) && placed.byTask[i].every(j => Boolean(ev.criteria?.[taskCriterionKey(c, i, j)])))
+          && placed.common.every(j => Boolean(ev.criteria?.[criterionKey(c, j)]));
+      }
+      if (typeof m !== 'number') return false;
       const bo = c.criteria.every((_, i) => Boolean(ev.criteria?.[criterionKey(c, i)]));
       const legacy = hasLegacy(ev, c) && c.legacyCriteria.every((_, i) => Boolean(ev.criteria?.[legacyKey(c, i)]));
       return c.tasks.every((_, i) => Boolean(ev.tasks?.[`${c.code}-task-${i}`])) && (bo || legacy);
@@ -414,6 +426,6 @@
   return { levels, levelDescriptions, exams, uid, formatBirthDate, norm, header, studentKey, teacherKey, tutorKey, mergeUnique, mergeClassNames,
     nameKey, studentNameKey, splitRosterName, linkRoster, enrichStudents,
     studentsFromRows, teachersFromRows, reconcileImportedTeachers, tutorsFromRows, removeStudentReferences, removeTeacherReferences,
-    emptyHeader, emptyEval, isBlankEval, boCriteria, boCriterionTasks, criteriaByTask, taskNoteKey, criterionKey, legacyKey, hasLegacy, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
+    emptyHeader, emptyEval, isBlankEval, boCriteria, boCriterionTasks, criteriaByTask, tasksCriteria, taskCriterionKey, taskNoteKey, criterionKey, legacyKey, hasLegacy, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
     competencyResult, score, completion, examFullyCompleted, attestationIsReady, getOrCreateAttestation, activityScore, pdfName };
 });

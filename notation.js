@@ -44,18 +44,23 @@
   // (criterionSelections), sinon la table du référentiel (mapping = MELEC.criterionTasks[cid]).
   // Renvoie { byTask: { tid: [clés] }, common: [clés sans tâche], other: [clés d'une tâche non retenue] }.
   function placeCriteria(activity, cid, mapping) {
-    const keys = criterionKeys(activity, cid), tasks = taskIds(activity, cid), chosen = activity.criterionSelections || {};
-    const owner = {}; Object.entries(mapping || {}).forEach(([tid, list]) => list.forEach(i => { owner[i] = tid; }));
+    const keys = criterionKeys(activity, cid), tasks = taskIds(activity, cid), chosen = activity.criterionSelections || {}, v3 = activity.scoring === 'v3';
     const byTask = {}, common = [], other = [];
     keys.forEach(key => {
-      const picked = tasks.find(tid => Array.isArray(chosen[tid]) && chosen[tid].includes(key));
-      const tid = picked || owner[Number(String(key).split(':')[1])];
-      if (tid && tasks.includes(tid)) (byTask[tid] ??= []).push(key);
-      else if (tid) other.push(key);
+      // Un critère retenu pour plusieurs tâches est évalué pour chacune (notation par tâche).
+      const picked = tasks.filter(tid => Array.isArray(chosen[tid]) && chosen[tid].includes(key));
+      if (picked.length) { (v3 ? picked : picked.slice(0, 1)).forEach(tid => (byTask[tid] ??= []).push(key)); return; }
+      const index = Number(String(key).split(':')[1]), owners = Object.keys(mapping || {}).filter(tid => (mapping[tid] || []).includes(index));
+      const tid = tasks.find(t => owners.includes(t));
+      if (tid) (byTask[tid] ??= []).push(key);
+      else if (owners.length) other.push(key);
       else common.push(key);
     });
     return { byTask, common, other };
   }
+  // Clé de note d'un critère sous une tâche (notation par tâche) ; repli sur la clé du critère seul.
+  const criterionScoreKey = (activity, key, tid) => activity.scoring === 'v3' && tid ? `${key}@${tid}` : key;
+  const criterionValue = (activity, scores, key, tid) => { const k = criterionScoreKey(activity, key, tid); return scores[k] !== undefined ? scores[k] : scores[key]; };
 
   function competencyResult(activity, scores, cid, mapping) {
     scores = scores || {};
@@ -68,10 +73,12 @@
       return { factor: factors.length ? factors.reduce((s, v) => s + v, 0) / factors.length : null, count, total: allKeys.length, tasks: {} };
     }
     const placed = placeCriteria(activity, cid, mapping), taskResults = {};
+    const values = [scores[masteryKey], ...taskKeys.map(k => scores[k]), ...tasks.flatMap(tid => (placed.byTask[tid] || []).map(key => criterionValue(activity, scores, key, tid))), ...[...placed.common, ...placed.other].map(key => scores[key])];
+    const v3Count = values.filter(v => levelFactor(v) !== null).length, v3Total = values.length;
     const items = [];
     tasks.forEach(tid => {
       const factor = weighted([{ factor: levelFactor(scores[`task:${cid}:${tid}`]), weight: 1 },
-        ...(placed.byTask[tid] || []).map(key => ({ factor: levelFactor(scores[key]), weight: criterionWeight(activity, key) }))]);
+        ...(placed.byTask[tid] || []).map(key => ({ factor: levelFactor(criterionValue(activity, scores, key, tid)), weight: criterionWeight(activity, key) }))]);
       taskResults[tid] = factor;
       items.push({ factor, weight: taskWeight(activity, cid, tid) });
     });
@@ -83,7 +90,7 @@
     const masteryAuto = detail === null ? null : nearestLevel(detail);
     const masteryFactor = manual ? levelFactor(scores[masteryKey]) : masteryAuto ? LEVELS[masteryAuto] : null;
     const factor = weighted([{ factor: masteryFactor, weight: masteryWeight(activity, cid) }, ...items]);
-    return { factor, count, total: allKeys.length, tasks: taskResults, detail, masteryAuto, masteryManual: manual };
+    return { factor, count: v3Count, total: v3Total, tasks: taskResults, detail, masteryAuto, masteryManual: manual };
   }
 
   // mappingFor(cid) → MELEC.criterionTasks[cid] (facultatif).
@@ -98,5 +105,5 @@
     };
   }
 
-  return { levelFactor, nearestLevel, coef, taskIds, criterionKeys, taskWeight, criterionWeight, masteryWeight, placeCriteria, competencyResult, activityResult };
+  return { levelFactor, nearestLevel, criterionScoreKey, criterionValue, coef, taskIds, criterionKeys, taskWeight, criterionWeight, masteryWeight, placeCriteria, competencyResult, activityResult };
 });

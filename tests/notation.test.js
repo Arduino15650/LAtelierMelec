@@ -46,3 +46,15 @@ test('maîtrise globale automatique : niveau le plus proche de la moyenne pondé
   assert.equal(manual.masteryManual, true); close(manual.factor, (1 / 3 * 2 + t13 + t21) / 4);
   assert.equal(N.nearestLevel(0.1), 'N1'); assert.equal(N.nearestLevel(0.4), 'N2'); assert.equal(N.nearestLevel(0.7), 'N3');
 });
+
+test('notation par tâche : un critère retenu pour deux tâches est évalué pour chacune', () => {
+  const a = { ...base, scoring: 'v3', criterionSelections: { 'T1-3': ['C2:7'], 'T2-1': ['C2:7'] }, criteria: ['C2:7'] };
+  const p = N.placeCriteria(a, 'C2', map.C2);
+  assert.deepEqual(p.byTask, { 'T1-3': ['C2:7'], 'T2-1': ['C2:7'] });
+  const scores = { 'C2:7@T1-3': 'N4', 'C2:7@T2-1': 'N1' };
+  const r = N.competencyResult(a, scores, 'C2', map.C2);
+  close(r.tasks['T1-3'], 1); close(r.tasks['T2-1'], 0);
+  assert.equal(r.count, 2); // 2 notes posées sur 5 (maîtrise, 2 tâches, 2 critères)
+  assert.equal(r.total, 5);
+  close(N.competencyResult(a, { 'C2:7': 'N4' }, 'C2', map.C2).tasks['T2-1'], 1); // repli sur la note du critère seul
+});
