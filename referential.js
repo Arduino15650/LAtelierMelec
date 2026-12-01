@@ -31,24 +31,44 @@ window.MELEC={
     E31:{unit:'U31',coef:7,weights:{C2:0.1714,C4:0.2857,C5:0.1071,C6:0.1071,C7:0.1071,C12:0.1143,C13:0.1073}},
     E32:{unit:'U32',coef:2,weights:{C8:0.7,C9:0.3}}
   },
-  // Rangement des critères du BO sous les tâches. Pour chaque compétence, toutes les tâches qui la mobilisent
-  // dans le tableau des blocs de compétences (III.1.2, poids 1 ou 2, identique à links) reçoivent les critères
-  // d'évaluation de la compétence (III.2.1) qui s'y appliquent. Un critère peut servir à plusieurs tâches.
-  // Indices = position du critère dans competencies[].criteria.
+  // Rangement des critères du BO sous les tâches (BO / JO du 8 mars 2024). Pour chaque couple compétence/tâche du
+  // tableau des blocs de compétences (III.1.2, poids 1 ou 2, identique à links), les critères d'évaluation de la
+  // compétence (III.2.1) qui correspondent aux résultats attendus de la fiche de la tâche (Annexe I, expectedResults).
+  // Un critère peut servir à plusieurs tâches. Indices = position du critère dans competencies[].criteria.
   criterionTasks:{
-    C1: { 'T1-1': [0, 1, 2, 5], 'T1-2': [0, 1, 2, 3, 4, 5], 'T1-4': [3, 6, 7], 'T5-3': [0, 1, 2, 5] },
-    C2: { 'T1-3': [0, 1], 'T1-4': [2, 3], 'T2-1': [5, 7, 8, 9], 'T2-2': [5, 7, 9], 'T2-3': [5, 7, 9], 'T2-4': [2, 3, 4, 6], 'T2-5': [3, 4, 6], 'T2-6': [5, 7, 10], 'T3-1': [4, 5, 7, 9], 'T3-2': [4, 6, 7], 'T4-1': [0, 1, 4, 7, 9], 'T4-2': [0, 1, 6, 7, 10] },
+    C1: { 'T1-1': [0, 1, 2], 'T1-2': [0, 1, 3, 4, 5], 'T1-4': [6, 7], 'T5-3': [0, 1] },
+    C2: { 'T1-3': [0, 1], 'T1-4': [2, 3], 'T2-1': [5, 7, 8, 9], 'T2-2': [7], 'T2-3': [7], 'T2-4': [3, 4, 6], 'T2-5': [3], 'T2-6': [5, 10], 'T3-1': [5, 7], 'T3-2': [7], 'T4-1': [5, 7, 8, 9, 10], 'T4-2': [5, 7, 8, 9, 10] },
     C3: { 'T1-1': [0, 1, 2] },
-    C4: { 'T2-2': [0, 1, 3, 4, 5, 8], 'T2-3': [2, 3, 4, 5, 8], 'T2-6': [6, 7, 8, 9] },
-    C5: { 'T2-2': [0, 1, 5], 'T2-3': [0, 1, 5], 'T3-1': [0, 1, 2, 3, 4, 5], 'T3-2': [0, 1, 4, 5], 'T4-1': [0, 1, 2, 4, 5], 'T4-2': [0, 1, 3, 4, 5] },
-    C6: { 'T3-1': [0, 1, 2, 3], 'T3-2': [0, 2, 3], 'T4-2': [0, 2, 3] },
-    C7: { 'T3-1': [0, 1, 3], 'T3-2': [1, 2, 3], 'T4-1': [0, 1, 3], 'T4-2': [0, 1, 3] },
-    C8: { 'T3-1': [0, 1, 2, 4], 'T3-2': [0, 1, 2, 4], 'T4-2': [0, 1, 2, 3, 4] },
-    C9: { 'T3-1': [0, 2, 3, 4, 5], 'T3-2': [0, 1, 2, 3, 4, 5], 'T4-1': [0, 1, 2, 3, 4, 5], 'T4-2': [0, 1, 2, 3, 4, 5] },
-    C10: { 'T1-1': [0, 1], 'T1-2': [1, 2], 'T1-3': [0, 1], 'T1-4': [0, 2], 'T2-1': [1], 'T2-2': [0, 1], 'T2-3': [0, 1], 'T2-4': [2, 3], 'T2-5': [2, 3], 'T2-6': [1], 'T3-1': [0, 1], 'T3-2': [0, 2], 'T4-1': [0, 1], 'T4-2': [0, 1], 'T5-1': [0, 2, 3], 'T5-2': [2, 3], 'T5-3': [0, 1, 2, 3] },
+    C4: { 'T2-2': [0, 1, 3, 5, 8], 'T2-3': [2, 3, 5, 8], 'T2-6': [4, 6, 7, 9] },
+    C5: { 'T2-2': [0, 5], 'T2-3': [0, 5], 'T3-1': [0, 1, 2, 3, 4, 5], 'T3-2': [4], 'T4-1': [0, 3, 5], 'T4-2': [0, 1, 3, 5] },
+    C6: { 'T3-1': [0, 1, 2, 3], 'T3-2': [0, 2], 'T4-2': [0, 2, 3] },
+    C7: { 'T3-1': [0, 1, 3], 'T3-2': [1, 2], 'T4-1': [0, 1, 3], 'T4-2': [0, 1, 3] },
+    C8: { 'T3-1': [1], 'T3-2': [1], 'T4-2': [0, 1, 2, 3, 4] },
+    C9: { 'T3-1': [4], 'T3-2': [0, 2, 3, 4], 'T4-1': [0, 1, 2, 3, 4, 5], 'T4-2': [0, 1, 2, 3, 4, 5] },
+    C10: { 'T1-1': [0, 1], 'T1-2': [1], 'T1-3': [0, 1], 'T1-4': [2], 'T2-1': [1], 'T2-2': [1], 'T2-3': [1], 'T2-4': [2], 'T2-5': [2], 'T2-6': [1], 'T3-1': [0, 1], 'T3-2': [1], 'T4-1': [1], 'T4-2': [1], 'T5-1': [0, 2, 3], 'T5-2': [2, 3], 'T5-3': [0, 1, 2] },
     C11: { 'T1-1': [0, 1], 'T1-3': [0, 1, 2], 'T2-2': [0, 2], 'T2-3': [0, 2], 'T5-1': [0, 1, 2], 'T5-3': [1, 2] },
-    C12: { 'T1-1': [0, 1], 'T1-2': [0, 1, 4], 'T1-3': [0, 3], 'T1-4': [0, 6], 'T2-4': [0, 5, 6], 'T2-5': [0, 5, 6], 'T5-1': [1, 2, 4], 'T5-2': [1, 2, 3, 4, 5], 'T5-3': [2, 3, 4, 6] },
-    C13: { 'T5-1': [1, 2], 'T5-2': [1, 2, 4], 'T5-3': [0, 3, 5, 6] }
+    C12: { 'T1-1': [0, 6], 'T1-2': [1, 6], 'T1-3': [0], 'T1-4': [0], 'T2-4': [0, 5, 6], 'T2-5': [0], 'T5-1': [0], 'T5-2': [0, 1, 4, 5], 'T5-3': [2, 3, 6] },
+    C13: { 'T5-1': [2], 'T5-2': [1, 2, 4, 6], 'T5-3': [0, 3, 5] }
+  },
+  // Résultats attendus de chaque tâche (fiches tâches de l'Annexe I du BO).
+  expectedResults:{
+    'T1-1': ['Les informations nécessaires sont recueillies', 'Les conditions de réalisation sont analysées', 'Les difficultés techniques sont repérées', 'Les difficultés sont remontées à la hiérarchie', 'Le dossier des opérations (schémas, matériels, équipements et outillages, choix de matériels éco-construits etc.) est constitué et complet', 'L’estimation financière est réalisée ou comprise'],
+    'T1-2': ['Les contraintes environnementales sont recensées', 'Les informations recueillies permettent d’analyser les conditions des opérations dans leur environnement', 'Les risques professionnels sont identifiés et les mesures de prévention sont prévues', 'Les contraintes d’exécution sont repérées', 'Les contraintes sont remontées à la hiérarchie'],
+    'T1-3': ['La vérification des matériels, équipements et outillages est réalisée', 'Les matériels, équipements et outillages manquants sont identifiés', 'Le bon d’approvisionnement ou bon de commande est complété avec justesse', 'Le bon est transmis à la hiérarchie'],
+    'T1-4': ['Les interactions avec les autres intervenants présents sur le chantier sont identifiées', 'Une proposition d’intégration des interactions est transmise à la hiérarchie', 'Les interactions validées par la hiérarchie sont prises en compte', 'Les tâches sont réparties en fonction des habilitations et des certifications des électriciens affectés', 'La répartition des tâches prend en compte les délais d’exécution'],
+    'T2-1': ['L’organisation du travail est respectueuse de la santé et sécurité au travail', 'Les contraintes propres au poste de travail sont prises en compte', 'L’organisation du travail est efficiente (le poste de travail est approvisionné en matériels, équipements et outillages, le poste est organisé avec ergonomie)'],
+    'T2-2': ['Les matériels électriques sont posés conformément aux prescriptions et aux règles de l’art', 'Le façonnage est réalisé en respectant les documents prescriptifs', 'Les adaptations nécessaires sont réalisées et pertinentes', 'Les règles de sécurité sont respectées', 'Les autocontrôles sont réalisés et les fiches d’autocontrôles sont complétées'],
+    'T2-3': ['Les câblages et les raccordements sont conformes aux prescriptions et aux normes en vigueur, dans le respect des règles de l’art', 'Les adaptations nécessaires sont réalisées et pertinentes', 'Les règles de sécurité sont respectées', 'Les autocontrôles sont réalisés et les fiches d’autocontrôles sont complétées'],
+    'T2-4': ['La répartition des activités entre les équipiers électriciens est optimisée', 'Les activités sont (ré)organisées en fonction de l’avancement des travaux et/ou des activités des autres intervenants et/ou des aléas', 'La répartition vise les objectifs qualité/coût/délai de l’entreprise', 'La répartition est validée, si nécessaire, par le supérieur hiérarchique'],
+    'T2-5': ['Ses activités sont coordonnées avec les autres intervenants', 'Ses activités respectent les ouvrages des autres intervenants'],
+    'T2-6': ['Les risques de dégradation de l’environnement, des lieux, des biens liés aux opérations à effectuer sont compris et les procédures sont respectées', 'Les déchets sont triés et évacués de manière sélective conformément à la réglementation en vigueur et en fonction de l’organisation du site et/ou de l’entreprise', 'Le lieu d’activité est restitué quotidiennement propre et en ordre', 'Le consommable est utilisé sans gaspillage'],
+    'T3-1': ['Les contrôles et mesures sont réalisés dans le respect des normes et règlements en vigueur', 'Les réglages sont réalisés conformément aux prescriptions', 'L’installation est conforme aux spécifications normatives et réglementaires', 'L’installation fonctionne selon les spécifications du cahier des charges'],
+    'T3-2': ['Les aspects techniques de l’installation sont présentés aux maîtres d’ouvrage ou donneurs d’ordre', 'Les opérations nécessaires à la levée de réserves sont faites'],
+    'T4-1': ['L’organisation du travail est respectueuse de la santé et sécurité au travail', 'Les contraintes propres au poste de travail y compris environnementales sont prises en compte', 'L’organisation du travail est efficiente (le poste de travail est approvisionné en matériels, équipements et outillages, le poste est organisé avec ergonomie)', 'L’opération de maintenance préventive est réalisée avec rigueur', 'Les contrôles et les essais sont effectués', 'L’installation est restituée dans un état de fonctionnement nominal', 'Les déchets sont triés et évacués', 'Le lieu d’activité est restitué propre et en ordre'],
+    'T4-2': ['L’organisation du travail est respectueuse de la santé et sécurité au travail', 'Les contraintes propres au poste de travail y compris environnementales sont prises en compte', 'L’organisation du travail est efficiente (le poste de travail est approvisionné en matériels, équipements et outillages, le poste est organisé avec ergonomie)', 'Le diagnostic et le dépannage sont réalisés avec rigueur', 'Les contrôles et les essais sont effectués', 'L’installation est restituée dans un état de fonctionnement nominal', 'Les déchets sont triés et évacués', 'Le lieu d’activité est restitué propre et en ordre'],
+    'T5-1': ['Les documents liés aux opérations sont complétés', 'Les documents et les informations sont rassemblés et transmis', 'Les dossiers 1, 2 et 3 sont complétés avec rigueur'],
+    'T5-2': ['Les informations à connaître sur le déroulement des opérations sont collectées', 'Les informations à connaître dont celles liées à la santé et à la sécurité au travail sont expliquées', 'L’état d’avancement de l’opération, ses contraintes et difficultés sont expliqués', 'Les usages et le fonctionnement de l’installation sont expliqués', 'Les contraintes techniques d’utilisation de l’installation sont expliquées', 'La satisfaction du client est recueillie'],
+    'T5-3': ['L’installation est analysée', 'Les besoins du client sont rassemblés et analysés', 'Une solution technique pertinente est proposée au client', 'Les informations nécessaires au chiffrage sont remontées à la hiérarchie']
   },
   links:{
     'T1-1':{C1:2,C3:2,C10:2,C11:2,C12:2},'T1-2':{C1:2,C10:2,C12:2},'T1-3':{C2:2,C10:1,C11:2,C12:1},'T1-4':{C1:2,C2:2,C10:1,C12:1},

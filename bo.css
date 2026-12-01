@@ -1530,3 +1530,5 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .evaluation-level.auto-level{outline:2px dashed currentColor;outline-offset:2px}
 .evaluation-level.auto-level::after{content:'auto';display:block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
 .mastery-auto-note{display:block;margin-top:5px;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.8}
+.expected-results{margin:4px 0 12px;padding:8px 12px;border-left:3px solid rgba(120,150,190,.6);background:rgba(120,150,190,.08);border-radius:6px}
+.expected-results ul{margin:4px 0 0;padding-left:18px;font-size:13px;opacity:.9}
