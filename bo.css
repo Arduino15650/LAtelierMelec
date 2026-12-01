@@ -1516,7 +1516,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .coef-row span{display:grid;gap:2px}.coef-row small{opacity:.7}
 .coef-input{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
 .coef-input span{opacity:.75;text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
-.coef-input input{width:64px;padding:5px 6px;border-radius:8px;border:1px solid rgba(120,150,190,.55);background:transparent;color:inherit;font:inherit;text-align:center}
+.coef-input input{width:76px;padding:5px 6px;border-radius:8px;border:1px solid rgba(120,150,190,.55);background:transparent;color:inherit;font:inherit;text-align:center}
 .criterion-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
 .criterion-row .criterion span{display:grid;gap:2px}
 .criterion-elsewhere{font-size:11px;color:#f3a21b}
@@ -1525,3 +1525,4 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .eval-coef{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid rgba(243,162,27,.6);color:#f3a21b;font-size:10.5px;font-weight:700;vertical-align:middle}
 .eval-task-score{display:inline-block;margin-left:6px;font-size:11px;opacity:.75}
 @media(max-width:700px){.select-row-wrap,.criterion-row,.coef-row{grid-template-columns:1fr}.coef-input{justify-self:end}}
+.weight-source{display:block;margin-top:4px;font-size:11px;opacity:.75}

@@ -124,3 +124,17 @@ test('critères du BO rangés sous leur tâche, même table que le référentiel
   assert.equal(S.taskNoteKey(c2, 2), 'C2-task-2');
   assert.deepEqual(S.emptyEval().notes, {});
 });
+
+test('barèmes de certification du référentiel = barèmes des grilles SUIVI&PFMP', () => {
+  const S = require('../suivi-core.js');
+  global.window = global; require('../referential.js');
+  const C = window.MELEC.certification;
+  S.exams.forEach(e => {
+    const ref = C[e.label]; assert.ok(ref, e.label);
+    assert.equal(ref.coef, e.coefficient, e.label + ' coefficient');
+    e.competencies.forEach(c => assert.equal(ref.weights[c.code], c.weight, `${e.label} ${c.code}`));
+    assert.equal(Object.keys(ref.weights).length, e.competencies.length);
+  });
+  const total = Object.values(C).reduce((n, e) => n + Object.values(e.weights).reduce((a, w) => a + e.coef * w, 0), 0);
+  assert.ok(Math.abs(total - 12) < 1e-9);
+});

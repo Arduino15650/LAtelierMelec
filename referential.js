@@ -23,6 +23,14 @@ window.MELEC={
     ['C12','Communiquer entre professionnels sur l’opération',['Les informations nécessaires à la communication (les contraintes des autres intervenants, les aléas rencontrés, les consignes de la hiérarchie, la préparation de la réunion de chantier etc.) sont identifiées','Les contraintes techniques sont expliquées','Les choix technologiques sont argumentés','Les choix économiques sont expliqués','Les contraintes techniques liées à la performance énergétique de l’installation sont expliquées','L’état d’avancement de l’opération est justifié','Les difficultés sont remontées à la hiérarchie']],
     ['C13','Communiquer avec le client/usager sur l’opération',['Les besoins du client sont collectés','Les contraintes techniques d’utilisation et de performances énergétiques de l’installation sont expliquées','Les usages et le fonctionnement de l’installation sont maîtrisés par le client/usager','Les choix technologiques et économiques sont expliqués','L’état d’avancement de l’opération et ses contraintes sont expliqués','Les prestations complémentaires sont expliquées','La satisfaction client est collectée']]
   ].map(([id,label,criteria])=>({id,label,criteria})),
+  // Certification (BO) : coefficient de chaque épreuve et barème national de chaque compétence dans son épreuve
+  // (mêmes barèmes que les grilles de SUIVI&PFMP). Poids d'une compétence dans une activité =
+  // coefficient de l'épreuve × barème, soit sa part réelle dans la note du diplôme (total 12 = 3 + 7 + 2).
+  certification:{
+    E2:{unit:'U2',coef:3,weights:{C1:0.3,C3:0.2,C10:0.3,C11:0.2}},
+    E31:{unit:'U31',coef:7,weights:{C2:0.1714,C4:0.2857,C5:0.1071,C6:0.1071,C7:0.1071,C12:0.1143,C13:0.1073}},
+    E32:{unit:'U32',coef:2,weights:{C8:0.7,C9:0.3}}
+  },
   // Rangement des critères du BO sous les tâches (proposition pédagogique : le BO liste les critères par compétence,
   // sans les rattacher à une tâche). Indices = position du critère dans competencies[].criteria.
   // Un critère absent de la liste vaut pour toutes les tâches de la compétence (« Commun à toutes les tâches »).
