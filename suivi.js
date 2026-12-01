@@ -480,7 +480,9 @@
     const back = () => go(S.selectedActivity ? 'evaluations' : 'pfmp');
     const st = S.students.find(x => x.id === S.selected);
     if (!st) return el('div', { class: 'su-page' }, heading(exam.label, exam.title, 'Sélectionnez un élève pour commencer l’évaluation.', picker), el('button', { type: 'button', text: '← Retour', onclick: back }));
-    const ev = { ...K.emptyEval(), ...(S.evaluations[st.id]?.[slot] || {}) }; ev.tasks = { ...(ev.tasks || {}) }; ev.criteria = { ...(ev.criteria || {}) }; ev.mastery = { ...(ev.mastery || {}) };
+    const stored = S.evaluations[st.id]?.[slot], ev = { ...K.emptyEval(), ...(stored || {}) };
+    // Nouvelle évaluation : notation par tâche avec maîtrise globale automatique. Les évaluations déjà saisies ne changent pas.
+    if (!ev.scoring && K.isBlankEval(stored)) ev.scoring = 'v3'; ev.tasks = { ...(ev.tasks || {}) }; ev.criteria = { ...(ev.criteria || {}) }; ev.mastery = { ...(ev.mastery || {}) }; ev.notes = { ...(ev.notes || {}) };
     const locked = Boolean(pfmp && S.attestations.some(a => a.pfmpId === pfmp.id && a.studentId === st.id && (a.signedAt || a.adminLocked)));
     const patch = (p, redraw = true) => { if (locked) return; setEvaluation(st.id, slot, { ...ev, ...p }); Object.assign(ev, p); if (redraw) render(); };
     const toggleMaster = (code, value) => { const mastery = { ...ev.mastery }; if (mastery[code] === value) delete mastery[code]; else mastery[code] = value;
@@ -503,9 +505,18 @@
       exam.competencies.map(c => { const disabled = locked || ev.mastery[c.code] === -1;
         return el('section', { class: 'su-competency' + (disabled ? ' off' : '') },
           el('header', {}, el('i', { text: (c.weight * 100).toFixed(1) + '%' }), el('div', {}, el('span', { text: c.code }), el('h4', { text: c.title }), el('small', { text: `Poids : ${(c.weight * 20).toFixed(2)} points sur 20` })),
-            el('div', { class: 'su-master' }, [{ code: 'NE', title: 'Non évalué', color: '#718096' }, ...K.levels].map((l, i) => el('button', { type: 'button', disabled: locked || null, class: ev.mastery[c.code] === i - 1 ? 'sel' : '', style: `--level:${l.color}`, onclick: () => toggleMaster(c.code, i - 1) }, el('b', { text: l.code }), el('small', { text: l.title }))))),
-          el('div', { class: 'su-sub' }, el('h5', { text: 'Tâches associées et niveaux d’évaluation' }), c.tasks.map((t, i) => choiceRow(t, `${c.code}-task-${i}`, 'tasks', disabled))),
-          el('div', { class: 'su-sub' }, el('h5', { text: 'Critères d’évaluation et niveaux constatés' }), c.criteria.map((t, i) => choiceRow(t, `${c.code}-${i}`, 'criteria', disabled)))); }),
+            (() => { const r = K.competencyResult(ev, c), auto = ev.scoring === 'v3' && ev.mastery[c.code] == null ? r.masteryAuto : null;
+            return el('div', { class: 'su-master-wrap' }, ev.scoring === 'v3' && ev.mastery[c.code] !== -1 ? el('small', { class: 'su-auto-note', text: r.masteryManual ? (r.masteryAuto != null && r.masteryAuto !== ev.mastery[c.code] ? `Ajustée par l’enseignant · calcul tâches et critères : ${K.levels[r.masteryAuto].code}` : 'Positionnée par l’enseignant') : auto != null ? `Automatique : moyenne des tâches et critères = ${Math.round(r.detail * 100)} % → ${K.levels[auto].code}. Cliquez un niveau pour l’ajuster.` : 'Se positionne automatiquement dès qu’une tâche ou un critère est évalué.' }) : null,
+            el('div', { class: 'su-master' }, [{ code: 'NE', title: 'Non évalué', color: '#718096' }, ...K.levels].map((l, i) => el('button', { type: 'button', disabled: locked || null, class: ev.mastery[c.code] === i - 1 ? 'sel' : auto === i - 1 ? 'sel su-auto' : '', style: `--level:${l.color}`, onclick: () => toggleMaster(c.code, i - 1) }, el('b', { text: l.code }), el('small', { text: l.title }))))); })()),
+          (() => { const placed = K.criteriaByTask(c);
+            return el('div', { class: 'su-sub' }, el('h5', { text: 'Tâches, critères d’évaluation du référentiel (BO) et niveaux constatés' }),
+              c.tasks.map((t, i) => el('div', { class: 'su-task' }, choiceRow(t, `${c.code}-task-${i}`, 'tasks', disabled),
+                placed.byTask[i].length ? el('div', { class: 'su-task-criteria' }, el('h6', { text: 'Critères d’évaluation' }), placed.byTask[i].map(j => choiceRow(c.criteria[j], K.criterionKey(c, j), 'criteria', disabled))) : null,
+                el('label', { class: 'su-task-note' }, el('span', { text: 'Précision sur le ou les critères' }),
+                  el('textarea', { rows: 2, disabled: disabled || null, value: ev.notes[K.taskNoteKey(c, i)] || '', placeholder: 'Facultatif : observation, condition de réalisation, point à reprendre…',
+                    oninput: e => patch({ notes: { ...ev.notes, [K.taskNoteKey(c, i)]: e.target.value } }, false) })))),
+              placed.common.length ? el('div', { class: 'su-task su-task-common' }, el('h6', { text: 'Commun à toutes les tâches de la compétence' }), placed.common.map(j => choiceRow(c.criteria[j], K.criterionKey(c, j), 'criteria', disabled))) : null); })(),
+          K.hasLegacy(ev, c) ? el('div', { class: 'su-sub su-legacy' }, el('h5', { text: 'Ancienne grille (critères déjà notés avant la mise en conformité)' }), c.legacyCriteria.map((t, i) => choiceRow(t, K.legacyKey(c, i), 'criteria', disabled))) : null); }),
       el('section', { class: 'su-score' }, el('div', {}, el('span', { text: 'Note automatique pondérée' }), el('b', { text: total.toFixed(2) + ' /20' })),
         el('div', {}, exam.competencies.map(c => { const r = K.competencyResult(ev, c); return el('span', {}, el('strong', { text: c.code + ' : ' }), r.evaluated ? (c.weight * 20 * r.factor).toFixed(2) : '—'); }))),
       el('section', { class: 'su-card su-fields' }, field('Appréciation', el('textarea', { disabled: locked || null, value: ev.appreciation || '', oninput: e => patch({ appreciation: e.target.value }, false) }), 'su-wide'),
@@ -760,8 +771,12 @@
     y = addLines(doc, `Note automatique pondérée : ${total.toFixed(2)} /20`, y + 3, 13, 'bold');
     exam.competencies.forEach(c => { const r = K.competencyResult(ev, c);
       y = addLines(doc, `${c.code} — ${c.title} (${r.evaluated ? (r.factor * 20).toFixed(2) + '/20' : r.excluded ? 'Non évalué' : 'À évaluer'})`, y + 5, 12, 'bold');
-      c.tasks.forEach((t, i) => { y = addLines(doc, `${ev.tasks[`${c.code}-task-${i}`] || '—'} · ${t}`, y, 9); });
-      c.criteria.forEach((t, i) => { y = addLines(doc, `${ev.criteria[`${c.code}-${i}`] || '—'} · ${t}`, y, 9); }); });
+      const placed = K.criteriaByTask(c), notes = ev.notes || {};
+      c.tasks.forEach((t, i) => { y = addLines(doc, `${ev.tasks[`${c.code}-task-${i}`] || '—'} · ${t}`, y, 9, 'bold');
+        placed.byTask[i].forEach(j => { y = addLines(doc, `      ${ev.criteria[K.criterionKey(c, j)] || '—'} · ${c.criteria[j]}`, y, 9); });
+        const note = (notes[K.taskNoteKey(c, i)] || '').trim(); if (note) y = addLines(doc, `      Précision : ${note}`, y, 9); });
+      if (placed.common.length) { y = addLines(doc, 'Commun à toutes les tâches :', y, 9, 'bold'); placed.common.forEach(j => { y = addLines(doc, `      ${ev.criteria[K.criterionKey(c, j)] || '—'} · ${c.criteria[j]}`, y, 9); }); }
+      if (K.hasLegacy(ev, c)) { y = addLines(doc, 'Ancienne grille :', y, 9); c.legacyCriteria.forEach((t, i) => { y = addLines(doc, `${ev.criteria[K.legacyKey(c, i)] || '—'} · ${t}`, y, 9); }); } });
     if (ev.appreciation) { y = addLines(doc, 'Appréciation', y + 5, 12, 'bold'); addLines(doc, ev.appreciation, y, 10); }
     doc.save(`${exam.key}-${K.pdfName(st.lastName + '-' + st.firstName)}.pdf`);
   }

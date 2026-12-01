@@ -162,3 +162,21 @@ html body:not(#st-a):not(#st-b) #teacherPrimaryNav .nav[data-view="suivi"].activ
 html body .su-att-head h4{--st-ink:#111;color:#111!important;-webkit-text-fill-color:#111!important;letter-spacing:.02em}
 html body .su-levels article:nth-child(2) header span,html body .su-levels article:nth-child(3) header span{color:#1a0d00!important;-webkit-text-fill-color:#1a0d00!important}
 html body .su-primary:disabled{opacity:.7}
+.su-sub.su-legacy{opacity:.75;border-left:2px dashed rgba(255,255,255,.25);padding-left:10px}
+/* Critères rangés sous leur tâche + zone de précision */
+.su-task{padding:6px 0 12px;border-bottom:2px solid rgba(255,255,255,.12)}
+.su-task:last-child{border-bottom:0}
+.su-task-criteria,.su-task-common{padding-left:18px;border-left:3px solid rgba(243,162,27,.55)}
+.su-task-common{margin-top:6px}
+.su-task h6{margin:6px 0 2px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.su-task-note{display:grid;gap:4px;margin:8px 0 0 18px}
+.su-task-note span{font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+.su-task-note textarea{width:100%;min-height:46px;resize:vertical;padding:8px 10px;border-radius:9px;border:1px dashed rgba(255,255,255,.3);background:transparent;color:inherit;font:inherit;font-size:13.5px}
+@media print{.su-task-note textarea:placeholder-shown{display:none}}
+/* Maîtrise globale automatique (nouvelles évaluations) */
+.su-master-wrap{display:grid;gap:5px;min-width:0}
+.su-master-wrap .su-master{margin:0}
+.su-master button.su-auto{outline:2px dashed var(--level);outline-offset:2px}
+.su-master button.su-auto small::after{content:' · auto';font-weight:700}
+.su-auto-note{font-size:11px;opacity:.8}
+.su-master-wrap{grid-column:1/-1}

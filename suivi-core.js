@@ -69,6 +69,24 @@
       'Les besoins du client sont collectés', 'Le fonctionnement et les conditions d’utilisation sont expliqués',
       'Les choix technologiques et économiques sont présentés', 'La satisfaction du client est recueillie'])
   };
+  // Critères d'évaluation du référentiel (BO, arrêté de création du Bac Pro MELEC), au mot près.
+  // Ils remplacent la grille résumée de l'ancienne application ; ses critères restent lisibles
+  // (« ancienne grille ») pour les évaluations déjà notées, sans perte de niveau.
+  const boCriteria = {
+    C1: ["Les informations nécessaires sont recueillies", "Les contraintes techniques et d’exécution sont repérées", "Les contraintes liées à l’efficacité énergétique sont repérées", "Les risques professionnels sont évalués", "Les mesures de prévention de santé et sécurité au travail sont proposées", "Les contraintes environnementales sont recensées", "Les interactions avec les autres intervenants sont repérées", "Les habilitations et certifications nécessaires à l’opération sont identifiées"],
+    C2: ["Après inventaire, les matériels, équipements et outillages manquants sont listés", "Le bon d’approvisionnement ou bon de commande est complété", "Les tâches sont réparties en fonction des habilitations et des certifications des électriciens affectés", "La répartition des tâches prend en compte l’avancement des autres intervenants", "Les activités sont organisées de manière chronologique", "Les contraintes propres au poste de travail y compris environnementales sont prises en compte", "Les activités sont (ré)organisées en fonction des aléas (techniques, organisationnels, etc.)", "Les règles de santé et de sécurité au travail sont respectées", "Le poste de travail est organisé avec ergonomie", "Le poste de travail est approvisionné en matériels, équipements et outillages", "Le lieu d’activité est restitué quotidiennement propre et en ordre"],
+    C3: ["Le dossier technique des opérations est constitué et complet", "La solution technique proposée répond au besoin du client et elle est pertinente", "La solution technique proposée intègre les enjeux d’efficacité énergétique"],
+    C4: ["Les matériels sont posés conformément aux prescriptions et règles de l’art", "Le façonnage est réalisé conformément aux prescriptions et règles de l’art", "Les câblages et les raccordements sont réalisés conformément aux prescriptions et règles de l’art", "Les adaptations techniques nécessaires sont réalisées", "Les réalisations respectent les contraintes liées à l’efficacité énergétique", "Les autocontrôles sont réalisés et les fiches d’autocontrôles sont complétées", "Les déchets sont triés et évacués de manière sélective", "Le consommable est utilisé sans gaspillage", "Les règles de santé et de sécurité au travail sont respectées", "Les procédures de respect de l’environnement des lieux et des biens sont appliquées"],
+    C5: ["Les contrôles (visuels, caractéristiques etc.) sont réalisés", "Les mesures (électriques, dimensionnelles, etc.) sont réalisées", "Les mesures liées à l’efficacité énergétique sont réalisées", "Les essais adaptés sont réalisés", "Les grandeurs contrôlées sont correctement interprétées au regard des prescriptions", "Les règles de santé et de sécurité au travail sont respectées"],
+    C6: ["Les réglages sont réalisés conformément aux prescriptions", "Les réglages prennent en compte l’efficacité énergétique", "Les paramétrages guidés sont réalisés conformément aux prescriptions", "Les règles de santé et de sécurité au travail sont respectées"],
+    C7: ["L’installation est mise en fonctionnement conformément aux prescriptions", "Le fonctionnement est conforme aux spécifications du cahier des charges (y compris celles liées à l’efficacité énergétique)", "Les opérations nécessaires à la levée de réserves sont faites", "Les règles de santé et de sécurité au travail sont respectées"],
+    C8: ["Les informations relatives au dysfonctionnement sont analysées", "Le fonctionnement de l’installation est analysé", "Le diagnostic est posé", "Le diagnostic est pertinent et complet", "Les règles de santé et de sécurité au travail sont respectées"],
+    C9: ["Le matériel électrique à remplacer est identifié", "Le matériel électrique à remplacer est correctement déposé", "Le matériel électrique de remplacement est correctement choisi", "Le matériel électrique de remplacement est correctement installé", "Le fonctionnement est vérifié après rétablissement des énergies", "Les règles de santé et de sécurité au travail sont respectées"],
+    C10: ["Les applications numériques (logiciels de représentation graphique, de dimensionnement, de chiffrage, etc.) sont exploitées avec pertinence", "La recherche d’information est faite avec pertinence", "Les moyens et outils de communication numériques sont exploités avec pertinence", "Les moyens et outils de communication sont exploités de manière éthique et responsable"],
+    C11: ["Les documents à compléter sont identifiés", "Les informations nécessaires sont identifiées", "Les documents sont complétés ou modifiés correctement"],
+    C12: ["Les informations nécessaires à la communication (les contraintes des autres intervenants, les aléas rencontrés, les consignes de la hiérarchie, la préparation de la réunion de chantier etc.) sont identifiées", "Les contraintes techniques sont expliquées", "Les choix technologiques sont argumentés", "Les choix économiques sont expliqués", "Les contraintes techniques liées à la performance énergétique de l’installation sont expliquées", "L’état d’avancement de l’opération est justifié", "Les difficultés sont remontées à la hiérarchie"],
+    C13: ["Les besoins du client sont collectés", "Les contraintes techniques d’utilisation et de performances énergétiques de l’installation sont expliquées", "Les usages et le fonctionnement de l’installation sont maîtrisés par le client/usager", "Les choix technologiques et économiques sont expliqués", "L’état d’avancement de l’opération et ses contraintes sont expliqués", "Les prestations complémentaires sont expliquées", "La satisfaction client est collectée"]
+  };
   const exams = [
     { key: 'e2', label: 'E2', title: 'Préparation d’une opération', coefficient: 3, competencies: [
       C('C1', 'Analyser les conditions de l’opération et son contexte', 0.3, [T.t11, T.t12, T.t14], [
@@ -93,6 +111,38 @@
         'Le matériel à remplacer est identifié et correctement déposé', 'Le matériel de remplacement est correctement choisi et installé',
         'Le fonctionnement est vérifié après rétablissement des énergies', 'Les règles de santé et de sécurité sont respectées'])] }
   ];
+  exams.forEach(e => e.competencies.forEach(c => { c.legacyCriteria = c.criteria; c.criteria = boCriteria[c.code] || c.criteria; }));
+  // Clés : critères du BO « C2-b0 », anciens critères « C2-0 ».
+  // Rangement des critères sous les tâches : même table que MELEC.criterionTasks (referential.js).
+  // Un critère absent vaut pour toutes les tâches de la compétence.
+  const boCriterionTasks = {
+    C1: { 'T1-1': [0, 1], 'T1-2': [2, 3, 4, 5], 'T1-4': [6, 7] },
+    C2: { 'T1-3': [0, 1], 'T1-4': [2], 'T2-1': [5, 8, 9], 'T2-4': [4], 'T2-5': [3, 6], 'T2-6': [10] },
+    C3: { 'T1-1': [0, 1, 2] },
+    C4: { 'T2-2': [0, 1, 3], 'T2-3': [2, 5], 'T2-6': [4, 6, 7, 9] },
+    C5: { 'T3-1': [2, 3] },
+    C6: { 'T3-1': [0, 1, 2] },
+    C7: { 'T3-1': [0], 'T3-2': [2] },
+    C8: { 'T4-2': [0, 1, 2, 3, 4] },
+    C9: {},
+    C10: { 'T1-1': [0], 'T1-2': [1], 'T5-2': [2, 3] },
+    C11: { 'T1-1': [0, 1], 'T5-1': [2] },
+    C12: { 'T1-2': [1, 4], 'T2-4': [6], 'T2-5': [0], 'T5-2': [2, 3, 5] },
+    C13: { 'T5-2': [1, 2, 4], 'T5-3': [0, 3, 5, 6] }
+  };
+  const taskCode = t => String(t).split(' ')[0];
+  // { byTask: [[indices du critère] pour chaque tâche de c.tasks], common: [indices] }
+  const criteriaByTask = c => {
+    const map = boCriterionTasks[c.code] || {}, codes = c.tasks.map(taskCode), byTask = codes.map(() => []), common = [];
+    const owner = {}; Object.entries(map).forEach(([tid, list]) => list.forEach(i => { owner[i] = tid; }));
+    c.criteria.forEach((_, i) => { const at = codes.indexOf(owner[i]); if (at >= 0) byTask[at].push(i); else common.push(i); });
+    return { byTask, common };
+  };
+  const isBlankEval = ev => !ev || ['mastery', 'tasks', 'criteria'].every(k => !ev[k] || !Object.keys(ev[k]).length);
+  const taskNoteKey = (c, i) => `${c.code}-task-${i}`;
+  const criterionKey = (c, i) => `${c.code}-b${i}`;
+  const legacyKey = (c, i) => `${c.code}-${i}`;
+  const hasLegacy = (ev, c) => (c.legacyCriteria || []).some((_, i) => ev?.criteria?.[legacyKey(c, i)]);
 
   // ───────── Utilitaires ─────────
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -269,7 +319,7 @@
       pfmps: state.pfmps.map(p => ({ ...p, assignments: Object.fromEntries(Object.entries(p.assignments).map(([id, a]) => [id, removed.has(a.teacherId) ? { ...a, teacherId: '' } : a])) })) };
   }
   const emptyHeader = () => ({ logoDataUrl: '', schoolName: '', address: '', phone: '', ddfptEmail: '' });
-  const emptyEval = () => ({ mastery: {}, tasks: {}, criteria: {}, appreciation: '', jury: '', date: '' });
+  const emptyEval = () => ({ mastery: {}, tasks: {}, criteria: {}, notes: {}, appreciation: '', jury: '', date: '' });
   const emptyAttestationFields = () => ({ hostStructure: '', companyName: '', companyAddress: '', companyPhone: '', totalWeeks: '', absenceDays: '', absenceDetails: '', signedAtCity: '', signedAtDate: '', signerName: '' });
   function cleanState(saved) {
     saved = saved || {};
@@ -289,12 +339,29 @@
   const criterionFactor = value => levels.find(l => l.code === value)?.factor;
   const evaluationSlot = (examKey, activityId = '') => activityId ? `activity:${activityId}:${examKey}` : examKey;
   const pfmpEvaluationSlot = (examKey, pfmpId = '') => pfmpId ? `pfmp:${pfmpId}:${examKey}` : examKey;
+  // Évaluations créées depuis la notation par tâche (ev.scoring === 'v3') ; les évaluations déjà saisies gardent l'ancien calcul.
+  // Tâche = moyenne de son niveau et de ses critères ; maîtrise globale = niveau choisi, sinon niveau le plus proche
+  // de la moyenne des tâches et critères (automatique), comptée avec un poids égal à l'ensemble des tâches.
+  const mean = list => { const v = list.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const nearestLevelIndex = f => f < 1 / 6 ? 0 : f < 1 / 2 ? 1 : f < 5 / 6 ? 2 : 3;
+  function hierarchicalResult(ev, c, mastery) {
+    const placed = criteriaByTask(c), items = [];
+    c.tasks.forEach((_, i) => { const f = mean([criterionFactor(ev?.tasks?.[`${c.code}-task-${i}`] || ''), ...placed.byTask[i].map(j => criterionFactor(ev?.criteria?.[criterionKey(c, j)] || ''))]); if (f != null) items.push({ f, w: 1 }); });
+    const common = mean(placed.common.map(j => criterionFactor(ev?.criteria?.[criterionKey(c, j)] || ''))); if (common != null) items.push({ f: common, w: 1 });
+    const iw = items.reduce((n, x) => n + x.w, 0), detail = iw ? items.reduce((n, x) => n + x.f * x.w, 0) / iw : null;
+    const manual = mastery != null && mastery >= 0, masteryAuto = detail == null ? null : nearestLevelIndex(detail);
+    const mf = manual ? levels[mastery].factor : masteryAuto != null ? levels[masteryAuto].factor : null, mw = Math.max(1, c.tasks.length);
+    if (mf == null) return { evaluated: false, excluded: false, factor: 0, detail, masteryAuto, masteryManual: manual };
+    return { evaluated: true, excluded: false, factor: (mf * mw + (detail ?? 0) * iw) / (mw + iw), detail, masteryAuto, masteryManual: manual };
+  }
   function competencyResult(ev, c) {
     if (ev?.mastery?.[c.code] === -1) return { evaluated: false, excluded: true, factor: 0 };
     const values = [], mastery = ev?.mastery?.[c.code];
+    if (ev?.scoring === 'v3') return hierarchicalResult(ev, c, mastery);
     if (mastery != null && mastery >= 0) values.push(levels[mastery].factor);
     c.tasks.forEach((_, i) => { const f = criterionFactor(ev?.tasks?.[`${c.code}-task-${i}`] || ''); if (f != null) values.push(f); });
-    c.criteria.forEach((_, i) => { const f = criterionFactor(ev?.criteria?.[`${c.code}-${i}`] || ''); if (f != null) values.push(f); });
+    c.criteria.forEach((_, i) => { const f = criterionFactor(ev?.criteria?.[criterionKey(c, i)] || ''); if (f != null) values.push(f); });
+    (c.legacyCriteria || []).forEach((_, i) => { const f = criterionFactor(ev?.criteria?.[legacyKey(c, i)] || ''); if (f != null) values.push(f); });
     return { evaluated: values.length > 0, excluded: false, factor: values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0 };
   }
   const slotFor = (s, exam, contextId, context) => (context === 'pfmp' || s.pfmps.some(p => p.id === contextId)) ? pfmpEvaluationSlot(exam.key, contextId) : evaluationSlot(exam.key, contextId);
@@ -313,7 +380,9 @@
       const m = ev.mastery?.[c.code];
       if (typeof m !== 'number') return false;
       if (m === -1) return true;
-      return c.tasks.every((_, i) => Boolean(ev.tasks?.[`${c.code}-task-${i}`])) && c.criteria.every((_, i) => Boolean(ev.criteria?.[`${c.code}-${i}`]));
+      const bo = c.criteria.every((_, i) => Boolean(ev.criteria?.[criterionKey(c, i)]));
+      const legacy = hasLegacy(ev, c) && c.legacyCriteria.every((_, i) => Boolean(ev.criteria?.[legacyKey(c, i)]));
+      return c.tasks.every((_, i) => Boolean(ev.tasks?.[`${c.code}-task-${i}`])) && (bo || legacy);
     });
   }
   function attestationIsReady(s, pfmp, studentId) {
@@ -345,6 +414,6 @@
   return { levels, levelDescriptions, exams, uid, formatBirthDate, norm, header, studentKey, teacherKey, tutorKey, mergeUnique, mergeClassNames,
     nameKey, studentNameKey, splitRosterName, linkRoster, enrichStudents,
     studentsFromRows, teachersFromRows, reconcileImportedTeachers, tutorsFromRows, removeStudentReferences, removeTeacherReferences,
-    emptyHeader, emptyEval, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
+    emptyHeader, emptyEval, isBlankEval, boCriteria, boCriterionTasks, criteriaByTask, taskNoteKey, criterionKey, legacyKey, hasLegacy, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
     competencyResult, score, completion, examFullyCompleted, attestationIsReady, getOrCreateAttestation, activityScore, pdfName };
 });

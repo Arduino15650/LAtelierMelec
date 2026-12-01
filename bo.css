@@ -1496,3 +1496,37 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   .dashboard-table th:first-child{width:155px!important;min-width:155px!important;max-width:155px!important;padding:8px!important}
   .dashboard-table td .ccf-pills{gap:4px}
 }
+/* Évaluation : critères rangés sous leur tâche + zone de précision par tâche */
+.evaluation-task-block{margin:0 18px;padding:4px 0 12px;border-bottom:2px solid rgba(120,150,190,.28)}
+.evaluation-task-block:last-child{border-bottom:0}
+.evaluation-task-block .evaluation-criterion{margin:0}
+.evaluation-task-block .task-evaluation-row p b{color:#f3a21b}
+.task-criteria,.task-common{padding-left:22px;border-left:3px solid rgba(243,162,27,.55)}
+.task-common{margin-top:6px;padding-top:8px}
+.task-criteria h5,.task-common h5{margin:6px 0 0;font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.task-criterion p{font-size:13.5px}
+.task-note{display:grid;gap:4px;margin:8px 0 0 22px}
+.task-note span{font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+.task-note textarea{width:100%;min-height:48px;resize:vertical;padding:8px 10px;border-radius:9px;border:1px dashed rgba(120,150,190,.55);background:transparent;color:inherit;font:inherit;font-size:13.5px}
+@media(max-width:800px){.evaluation-task-block{margin:0 12px}.task-criteria,.task-common{padding-left:12px}.task-note{margin-left:12px}}
+@media print{.task-note textarea{border:1px solid #999;min-height:0}.task-note textarea:placeholder-shown{display:none}}
+/* Création d'activité : coefficients et critères liés aux tâches */
+.select-row-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.coef-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px dashed rgba(120,150,190,.35)}
+.coef-row span{display:grid;gap:2px}.coef-row small{opacity:.7}
+.coef-input{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.coef-input span{opacity:.75;text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+.coef-input input{width:76px;padding:5px 6px;border-radius:8px;border:1px solid rgba(120,150,190,.55);background:transparent;color:inherit;font:inherit;text-align:center}
+.criterion-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.criterion-row .criterion span{display:grid;gap:2px}
+.criterion-elsewhere{font-size:11px;color:#f3a21b}
+.criteria-subtitle{margin:10px 0 4px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.other-criteria{margin-top:10px}.other-criteria>summary{cursor:pointer;font-size:12.5px;opacity:.85;padding:6px 0}
+.eval-coef{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid rgba(243,162,27,.6);color:#f3a21b;font-size:10.5px;font-weight:700;vertical-align:middle}
+.eval-task-score{display:inline-block;margin-left:6px;font-size:11px;opacity:.75}
+@media(max-width:700px){.select-row-wrap,.criterion-row,.coef-row{grid-template-columns:1fr}.coef-input{justify-self:end}}
+.weight-source{display:block;margin-top:4px;font-size:11px;opacity:.75}
+/* Maîtrise globale calculée automatiquement (couleur du niveau, contour pointillé) */
+.evaluation-level.auto-level{outline:2px dashed currentColor;outline-offset:2px}
+.evaluation-level.auto-level::after{content:'auto';display:block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.mastery-auto-note{display:block;margin-top:5px;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.8}

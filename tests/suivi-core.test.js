@@ -23,7 +23,7 @@ test('note pondérée : N4 partout = 20, NE exclu, niveaux 0 / 33 / 67 / 100 %',
 test('attestation prête seulement quand toutes les épreuves affectées sont complètes (date et jury compris)', () => {
   const e32 = S.exams.find(e => e.key === 'e32');
   const full = { mastery: { C8: 3, C9: 2 }, tasks: {}, criteria: {}, date: '2026-11-20', jury: 'Anne Dupont' };
-  e32.competencies.forEach(c => { c.tasks.forEach((_, i) => full.tasks[`${c.code}-task-${i}`] = 'N3'); c.criteria.forEach((_, i) => full.criteria[`${c.code}-${i}`] = 'N4'); });
+  e32.competencies.forEach(c => { c.tasks.forEach((_, i) => full.tasks[`${c.code}-task-${i}`] = 'N3'); c.criteria.forEach((_, i) => full.criteria[S.criterionKey(c, i)] = 'N4'); });
   assert.equal(S.attestationIsReady(state({ evaluations: { s1: { 'pfmp:p1:e32': { ...full, jury: '' } } } }), pfmp, 's1'), false);
   const s = state({ evaluations: { s1: { 'pfmp:p1:e32': full } }, tutors: [{ id: 'tu', pfmpId: 'p1', className: 'TMELEC', company: 'Élec Nord', companyAddress: '1 rue', companyPhone: '02', studentIds: ['s1'], lastName: 'T', firstName: 'U' }] });
   assert.equal(S.attestationIsReady(s, pfmp, 's1'), true);
@@ -90,4 +90,65 @@ test('import d’une liste : complète INE et date de naissance au lieu de dupli
   assert.deepEqual([again.added, again.updated], [0, 0]);
   assert.deepEqual(S.splitRosterName('ELEVE2 Test'), { lastName: 'ELEVE2', firstName: 'Test' });
   assert.deepEqual(S.splitRosterName('martin léa'), { lastName: 'martin', firstName: 'léa' });
+});
+
+// Grille du BO : critères officiels au mot près ; les évaluations déjà notées sur l'ancienne grille gardent leurs niveaux.
+test('critères du BO dans SUIVI&PFMP, ancienne grille conservée', () => {
+  const e31 = S.exams.find(e => e.key === 'e31'), c2 = e31.competencies.find(c => c.code === 'C2');
+  assert.equal(c2.criteria.length, 11);
+  assert.equal(c2.criteria[0], S.boCriteria.C2[0]);
+  assert.equal(c2.legacyCriteria.length, 4);
+  // Ancienne évaluation : clés « C2-0 », niveaux toujours comptés.
+  const old = { mastery: {}, tasks: {}, criteria: { 'C2-0': 'N4', 'C2-1': 'N2' } };
+  assert.equal(S.hasLegacy(old, c2), true);
+  const r = S.competencyResult(old, c2);
+  assert.ok(r.evaluated); assert.ok(Math.abs(r.factor - (1 + 1 / 3) / 2) < 1e-9);
+  // Nouvelle évaluation : clés « C2-b0 ».
+  const fresh = { mastery: {}, tasks: {}, criteria: { [S.criterionKey(c2, 0)]: 'N3' } };
+  assert.equal(S.hasLegacy(fresh, c2), false);
+  assert.ok(Math.abs(S.competencyResult(fresh, c2).factor - 2 / 3) < 1e-9);
+  // Toutes les compétences de E2, E31, E32 utilisent la liste du BO.
+  for (const e of S.exams) for (const c of e.competencies) assert.deepEqual(c.criteria, S.boCriteria[c.code]);
+});
+
+test('critères du BO rangés sous leur tâche, même table que le référentiel', () => {
+  const S = require('../suivi-core.js');
+  global.window = global; require('../referential.js');
+  assert.deepEqual(S.boCriterionTasks, window.MELEC.criterionTasks);
+  const c2 = S.exams.find(e => e.key === 'e31').competencies.find(c => c.code === 'C2');
+  const placed = S.criteriaByTask(c2);
+  assert.deepEqual(placed.byTask[0], [0, 1]); // T1-3 : inventaire, bon d'approvisionnement
+  assert.deepEqual(placed.common, [7]); // santé-sécurité : commun à toutes les tâches
+  S.exams.forEach(e => e.competencies.forEach(c => { const p = S.criteriaByTask(c);
+    assert.equal(p.byTask.flat().length + p.common.length, c.criteria.length, c.code + ' : chaque critère placé une seule fois'); }));
+  assert.equal(S.taskNoteKey(c2, 2), 'C2-task-2');
+  assert.deepEqual(S.emptyEval().notes, {});
+});
+
+test('barèmes de certification du référentiel = barèmes des grilles SUIVI&PFMP', () => {
+  const S = require('../suivi-core.js');
+  global.window = global; require('../referential.js');
+  const C = window.MELEC.certification;
+  S.exams.forEach(e => {
+    const ref = C[e.label]; assert.ok(ref, e.label);
+    assert.equal(ref.coef, e.coefficient, e.label + ' coefficient');
+    e.competencies.forEach(c => assert.equal(ref.weights[c.code], c.weight, `${e.label} ${c.code}`));
+    assert.equal(Object.keys(ref.weights).length, e.competencies.length);
+  });
+  const total = Object.values(C).reduce((n, e) => n + Object.values(e.weights).reduce((a, w) => a + e.coef * w, 0), 0);
+  assert.ok(Math.abs(total - 12) < 1e-9);
+});
+
+test('SUIVI : nouvelles évaluations notées par tâche avec maîtrise globale automatique, anciennes inchangées', () => {
+  const S = require('../suivi-core.js');
+  const c2 = S.exams.find(e => e.key === 'e31').competencies.find(c => c.code === 'C2');
+  const old = { mastery: {}, tasks: { 'C2-task-0': 'N4' }, criteria: { 'C2-b0': 'N2' } };
+  assert.ok(Math.abs(S.competencyResult(old, c2).factor - (1 + 1 / 3) / 2) < 1e-9); // ancien calcul
+  const ev = { ...old, scoring: 'v3' };
+  const r = S.competencyResult(ev, c2), t0 = (1 + 1 / 3) / 2; // T1-3 et son critère
+  assert.equal(r.masteryAuto, 2); assert.equal(r.masteryManual, false); // 67 % → N3
+  const mw = c2.tasks.length;
+  assert.ok(Math.abs(r.factor - (2 / 3 * mw + t0) / (mw + 1)) < 1e-9);
+  assert.equal(S.competencyResult({ ...ev, mastery: { C2: -1 } }, c2).excluded, true);
+  assert.equal(S.isBlankEval(undefined), true); assert.equal(S.isBlankEval(old), false);
 });
