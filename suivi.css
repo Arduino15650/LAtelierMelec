@@ -173,3 +173,10 @@ html body .su-primary:disabled{opacity:.7}
 .su-task-note span{font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
 .su-task-note textarea{width:100%;min-height:46px;resize:vertical;padding:8px 10px;border-radius:9px;border:1px dashed rgba(255,255,255,.3);background:transparent;color:inherit;font:inherit;font-size:13.5px}
 @media print{.su-task-note textarea:placeholder-shown{display:none}}
+/* Maîtrise globale automatique (nouvelles évaluations) */
+.su-master-wrap{display:grid;gap:5px;min-width:0}
+.su-master-wrap .su-master{margin:0}
+.su-master button.su-auto{outline:2px dashed var(--level);outline-offset:2px}
+.su-master button.su-auto small::after{content:' · auto';font-weight:700}
+.su-auto-note{font-size:11px;opacity:.8}
+.su-master-wrap{grid-column:1/-1}

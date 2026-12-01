@@ -480,7 +480,9 @@
     const back = () => go(S.selectedActivity ? 'evaluations' : 'pfmp');
     const st = S.students.find(x => x.id === S.selected);
     if (!st) return el('div', { class: 'su-page' }, heading(exam.label, exam.title, 'Sélectionnez un élève pour commencer l’évaluation.', picker), el('button', { type: 'button', text: '← Retour', onclick: back }));
-    const ev = { ...K.emptyEval(), ...(S.evaluations[st.id]?.[slot] || {}) }; ev.tasks = { ...(ev.tasks || {}) }; ev.criteria = { ...(ev.criteria || {}) }; ev.mastery = { ...(ev.mastery || {}) }; ev.notes = { ...(ev.notes || {}) };
+    const stored = S.evaluations[st.id]?.[slot], ev = { ...K.emptyEval(), ...(stored || {}) };
+    // Nouvelle évaluation : notation par tâche avec maîtrise globale automatique. Les évaluations déjà saisies ne changent pas.
+    if (!ev.scoring && K.isBlankEval(stored)) ev.scoring = 'v3'; ev.tasks = { ...(ev.tasks || {}) }; ev.criteria = { ...(ev.criteria || {}) }; ev.mastery = { ...(ev.mastery || {}) }; ev.notes = { ...(ev.notes || {}) };
     const locked = Boolean(pfmp && S.attestations.some(a => a.pfmpId === pfmp.id && a.studentId === st.id && (a.signedAt || a.adminLocked)));
     const patch = (p, redraw = true) => { if (locked) return; setEvaluation(st.id, slot, { ...ev, ...p }); Object.assign(ev, p); if (redraw) render(); };
     const toggleMaster = (code, value) => { const mastery = { ...ev.mastery }; if (mastery[code] === value) delete mastery[code]; else mastery[code] = value;
@@ -503,7 +505,9 @@
       exam.competencies.map(c => { const disabled = locked || ev.mastery[c.code] === -1;
         return el('section', { class: 'su-competency' + (disabled ? ' off' : '') },
           el('header', {}, el('i', { text: (c.weight * 100).toFixed(1) + '%' }), el('div', {}, el('span', { text: c.code }), el('h4', { text: c.title }), el('small', { text: `Poids : ${(c.weight * 20).toFixed(2)} points sur 20` })),
-            el('div', { class: 'su-master' }, [{ code: 'NE', title: 'Non évalué', color: '#718096' }, ...K.levels].map((l, i) => el('button', { type: 'button', disabled: locked || null, class: ev.mastery[c.code] === i - 1 ? 'sel' : '', style: `--level:${l.color}`, onclick: () => toggleMaster(c.code, i - 1) }, el('b', { text: l.code }), el('small', { text: l.title }))))),
+            (() => { const r = K.competencyResult(ev, c), auto = ev.scoring === 'v3' && ev.mastery[c.code] == null ? r.masteryAuto : null;
+            return el('div', { class: 'su-master-wrap' }, ev.scoring === 'v3' && ev.mastery[c.code] !== -1 ? el('small', { class: 'su-auto-note', text: r.masteryManual ? (r.masteryAuto != null && r.masteryAuto !== ev.mastery[c.code] ? `Ajustée par l’enseignant · calcul tâches et critères : ${K.levels[r.masteryAuto].code}` : 'Positionnée par l’enseignant') : auto != null ? `Automatique : moyenne des tâches et critères = ${Math.round(r.detail * 100)} % → ${K.levels[auto].code}. Cliquez un niveau pour l’ajuster.` : 'Se positionne automatiquement dès qu’une tâche ou un critère est évalué.' }) : null,
+            el('div', { class: 'su-master' }, [{ code: 'NE', title: 'Non évalué', color: '#718096' }, ...K.levels].map((l, i) => el('button', { type: 'button', disabled: locked || null, class: ev.mastery[c.code] === i - 1 ? 'sel' : auto === i - 1 ? 'sel su-auto' : '', style: `--level:${l.color}`, onclick: () => toggleMaster(c.code, i - 1) }, el('b', { text: l.code }), el('small', { text: l.title }))))); })()),
           (() => { const placed = K.criteriaByTask(c);
             return el('div', { class: 'su-sub' }, el('h5', { text: 'Tâches, critères d’évaluation du référentiel (BO) et niveaux constatés' }),
               c.tasks.map((t, i) => el('div', { class: 'su-task' }, choiceRow(t, `${c.code}-task-${i}`, 'tasks', disabled),

@@ -138,3 +138,17 @@ test('barèmes de certification du référentiel = barèmes des grilles SUIVI&PF
   const total = Object.values(C).reduce((n, e) => n + Object.values(e.weights).reduce((a, w) => a + e.coef * w, 0), 0);
   assert.ok(Math.abs(total - 12) < 1e-9);
 });
+
+test('SUIVI : nouvelles évaluations notées par tâche avec maîtrise globale automatique, anciennes inchangées', () => {
+  const S = require('../suivi-core.js');
+  const c2 = S.exams.find(e => e.key === 'e31').competencies.find(c => c.code === 'C2');
+  const old = { mastery: {}, tasks: { 'C2-task-0': 'N4' }, criteria: { 'C2-b0': 'N2' } };
+  assert.ok(Math.abs(S.competencyResult(old, c2).factor - (1 + 1 / 3) / 2) < 1e-9); // ancien calcul
+  const ev = { ...old, scoring: 'v3' };
+  const r = S.competencyResult(ev, c2), t0 = (1 + 1 / 3) / 2; // T1-3 et son critère
+  assert.equal(r.masteryAuto, 2); assert.equal(r.masteryManual, false); // 67 % → N3
+  const mw = c2.tasks.length;
+  assert.ok(Math.abs(r.factor - (2 / 3 * mw + t0) / (mw + 1)) < 1e-9);
+  assert.equal(S.competencyResult({ ...ev, mastery: { C2: -1 } }, c2).excluded, true);
+  assert.equal(S.isBlankEval(undefined), true); assert.equal(S.isBlankEval(old), false);
+});

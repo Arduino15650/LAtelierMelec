@@ -138,6 +138,7 @@
     c.criteria.forEach((_, i) => { const at = codes.indexOf(owner[i]); if (at >= 0) byTask[at].push(i); else common.push(i); });
     return { byTask, common };
   };
+  const isBlankEval = ev => !ev || ['mastery', 'tasks', 'criteria'].every(k => !ev[k] || !Object.keys(ev[k]).length);
   const taskNoteKey = (c, i) => `${c.code}-task-${i}`;
   const criterionKey = (c, i) => `${c.code}-b${i}`;
   const legacyKey = (c, i) => `${c.code}-${i}`;
@@ -338,9 +339,25 @@
   const criterionFactor = value => levels.find(l => l.code === value)?.factor;
   const evaluationSlot = (examKey, activityId = '') => activityId ? `activity:${activityId}:${examKey}` : examKey;
   const pfmpEvaluationSlot = (examKey, pfmpId = '') => pfmpId ? `pfmp:${pfmpId}:${examKey}` : examKey;
+  // Évaluations créées depuis la notation par tâche (ev.scoring === 'v3') ; les évaluations déjà saisies gardent l'ancien calcul.
+  // Tâche = moyenne de son niveau et de ses critères ; maîtrise globale = niveau choisi, sinon niveau le plus proche
+  // de la moyenne des tâches et critères (automatique), comptée avec un poids égal à l'ensemble des tâches.
+  const mean = list => { const v = list.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const nearestLevelIndex = f => f < 1 / 6 ? 0 : f < 1 / 2 ? 1 : f < 5 / 6 ? 2 : 3;
+  function hierarchicalResult(ev, c, mastery) {
+    const placed = criteriaByTask(c), items = [];
+    c.tasks.forEach((_, i) => { const f = mean([criterionFactor(ev?.tasks?.[`${c.code}-task-${i}`] || ''), ...placed.byTask[i].map(j => criterionFactor(ev?.criteria?.[criterionKey(c, j)] || ''))]); if (f != null) items.push({ f, w: 1 }); });
+    const common = mean(placed.common.map(j => criterionFactor(ev?.criteria?.[criterionKey(c, j)] || ''))); if (common != null) items.push({ f: common, w: 1 });
+    const iw = items.reduce((n, x) => n + x.w, 0), detail = iw ? items.reduce((n, x) => n + x.f * x.w, 0) / iw : null;
+    const manual = mastery != null && mastery >= 0, masteryAuto = detail == null ? null : nearestLevelIndex(detail);
+    const mf = manual ? levels[mastery].factor : masteryAuto != null ? levels[masteryAuto].factor : null, mw = Math.max(1, c.tasks.length);
+    if (mf == null) return { evaluated: false, excluded: false, factor: 0, detail, masteryAuto, masteryManual: manual };
+    return { evaluated: true, excluded: false, factor: (mf * mw + (detail ?? 0) * iw) / (mw + iw), detail, masteryAuto, masteryManual: manual };
+  }
   function competencyResult(ev, c) {
     if (ev?.mastery?.[c.code] === -1) return { evaluated: false, excluded: true, factor: 0 };
     const values = [], mastery = ev?.mastery?.[c.code];
+    if (ev?.scoring === 'v3') return hierarchicalResult(ev, c, mastery);
     if (mastery != null && mastery >= 0) values.push(levels[mastery].factor);
     c.tasks.forEach((_, i) => { const f = criterionFactor(ev?.tasks?.[`${c.code}-task-${i}`] || ''); if (f != null) values.push(f); });
     c.criteria.forEach((_, i) => { const f = criterionFactor(ev?.criteria?.[criterionKey(c, i)] || ''); if (f != null) values.push(f); });
@@ -397,6 +414,6 @@
   return { levels, levelDescriptions, exams, uid, formatBirthDate, norm, header, studentKey, teacherKey, tutorKey, mergeUnique, mergeClassNames,
     nameKey, studentNameKey, splitRosterName, linkRoster, enrichStudents,
     studentsFromRows, teachersFromRows, reconcileImportedTeachers, tutorsFromRows, removeStudentReferences, removeTeacherReferences,
-    emptyHeader, emptyEval, boCriteria, boCriterionTasks, criteriaByTask, taskNoteKey, criterionKey, legacyKey, hasLegacy, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
+    emptyHeader, emptyEval, isBlankEval, boCriteria, boCriterionTasks, criteriaByTask, taskNoteKey, criterionKey, legacyKey, hasLegacy, emptyAttestationFields, cleanState, documentOf, criterionFactor, evaluationSlot, pfmpEvaluationSlot,
     competencyResult, score, completion, examFullyCompleted, attestationIsReady, getOrCreateAttestation, activityScore, pdfName };
 });
