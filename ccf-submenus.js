@@ -61,6 +61,14 @@
       .sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.title.localeCompare(b.title,'fr'));
     const displayedStudents=choice.mode==='all'?students:students.filter(student=>
       activities.some(activity=>assigned(activity,student)&&score(activity,student)));
+    // Nombre d'évaluations CCF de chaque élève dans la vue choisie ; dans le Récap, formatives et certificatives comptées ensemble.
+    const kindOf=activity=>String(activity.situation||'').toLocaleLowerCase('fr');
+    const countLabel=graded=>{
+      const n=graded.length,s=n>1?'s':'';
+      const label=choice.mode==='formative'?`évaluation${s} formative${s}`:choice.mode==='certificative'?`évaluation${s} certificative${s}`:`évaluation${s} CCF`;
+      const detail=choice.mode==='all'&&n?` <span class="ccf-count-detail">(${graded.filter(a=>kindOf(a)==='formative').length} form. + ${graded.filter(a=>kindOf(a)==='certificative').length} certif.)</span>`:'';
+      return `<div class="ccf-eval-count"><b>${n}</b> <small>${label}${detail}</small></div>`;
+    };
     const periods=Array.isArray(state.trainingPeriods)?state.trainingPeriods:[];
     const tableWidth=510+210*activities.length;
 
@@ -74,7 +82,7 @@
         `<button type="button" data-ccf-group="${safe(item.id)}" class="scope-choice ${choice.groupId===item.id?'active':''}" aria-pressed="${choice.groupId===item.id}">${safe(item.name)}</button>`).join('')}</div></div>
       <div class="field ccf-compact-students"><label>Élèves</label><details class="ccf-student-picker"><summary>${safe(selectedLabel)}</summary><div class="ccf-student-picker-body"><button type="button" class="button small" id="ccfAllStudents">Tous les élèves</button><div class="ccf-student-checks">${eligible.map(student=>
         `<label><input type="checkbox" data-ccf-student="${safe(student.id)}" ${choice.studentIds.has(student.id)?'checked':''}><span>${safe(student.name)}</span></label>`).join('')||'<p>Aucun élève dans cette sélection.</p>'}</div></div></details></div>`:''}</section>
-      ${choice.className?activities.length?`<p class="ccf-scroll-hint">Sur petit écran, faites glisser le tableau horizontalement.</p><div class="ccf-top-scroll" style="--ccf-table-width:${tableWidth}px" role="region" aria-label="Défilement horizontal du tableau CCF" tabindex="0" hidden><div class="ccf-top-scroll-track"></div></div><div class="panel dashboard-table-wrap ccf-table-wrap" style="--ccf-table-width:${tableWidth}px"><table class="dashboard-table ccf-compact-table" aria-label="${safe(modes[choice.mode])}"><colgroup><col class="ccf-name-col">${activities.map(()=>'<col class="ccf-activity-col">').join('')}<col class="ccf-bilan-col"><col class="ccf-comment-col"></colgroup><thead><tr><th scope="col">Élève</th>${activities.map(activity=>{
+      ${choice.className?activities.length?`${(()=>{const total=displayedStudents.reduce((n,student)=>n+activities.filter(activity=>assigned(activity,student)&&score(activity,student)).length,0);return `<p class="ccf-class-count"><b>${total}</b> ${choice.mode==='formative'?'évaluation(s) formative(s)':choice.mode==='certificative'?'évaluation(s) certificative(s)':'évaluation(s) CCF, formatives et certificatives comptées ensemble'} pour ${choice.groupId?'ce groupe':'la classe'} (${displayedStudents.length} élève(s))</p>`})()}<p class="ccf-scroll-hint">Sur petit écran, faites glisser le tableau horizontalement.</p><div class="ccf-top-scroll" style="--ccf-table-width:${tableWidth}px" role="region" aria-label="Défilement horizontal du tableau CCF" tabindex="0" hidden><div class="ccf-top-scroll-track"></div></div><div class="panel dashboard-table-wrap ccf-table-wrap" style="--ccf-table-width:${tableWidth}px"><table class="dashboard-table ccf-compact-table" aria-label="${safe(modes[choice.mode])}"><colgroup><col class="ccf-name-col">${activities.map(()=>'<col class="ccf-activity-col">').join('')}<col class="ccf-bilan-col"><col class="ccf-comment-col"></colgroup><thead><tr><th scope="col">Élève</th>${activities.map(activity=>{
         const period=periods.find(item=>item.id===activity.periodId);
         return `<th scope="col"><span class="ccf-activity-title">${safe(activity.title)}</span><small>${safe(activity.date||'Sans date')}${period?' · '+safe(period.name).replace(/ (\d+)$/,'&nbsp;$1'):''}</small></th>`;
       }).join('')}<th scope="col">Bilan</th><th scope="col">Commentaire (100 caractères)</th></tr></thead><tbody>${displayedStudents.map(student=>{
@@ -83,7 +91,7 @@
         const average=grades.length?grades.reduce((sum,value)=>sum+value,0)/grades.length:null;
         const competencyIds=[...new Set(graded.flatMap(activity=>activity.competencies||[]))];
         const comment=String(state.ccfComments[student.id]||'').slice(0,100);
-        return `<tr><th scope="row">${safe(student.name)}</th>${activities.map(activity=>{
+        return `<tr><th scope="row">${safe(student.name)}${countLabel(graded)}</th>${activities.map(activity=>{
           const result=assigned(activity,student)?score(activity,student):null;
           return `<td>${result?`<strong>${note(result.note)} / 20</strong><div class="ccf-pills">${(activity.competencies||[]).map(id=>{
             const item=result.competencies?.find(candidate=>candidate.id===id);
