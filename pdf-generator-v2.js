@@ -137,7 +137,7 @@
       let y=y0;
       const hHeader=25,hFour=36,hPre=34,hDesc=43,hDossiers=68,hResults=55,hFooter=15;
       rect(doc,x,y,w,hHeader,C.header);doc.line(x+3*col,y,x+3*col,y+hHeader);
-      doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('BAC PRO MELEC - Métiers de l’Électricité et de ses Environnements Connectés',x+3,y+6,{maxWidth:3*col-6});
+      doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('BAC PRO MELEC - Métiers de l’électricité et de ses environnements connectés',x+3,y+6,{maxWidth:3*col-6});
       doc.setFontSize(6.8);doc.text(`Titre : ${safe(a.title)||'-'}`,x+3,y+13,{maxWidth:3*col-6});doc.text(`Activité : ${safe(a.situation||'Situation professionnelle')}`,x+3,y+18,{maxWidth:3*col-6});
       if(a.audience==='students'){
         const ids=new Set(a.studentIds||[]),names=state.students.filter(s=>ids.has(s.id)).map(s=>s.name).join(', ');
