@@ -33,7 +33,7 @@ test('passer des TP aux devis puis revenir aux TP actualise le titre principal',
   const root = {innerHTML:'', classList:{contains:()=>false},
     querySelector:selector=>selector === '#teachClass' ? select : body,
     querySelectorAll:()=>buttons};
-  const context = {root, tab:'tp', classes:[], students:[], classId:'',
+  const context = {root, tab:'tp', classes:[], students:[], classId:'', ACCESS_TABS:['students','alerts','messages'],
     selectedItemId:'', selectedTpId:'', editing:null, tpLoadedClassId:'', tpLoadedAt:Date.now(),
     studentsLoadedAt:Date.now(), messagesLoadedAt:Date.now(),
     document:{querySelectorAll:()=>[]}, esc:value=>value, status:()=>{},
