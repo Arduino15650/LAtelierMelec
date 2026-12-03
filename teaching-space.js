@@ -154,7 +154,7 @@
       <div class="teach-card"><div class="teach-row"><label for="teachClass">Classe</label><select id="teachClass"><option value="">Choisir une classe</option>${classes.map(c => `<option value="${c.id}" ${c.id === classId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
       <div class="teach-tabs" role="tablist">${[['tp','Travaux pratiques'],['quotes','Devis élèves'],['careers','CV et lettres'],['students','Accès élèves'],['alerts','Alertes'],['messages','Messages']].map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>
       <div id="teachBody"></div><p id="teachStatus" class="teach-status" role="status"></p>`;
-    root.querySelector('#teachClass').onchange = e => { classId = e.target.value; selectedChapterId = ''; selectedItemId = ''; selectedTpId = ''; editing = null; loadClass().catch(err => status(err.message, true)); };
+    root.querySelector('#teachClass').onchange = e => { classId = e.target.value; requestClassId = classId; selectedChapterId = ''; selectedItemId = ''; selectedTpId = ''; editing = null; loadClass().catch(err => status(err.message, true)); };
     root.querySelectorAll('[data-teach-tab]').forEach(button => button.onclick = () => {
       const nextTab=button.dataset.teachTab;
       if(nextTab!==tab){
@@ -752,6 +752,8 @@
   }
   function renderStudents() {
     const body = root.querySelector('#teachBody');
+    // Sans choix propre, l'onglet suit la classe sélectionnée en haut de la page.
+    if (!requestClassId && classId) requestClassId = classId;
     const pending = students.filter(s => !s.approved_at && !s.blocked_at && rosterMatches(s).length);
     const approved = students.filter(s => s.approved_at && !s.blocked_at);
     const selected = classes.find(c => c.id === requestClassId);
@@ -776,7 +778,7 @@
       actions.insertAdjacentHTML('beforeend', `<button type="button" data-resend-confirmation="${esc(studentId)}" class="subtle">Renvoyer le courriel</button><button type="button" data-delete-account="${esc(studentId)}" class="warn">Supprimer le compte</button>`);
     });
     body.querySelectorAll('[data-unlock]').forEach(button => { button.textContent = 'Débloquer le compte'; button.closest('.teach-student').querySelector('small').textContent = students.find(s => s.user_id === button.dataset.unlock)?.email || ''; });
-    body.querySelector('#requestClassFilter').onchange = e => { requestClassId = e.target.value; renderStudents(); };
+    body.querySelector('#requestClassFilter').onchange = e => { requestClassId = e.target.value; const top = root.querySelector('#teachClass'); if (top && classes.some(x => x.id === requestClassId) && classId !== requestClassId) { top.value = requestClassId; top.dispatchEvent(new Event('change')); return; } renderStudents(); };
     body.querySelectorAll('[data-unlock]').forEach(button => {
       button.closest('.teach-student').classList.add('teach-approved-student');
       button.parentElement.classList.add('teach-student-actions');
