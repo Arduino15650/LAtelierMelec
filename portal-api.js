@@ -239,6 +239,15 @@
       await Promise.all((paths || []).map(path => box.delete(new URL('./__documents/' + encodeURIComponent(path), location.href).href)));
     } catch { /* stockage indisponible : rien à effacer */ }
   }
+  // Liste d'un dossier du stockage privé (nettoyage des fichiers orphelins).
+  async function listFiles(prefix = '') {
+    const result = await boundedDecode(URL + '/storage/v1/object/list/melec-private', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefix, limit: 1000, offset: 0 })
+    }, 30000);
+    return Array.isArray(result) ? result : [];
+  }
   async function removeFiles(paths) {
     if (!Array.isArray(paths) || !paths.length) return [];
     forgetFiles(paths);
@@ -319,6 +328,6 @@
     return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   }
   window.MelecPortal = { URL, KEY, signIn, signUp, token, user, userId, rest, invoke, upload, download, removeFiles, forgetFiles, signOut, escapeHtml, sessionRejected, forget,
-    assuranceLevel, mfaFactors, mfaEnroll, mfaVerify, mfaUnenroll, updatePassword, isRecovery };
+    assuranceLevel, mfaFactors, mfaEnroll, mfaVerify, mfaUnenroll, updatePassword, isRecovery, listFiles };
 })();
 

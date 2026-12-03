@@ -148,3 +148,9 @@ body.subpage-active .header-nav .nav[data-view="teaching"]:not(.active) span{
 .teach-account-line button{margin:0}
 .teach-tp-tools{align-items:center;gap:.6rem;margin:.4rem 0 .8rem}
 .teach-tp-tools [data-tp-save-state]{margin:0}
+
+/* Onglet Nettoyage */
+.teach-cleanup h3{margin:1.2rem 0 .4rem}
+.teach-clean-list{display:grid;gap:.35rem;margin:.5rem 0 1rem}
+.teach-clean-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.45rem .7rem;border:1px solid rgba(120,170,255,.25);border-radius:10px}
+.teach-clean-row .teach-help{margin:0}

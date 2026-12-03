@@ -13,7 +13,7 @@
   let loadedSession = '', lastLoaded = 0, loadInFlight = null;
   let studentsLoadedAt = 0;
   let messagesLoadedAt = 0, tpLoadedAt = 0, tpLoadedClassId = '';
-  const ACCESS_TABS = ['students', 'alerts', 'messages'];
+  const ACCESS_TABS = ['students', 'alerts', 'messages', 'cleanup'];
   const kindNames = { course: 'Cours', td: 'Travaux dirigés', tp: 'Travaux pratiques' };
   const originalShow = window.show;
   function sessionKey() {
@@ -161,7 +161,7 @@
     if (!root.classList.contains('hidden')) document.querySelectorAll('.nav[data-view="teaching"], .nav[data-view="quotes"], .nav[data-view="access"]').forEach(node => node.classList.toggle('active', node.dataset.view === (tab === 'quotes' ? 'quotes' : ACCESS_TABS.includes(tab) ? 'access' : 'teaching')));
     root.innerHTML = pageHeading() + `
       <div class="teach-card"><div class="teach-row"><label for="teachClass">Classe</label><select id="teachClass"><option value="">Choisir une classe</option>${classes.map(c => `<option value="${c.id}" ${c.id === classId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
-      <div class="teach-tabs" role="tablist">${(ACCESS_TABS.includes(tab) ? [['students','Demandes et comptes'],['alerts','Alertes'],['messages','Messages']] : [['tp','Travaux pratiques'],['quotes','Devis élèves'],['careers','CV et lettres']]).map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>
+      <div class="teach-tabs" role="tablist">${(ACCESS_TABS.includes(tab) ? [['students','Demandes et comptes'],['alerts','Alertes'],['messages','Messages'],['cleanup','Nettoyage']] : [['tp','Travaux pratiques'],['quotes','Devis élèves'],['careers','CV et lettres']]).map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>
       <div id="teachBody"></div><p id="teachStatus" class="teach-status" role="status"></p>`;
     root.querySelector('#teachClass').onchange = e => { classId = e.target.value; requestClassId = classId; selectedChapterId = ''; selectedItemId = ''; selectedTpId = ''; editing = null; loadClass().catch(err => status(err.message, true)); };
     root.querySelectorAll('[data-teach-tab]').forEach(button => button.onclick = () => {
@@ -174,7 +174,8 @@
       if (tab === 'messages' && Date.now()-messagesLoadedAt>=15000) refreshAuxiliary(tab).catch(err => status(err.message, true));
       if (tab === 'tp' && (tpLoadedClassId!==classId || Date.now()-tpLoadedAt>=15000)) loadClass().catch(err => status(err.message, true));
     });
-    if (tab === 'students') renderStudents();
+    if (tab === 'cleanup') renderCleanup();
+    else if (tab === 'students') renderStudents();
     else if (tab === 'alerts') renderAlerts();
     else if (tab === 'messages') renderMessages();
     else if (tab === 'quotes') window.MelecDevis?.renderTeacher(root.querySelector('#teachBody'), {classId, classes, status});
@@ -868,6 +869,88 @@
     body.innerHTML = `<div class="teach-card"><h2>Alertes (${unknown.length + missingClass.length})</h2><p class="teach-help">Vérifiez les demandes avant toute suppression. Un compte inconnu ne peut pas être validé.</p><h3>Élèves absents du registre&nbsp;(${unknown.length})</h3><div class="teach-students">${unknown.map(s => `<div class="teach-student"><div><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)} · classe demandée : ${esc(s.requested_class)}</small></div><div class="teach-row"><button type="button" data-block="${s.user_id}" class="warn">Bloquer</button><button type="button" data-delete="${s.user_id}" class="warn">Supprimer le compte</button></div></div>`).join('') || '<p>Aucune demande inconnue.</p>'}</div><h3>Classe du registre non créée&nbsp;(${missingClass.length})</h3><p class="teach-help">Ces noms existent dans le registre, mais leur classe n’est pas encore disponible dans les contenus. Utilisez « Ajouter les classes de l’application » en haut de la page.</p><div class="teach-students">${missingClass.map(s => `<div class="teach-student"><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)} · classe demandée : ${esc(s.requested_class)}</small></div>`).join('') || '<p>Aucun écart de classe.</p>'}</div><h3>Demandes bloquées&nbsp;(${blocked.length})</h3><div class="teach-students">${blocked.map(s => `<div class="teach-student"><div><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)}</small></div><button type="button" data-delete="${s.user_id}" class="warn">Supprimer le compte</button></div>`).join('') || '<p>Aucune demande bloquée.</p>'}</div></div>`;
     body.querySelectorAll('[data-block]').forEach(btn => btn.onclick = async () => { if (!confirm('Bloquer cette demande inconnue ?')) return; try { await api.invoke('melec-access',{action:'block',studentId:btn.dataset.block}); await loadClass(); status('Demande bloquée.'); } catch (error) { status(error.message,true); } });
     body.querySelectorAll('[data-delete]').forEach(btn => btn.onclick = async () => { if (!confirm('Supprimer définitivement ce compte Supabase et toutes ses données associées ?')) return; try { await api.invoke('melec-access',{action:'delete_unknown',studentId:btn.dataset.delete}); await loadClass(); status('Compte supprimé.'); } catch (error) { status(error.message,true); } });
+  }
+  // Nettoyage de fin d'année : TP de la classe, comptes élèves, fichiers sans TP. Tout est définitif.
+  async function renderCleanup() {
+    const body = root.querySelector('#teachBody');
+    const className = classes.find(c => c.id === classId)?.name || '';
+    body.innerHTML = `<div class="teach-card teach-cleanup"><h2>Nettoyage de la base</h2>
+      <p class="teach-help">Pour garder la base légère en fin d’année ou après une erreur. <strong>Toute suppression est définitive</strong> : téléchargez d’abord les PDF complétés à conserver (Travaux pratiques → réponses des élèves). Les évaluations, notes et le registre des élèves ne sont jamais touchés ici.</p>
+      <div id="cleanTp"><h3>1. TP ${className ? 'de ' + esc(className) : ''}</h3><p class="teach-help">${classId ? 'Chargement…' : 'Choisissez la classe en haut de la page.'}</p></div>
+      <div id="cleanAccounts"><h3>2. Comptes élèves</h3><p class="teach-help">Chargement…</p></div>
+      <div id="cleanFiles"><h3>3. Fichiers sans TP</h3><p class="teach-help">Recherche…</p></div></div>`;
+    const typed = what => window.prompt(`${what}\n\nCette suppression est DÉFINITIVE. Tapez SUPPRIMER pour confirmer.`) === 'SUPPRIMER';
+    const section = (id, html) => { const node = body.querySelector(id); if (node) node.innerHTML = html; return node; };
+    const checkedIds = node => [...node.querySelectorAll('input[data-clean]:checked')].map(input => input.dataset.clean);
+    const tools = name => `<div class="teach-row"><button type="button" class="subtle" data-all="${name}">Tout cocher</button><button type="button" class="subtle" data-none="${name}">Tout décocher</button><button type="button" class="warn" data-go="${name}">Supprimer la sélection</button></div>`;
+    const wire = (node, run) => {
+      node.querySelector('[data-all]')?.addEventListener('click', () => node.querySelectorAll('input[data-clean]').forEach(i => { i.checked = true; }));
+      node.querySelector('[data-none]')?.addEventListener('click', () => node.querySelectorAll('input[data-clean]').forEach(i => { i.checked = false; }));
+      node.querySelector('[data-go]')?.addEventListener('click', async event => {
+        const ids = checkedIds(node);
+        if (!ids.length) return status('Cochez au moins un élément.', true);
+        event.currentTarget.disabled = true;
+        try { await run(ids); } catch (error) { status(error.message, true); }
+        if (tab === 'cleanup') renderCleanup();
+      });
+    };
+    // 1. TP de la classe (avec leurs fichiers, attributions et réponses).
+    if (classId) {
+      try {
+        const tps = items.filter(item => item.kind === 'tp');
+        const ids = tps.map(item => item.id);
+        const [assignments, responses] = ids.length ? await Promise.all([
+          api.rest('tp_assignments?tp_id=in.(' + ids.join(',') + ')&select=tp_id'),
+          api.rest('tp_document_responses?tp_id=in.(' + ids.join(',') + ')&select=tp_id')
+        ]) : [[], []];
+        const node = section('#cleanTp', `<h3>1. TP de ${esc(className)}</h3>${tps.length ? `<p class="teach-help">Supprime le TP, son PDF, les élèves associés et leurs réponses.</p>${tools('tp')}<div class="teach-clean-list">${tps.map(item => `<label class="teach-clean-row"><input type="checkbox" data-clean="${item.id}"> <strong>${esc(item.title)}</strong> <span class="teach-help">${assignments.filter(a => a.tp_id === item.id).length} élève(s) · ${responses.filter(r => r.tp_id === item.id).length} réponse(s)</span></label>`).join('')}</div>` : '<p class="teach-help">Aucun TP dans cette classe.</p>'}`);
+        if (node && tps.length) wire(node, async selected => {
+          const names = tps.filter(item => selected.includes(item.id)).map(item => '« ' + item.title + ' »').join(', ');
+          if (!typed(`Supprimer ${selected.length} TP : ${names}, avec leurs PDF, attributions et réponses des élèves ?`)) return;
+          let done = 0; const paths = [];
+          for (const id of selected) {
+            const assets = await api.rest('learning_assets?item_id=eq.' + encodeURIComponent(id) + '&select=object_path');
+            const deleted = await api.rest('learning_items?id=eq.' + encodeURIComponent(id) + '&kind=eq.tp&select=id', { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+            if (Array.isArray(deleted) && deleted.length === 1) { done++; paths.push(...assets.map(a => a.object_path).filter(Boolean)); }
+          }
+          if (paths.length) await api.removeFiles(paths);
+          await reloadFresh();
+          status(`${done} TP supprimé(s) définitivement, avec ${paths.length} fichier(s).`);
+        });
+      } catch (error) { section('#cleanTp', `<h3>1. TP</h3><p class="teach-help">Liste indisponible : ${esc(error.message)}</p>`); }
+    }
+    // 2. Comptes élèves : non validés / refusés, et comptes validés de la classe choisie (fin de cursus).
+    try {
+      if (Date.now() - studentsLoadedAt > 15000) { students = await api.rest('student_profiles?select=*&order=last_name.asc,first_name.asc'); studentsLoadedAt = Date.now(); }
+      const unapproved = students.filter(s => !s.approved_at);
+      const ofClass = classId ? students.filter(s => s.approved_at && s.class_id === classId) : [];
+      const row = s => `<label class="teach-clean-row"><input type="checkbox" data-clean="${s.user_id}"> <strong>${esc(s.last_name || '')} ${esc(s.first_name || '')}</strong> <span class="teach-help">${esc(s.email || '')}${s.blocked_at ? ' · refusé' : s.approved_at ? '' : ' · non validé'}</span></label>`;
+      const node = section('#cleanAccounts', `<h3>2. Comptes élèves</h3><p class="teach-help">Supprime le compte de connexion uniquement : l’élève et ses évaluations restent dans le registre. Un compte qui a encore des TP associés est refusé : supprimez d’abord ses TP (étape 1).</p>${unapproved.length || ofClass.length ? `${tools('accounts')}<div class="teach-clean-list">${unapproved.length ? '<p class="teach-help"><strong>Non validés ou refusés</strong></p>' + unapproved.map(row).join('') : ''}${ofClass.length ? `<p class="teach-help"><strong>Validés en ${esc(className)}</strong> (fin de cursus)</p>` + ofClass.map(row).join('') : ''}</div>` : '<p class="teach-help">Aucun compte à nettoyer' + (classId ? '' : ' (choisissez une classe pour voir ses comptes validés)') + '.</p>'}`);
+      if (node && (unapproved.length || ofClass.length)) wire(node, async selected => {
+        if (!typed(`Supprimer ${selected.length} compte(s) de connexion élève ?`)) return;
+        let done = 0; const refused = [];
+        for (const studentId of selected) {
+          try { await api.invoke('melec-access', { action: 'delete_account', studentId }); done++; }
+          catch (error) { const s = students.find(x => x.user_id === studentId); refused.push(`${s?.last_name || ''} ${s?.first_name || ''} (${error.message})`); }
+        }
+        studentsLoadedAt = 0; students = await api.rest('student_profiles?select=*&order=last_name.asc,first_name.asc'); studentsLoadedAt = Date.now();
+        status(`${done} compte(s) supprimé(s).` + (refused.length ? ' Refusés : ' + refused.join(' ; ') : ''), Boolean(refused.length));
+      });
+    } catch (error) { section('#cleanAccounts', `<h3>2. Comptes élèves</h3><p class="teach-help">Liste indisponible : ${esc(error.message)}</p>`); }
+    // 3. Fichiers restés dans le stockage alors que leur contenu n'existe plus.
+    try {
+      const [folders, known] = await Promise.all([api.listFiles(''), api.rest('learning_items?select=id')]);
+      const knownIds = new Set(known.map(item => item.id));
+      const orphanFolders = folders.filter(entry => entry.id === null && entry.name && !knownIds.has(entry.name));
+      const files = [];
+      for (const folder of orphanFolders) for (const file of await api.listFiles(folder.name)) if (file.id) files.push({ path: folder.name + '/' + file.name, name: file.name.replace(/^[0-9a-f-]{36}-/, ''), size: Number(file.metadata?.size) || 0 });
+      const node = section('#cleanFiles', `<h3>3. Fichiers sans TP</h3>${files.length ? `<p class="teach-help">Fichiers dont le TP ou la leçon n’existe plus (${(files.reduce((t, f) => t + f.size, 0) / 1048576).toFixed(1)} Mo).</p>${tools('files')}<div class="teach-clean-list">${files.map(f => `<label class="teach-clean-row"><input type="checkbox" data-clean="${esc(f.path)}"> ${esc(f.name)} <span class="teach-help">${(f.size / 1048576).toFixed(1)} Mo</span></label>`).join('')}</div>` : '<p class="teach-help">Aucun fichier orphelin : le stockage est propre.</p>'}`);
+      if (node && files.length) wire(node, async selected => {
+        if (!typed(`Supprimer ${selected.length} fichier(s) sans TP ?`)) return;
+        await api.removeFiles(selected);
+        status(`${selected.length} fichier(s) supprimé(s) définitivement.`);
+      });
+    } catch (error) { section('#cleanFiles', `<h3>3. Fichiers sans TP</h3><p class="teach-help">Recherche indisponible : ${esc(error.message)}</p>`); }
   }
   function renderMessages() {
     root.querySelector('#teachBody').innerHTML = `<div class="teach-card"><h2>Messages du formulaire</h2>${messages.map(m => `<article class="teach-message"><strong>${esc(m.last_name)} ${esc(m.first_name)}</strong> · ${esc(m.class_name)}<small class="teach-meta">${esc(m.email)} · ${esc(new Date(m.created_at).toLocaleString('fr-FR'))}</small><p>${esc(m.comment)}</p></article>`).join('') || '<p>Aucun message.</p>'}</div>`;
