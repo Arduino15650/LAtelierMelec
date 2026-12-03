@@ -26,3 +26,8 @@
   #teacherPrimaryNav .nav-group,#teacherPrimaryNav .nav-group-panel{display:contents!important}
   #teacherPrimaryNav .nav-group-btn{display:none!important}
 }
+/* Dans un menu déroulant, toutes les rubriques prennent la couleur de leur groupe. */
+@media(min-width:981px){
+  html body #teacherPrimaryNav .nav-group-panel .nav:not(.active){background:var(--nav-bg)!important;color:var(--nav-ink)!important;border:1px solid var(--nav-border)!important;border-left:1px solid var(--nav-border)!important}
+  html body #teacherPrimaryNav .nav-group-panel .nav.active{background:var(--nav-strong)!important;color:#fff!important;border:1px solid #fff!important}
+}
