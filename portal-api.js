@@ -72,6 +72,8 @@
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
   }
   const redirectTokens = new URLSearchParams(location.hash.slice(1));
+  // Lien « nouveau mot de passe » reçu par e-mail : la session est ouverte, l'élève doit choisir son mot de passe.
+  let recoveryPending = redirectTokens.get('type') === 'recovery' && redirectTokens.has('access_token');
   if (redirectTokens.has('access_token') && redirectTokens.has('refresh_token')) {
     remember({ access_token: redirectTokens.get('access_token'), refresh_token: redirectTokens.get('refresh_token'),
       expires_at: Math.floor(Date.now()/1000) + Number(redirectTokens.get('expires_in') || 3600) });
@@ -306,11 +308,17 @@
     const text = String(error.code || '') + ' ' + String(error.message || '');
     return /PGRST30[123]|bad_jwt|invalid.?jwt|jwt|refresh_token|invalid_grant|session_not_found|session.?expired|token.?(is )?(expired|malformed|invalid)/i.test(text);
   }
+  async function updatePassword(password) {
+    const data = await authFetch('user', { method: 'PUT', body: JSON.stringify({ password }) });
+    recoveryPending = false;
+    return data;
+  }
+  const isRecovery = () => recoveryPending;
   function forget() { current = null; sessionStorage.removeItem(SESSION_KEY); }
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   }
   window.MelecPortal = { URL, KEY, signIn, signUp, token, user, userId, rest, invoke, upload, download, removeFiles, forgetFiles, signOut, escapeHtml, sessionRejected, forget,
-    assuranceLevel, mfaFactors, mfaEnroll, mfaVerify, mfaUnenroll };
+    assuranceLevel, mfaFactors, mfaEnroll, mfaVerify, mfaUnenroll, updatePassword, isRecovery };
 })();
 

@@ -94,6 +94,12 @@
           <p class="portal-small">Après l’inscription, confirmez votre adresse e-mail. L’enseignant validera ensuite votre classe.</p>
           <button class="portal-button" type="submit">Demander mon inscription</button>
         </form>
+        <form id="studentResetForm" class="portal-form" hidden>
+          <p class="portal-small">Choisissez votre nouveau mot de passe (12 caractères minimum). Votre accès reste validé : vous serez connecté juste après.</p>
+          <label>Nouveau mot de passe<input name="password" type="password" minlength="12" autocomplete="new-password" required></label>
+          <label>Confirmer le mot de passe<input name="confirm" type="password" minlength="12" autocomplete="new-password" required></label>
+          <button class="portal-button" type="submit">Enregistrer et me connecter</button>
+        </form>
         <p id="studentAuthStatus" class="form-status" role="status" aria-live="polite"></p>
       </section>
       <section id="studentDashboard" class="portal-panel portal-dashboard" hidden>
