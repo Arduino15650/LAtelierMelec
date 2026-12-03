@@ -102,7 +102,7 @@
           await loadDocument(asset).catch(() => {});
         }
       } catch { prefetchedTp = ''; }
-    }, 300);
+    }, 1000 + Math.random() * 40000); // Préchargement étalé sur 40 s : toute la classe ne télécharge pas le PDF à la même seconde.
   }
   function tpEnd(assignment) {
     if (assignment.validated_at) return 0;
@@ -450,7 +450,7 @@
     if (!profile || dashboard.hidden || document.visibilityState === 'hidden' || accessRefreshInProgress) return;
     accessRefreshInProgress = true;
     try {
-    // Les TP envoyés par l'enseignant sont cherchés toutes les 10 s ; l'accès du compte toutes les 30 s.
+    // Les TP envoyés par l'enseignant sont cherchés toutes les 20 à 45 s ; l'accès du compte une fois sur trois.
     if (force === true || accessTick++ % 3 === 0) try {
       const current = await api.rest('student_profiles?user_id=eq.' + encodeURIComponent(profile.user_id) + '&select=approved_at,class_id,blocked_at');
       if (current[0]) profile = { ...profile, ...current[0] };
@@ -479,7 +479,11 @@
     }
     } finally { accessRefreshInProgress = false; }
   }
-  setInterval(refreshStudentAccess, 10000);
+  // Classe entière connectée en même temps : actualisation espacée (20 s, 45 s pendant un TP en cours),
+  // avec un décalage différent pour chaque poste, pour ne pas solliciter le serveur tous en même temps.
+  (function scheduleAccessRefresh() {
+    setTimeout(() => { refreshStudentAccess().finally(scheduleAccessRefresh); }, (activeTp ? 45000 : 20000) + Math.random() * 8000);
+  })();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshStudentAccess(true);
   });

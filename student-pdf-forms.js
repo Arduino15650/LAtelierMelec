@@ -101,7 +101,8 @@
       retryCount = 0;
       status.textContent = 'Modifications non encore enregistrées…';
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => persist().catch(() => {}), 600);
+      // Enregistrement groupé : quelques secondes après la dernière modification (moins d'envois quand toute la classe écrit).
+      timer = setTimeout(() => persist().catch(() => {}), 2500 + Math.random() * 1500);
     }
 
     function addPositionHandle(wrapper, entry, kind) {
