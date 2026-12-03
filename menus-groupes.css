@@ -28,6 +28,7 @@
 }
 /* Dans un menu déroulant, toutes les rubriques prennent la couleur de leur groupe. */
 @media(min-width:981px){
-  html body #teacherPrimaryNav .nav-group-panel .nav:not(.active){background:var(--nav-bg)!important;color:var(--nav-ink)!important;border:1px solid var(--nav-border)!important;border-left:1px solid var(--nav-border)!important}
-  html body #teacherPrimaryNav .nav-group-panel .nav.active{background:var(--nav-strong)!important;color:#fff!important;border:1px solid #fff!important}
+  html body:not(#mg1):not(#mg2):not(#mg3) #teacherPrimaryNav .nav-group-panel .nav:not(.active),html body.subpage-active:not(#mg1):not(#mg2):not(#mg3) #teacherPrimaryNav .nav-group-panel .nav:not(.active){background:var(--nav-bg)!important;color:var(--nav-ink)!important;border:1px solid var(--nav-border)!important;border-left:1px solid var(--nav-border)!important}
+  html body:not(#mg1):not(#mg2):not(#mg3) #teacherPrimaryNav .nav-group-panel .nav.active,html body.subpage-active:not(#mg1):not(#mg2):not(#mg3) #teacherPrimaryNav .nav-group-panel .nav.active{background:var(--nav-strong)!important;color:#fff!important;border:1px solid #fff!important}
 }
+@media(min-width:981px){html body:not(#mg1):not(#mg2):not(#mg3) #teacherPrimaryNav .nav-group-panel .nav:not(.active) span{color:var(--nav-ink)!important}}
