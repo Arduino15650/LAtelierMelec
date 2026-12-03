@@ -142,3 +142,9 @@ body.subpage-active .header-nav .nav[data-view="teaching"]:not(.active) span{
 .teach-tp-inline{display:grid;gap:8px;margin:12px 0;min-width:0}
 .teach-tp-inline .teach-row{flex-wrap:wrap}
 .teach-tp-inline .teach-help{margin:0}
+
+/* Ligne courte « comptes élèves » dans l'en-tête des TP et outils de sélection en haut de liste. */
+.teach-account-line{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.teach-account-line button{margin:0}
+.teach-tp-tools{align-items:center;gap:.6rem;margin:.4rem 0 .8rem}
+.teach-tp-tools [data-tp-save-state]{margin:0}
