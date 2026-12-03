@@ -151,6 +151,7 @@
   <script src="melec-circuit.js?v=20261014-veille" defer></script>
   <link rel="stylesheet" href="sites-melec.css?v=20261124">
   <link rel="stylesheet" href="cartes-chiffres.css?v=20261128b">
+  <link rel="stylesheet" href="sous-titre.css?v=20261203">
 </head>
 <body class="cloud-locked">
   <div id="cloudGate" role="dialog" aria-modal="true" aria-label="Connexion à LAtelierMelec">
@@ -218,9 +219,9 @@
   </dialog>
   <header class="topbar">
     <button id="appBackButton" class="app-back-button" type="button" aria-label="Revenir à la page précédente" onclick="appBack()" hidden>← <span>Retour</span></button>
-    <div class="brand" role="button" tabindex="0" aria-label="Revenir à l'accueil" onclick="resetToHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();resetToHome()}"><span class="brand-logo"><img src="logo-melec-192.webp" alt="Logo BAC PRO MELEC : habitat, tertiaire et industrie"></span><div class="brand-copy"><strong><span>BAC PRO</span> MELEC</strong><span class="space-badge" aria-hidden="true"></span><p>Baccalauréat professionnel Métiers de l'Électricité et de ses Environnements Connectés</p></div></div>
+    <div class="brand" role="button" tabindex="0" aria-label="Revenir à l'accueil" onclick="resetToHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();resetToHome()}"><span class="brand-logo"><img src="logo-melec-192.webp" alt="Logo BAC PRO MELEC : habitat, tertiaire et industrie"></span><div class="brand-copy"><strong><span>BAC PRO</span> MELEC</strong><span class="space-badge" aria-hidden="true"></span><p><span class="st-g">Baccalauréat professionnel</span> <span class="st-g">Métiers de l'Électricité</span> <span class="st-g">et de ses Environnements Connectés</span></p></div></div>
     <button id="mobileExitButton" type="button" aria-label="Quitter l’espace enseignant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 7l5 5-5 5M19 12H8"/></svg><span>Quitter</span></button>
-    <p class="mobile-brand-subtitle">Baccalauréat professionnel Métiers de l'Électricité et de ses Environnements Connectés</p>
+    <p class="mobile-brand-subtitle"><span class="st-g">Baccalauréat professionnel</span> <span class="st-g">Métiers de l'Électricité</span> <span class="st-g">et de ses Environnements Connectés</span></p>
   </header>
     <button id="mobileMenuToggle" type="button" aria-controls="teacherPrimaryNav" aria-expanded="false">☰ Menu</button>
     <nav id="teacherPrimaryNav" class="header-nav quick-nav" aria-label="Navigation principale">
