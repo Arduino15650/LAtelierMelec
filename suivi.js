@@ -180,6 +180,12 @@
   const ADMIN_PAGES = [['tableau', 'Tableau de bord'], ['classes', 'Classes'], ['eleves', 'Élèves'], ['professeurs', 'Professeurs'], ['tuteurs', 'Tuteurs'],
     ['activites', 'Activités en atelier'], ['pfmp', 'PFMP'], ['attestations', 'Attestations de stage'], ['resultats', 'Résultats'], ['acces', 'Accès des enseignants'], ['annuaire', 'Annuaire des entreprises']];
   const TEACHER_PAGES = [['pfmp', 'PFMP'], ['attestations', 'Attestations de stage']];
+  const ADMIN_GROUPS = [{ id: 'tableau' }, { label: 'Classes & élèves', items: ['classes', 'eleves'] },
+    { label: 'Évaluations', items: ['activites', 'resultats'] }, { label: 'Stages', items: ['pfmp', 'attestations', 'annuaire'] },
+    { label: 'Équipe', items: ['professeurs', 'tuteurs', 'acces'] }];
+  const closeGroups = () => document.querySelectorAll('#suiviView .su-group.open').forEach(g => { g.classList.remove('open'); g.querySelector('.su-group-btn')?.setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('click', e => { if (!e.target.closest('#suiviView .su-group')) closeGroups(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGroups(); });
   const tabs = el('nav', { class: 'su-tabs', 'aria-label': 'Rubriques du suivi' });
   const main = el('div', { class: 'su-main' });
   const annuaire = document.getElementById('pfmpView');
@@ -202,7 +208,20 @@
   function render() {
     // L'annuaire des entreprises reste réservé aux enseignants de L'Atelier MELEC (règles de la base).
     const pages = role === 'admin' ? ADMIN_PAGES : TEACHER_PAGES;
-    fill(tabs, [...new Map(pages).entries()].map(([id, label]) => el('button', { type: 'button', class: (page === id || (page === 'exam' && id === (S.selectedActivity ? 'activites' : 'pfmp'))) ? 'active' : '', text: label, onclick: () => go(id) })));
+    const isActive = id => page === id || (page === 'exam' && id === (S.selectedActivity ? 'activites' : 'pfmp'));
+    const names = new Map(pages);
+    const tab = id => el('button', { type: 'button', class: isActive(id) ? 'active' : '', text: names.get(id), onclick: () => { closeGroups(); go(id); } });
+    // Rubriques regroupées par thème (menus déroulants sur ordinateur, grille habituelle sur téléphone).
+    if (role === 'admin') fill(tabs, ADMIN_GROUPS.map(g => {
+      if (!g.items) return tab(g.id);
+      const box = el('div', { class: 'su-group' + (g.items.some(isActive) ? ' has-active' : '') });
+      const btn = el('button', { type: 'button', class: 'su-group-btn', 'aria-expanded': 'false', text: g.label + ' ▾', onclick: e => {
+        e.stopPropagation(); const open = !box.classList.contains('open'); closeGroups(); box.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open));
+      } });
+      box.append(btn, el('div', { class: 'su-group-panel' }, g.items.map(tab)));
+      return box;
+    }));
+    else fill(tabs, [...names.keys()].map(tab));
     const showDirectory = page === 'annuaire';
     main.hidden = showDirectory;
     if (annuaire) annuaire.classList.toggle('hidden', !showDirectory);
