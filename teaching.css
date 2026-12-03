@@ -151,6 +151,8 @@ body.subpage-active .header-nav .nav[data-view="teaching"]:not(.active) span{
 
 /* Onglet Nettoyage */
 .teach-cleanup h3{margin:1.2rem 0 .4rem}
-.teach-clean-list{display:grid;gap:.35rem;margin:.5rem 0 1rem}
-.teach-clean-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.45rem .7rem;border:1px solid rgba(120,170,255,.25);border-radius:10px}
+.teach-clean-list{display:grid;gap:.25rem;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin:.5rem 0 1rem}
+.teach-clean-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.3rem .7rem!important;min-height:0!important;margin:0!important;border:1px solid rgba(120,170,255,.25);border-radius:10px}
 .teach-clean-row .teach-help{margin:0}
+
+.teach-clean-row input{width:auto!important;margin:0!important}

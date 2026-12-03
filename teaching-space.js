@@ -877,8 +877,7 @@
     body.innerHTML = `<div class="teach-card teach-cleanup"><h2>Nettoyage de la base</h2>
       <p class="teach-help">Pour garder la base légère en fin d’année ou après une erreur. <strong>Toute suppression est définitive</strong> : téléchargez d’abord les PDF complétés à conserver (Travaux pratiques → réponses des élèves). Les évaluations, notes et le registre des élèves ne sont jamais touchés ici.</p>
       <div id="cleanTp"><h3>1. TP ${className ? 'de ' + esc(className) : ''}</h3><p class="teach-help">${classId ? 'Chargement…' : 'Choisissez la classe en haut de la page.'}</p></div>
-      <div id="cleanAccounts"><h3>2. Comptes élèves</h3><p class="teach-help">Chargement…</p></div>
-      <div id="cleanFiles"><h3>3. Fichiers sans TP</h3><p class="teach-help">Recherche…</p></div></div>`;
+      <div id="cleanAccounts"><h3>2. Comptes élèves</h3><p class="teach-help">Chargement…</p></div></div>`;
     const typed = what => window.prompt(`${what}\n\nCette suppression est DÉFINITIVE. Tapez SUPPRIMER pour confirmer.`) === 'SUPPRIMER';
     const section = (id, html) => { const node = body.querySelector(id); if (node) node.innerHTML = html; return node; };
     const checkedIds = node => [...node.querySelectorAll('input[data-clean]:checked')].map(input => input.dataset.clean);
@@ -937,20 +936,6 @@
         status(`${done} compte(s) supprimé(s).` + (refused.length ? ' Refusés : ' + refused.join(' ; ') : ''), Boolean(refused.length));
       });
     } catch (error) { section('#cleanAccounts', `<h3>2. Comptes élèves</h3><p class="teach-help">Liste indisponible : ${esc(error.message)}</p>`); }
-    // 3. Fichiers restés dans le stockage alors que leur contenu n'existe plus.
-    try {
-      const [folders, known] = await Promise.all([api.listFiles(''), api.rest('learning_items?select=id')]);
-      const knownIds = new Set(known.map(item => item.id));
-      const orphanFolders = folders.filter(entry => entry.id === null && entry.name && !knownIds.has(entry.name));
-      const files = [];
-      for (const folder of orphanFolders) for (const file of await api.listFiles(folder.name)) if (file.id) files.push({ path: folder.name + '/' + file.name, name: file.name.replace(/^[0-9a-f-]{36}-/, ''), size: Number(file.metadata?.size) || 0 });
-      const node = section('#cleanFiles', `<h3>3. Fichiers sans TP</h3>${files.length ? `<p class="teach-help">Fichiers dont le TP ou la leçon n’existe plus (${(files.reduce((t, f) => t + f.size, 0) / 1048576).toFixed(1)} Mo).</p>${tools('files')}<div class="teach-clean-list">${files.map(f => `<label class="teach-clean-row"><input type="checkbox" data-clean="${esc(f.path)}"> ${esc(f.name)} <span class="teach-help">${(f.size / 1048576).toFixed(1)} Mo</span></label>`).join('')}</div>` : '<p class="teach-help">Aucun fichier orphelin : le stockage est propre.</p>'}`);
-      if (node && files.length) wire(node, async selected => {
-        if (!typed(`Supprimer ${selected.length} fichier(s) sans TP ?`)) return;
-        await api.removeFiles(selected);
-        status(`${selected.length} fichier(s) supprimé(s) définitivement.`);
-      });
-    } catch (error) { section('#cleanFiles', `<h3>3. Fichiers sans TP</h3><p class="teach-help">Recherche indisponible : ${esc(error.message)}</p>`); }
   }
   function renderMessages() {
     root.querySelector('#teachBody').innerHTML = `<div class="teach-card"><h2>Messages du formulaire</h2>${messages.map(m => `<article class="teach-message"><strong>${esc(m.last_name)} ${esc(m.first_name)}</strong> · ${esc(m.class_name)}<small class="teach-meta">${esc(m.email)} · ${esc(new Date(m.created_at).toLocaleString('fr-FR'))}</small><p>${esc(m.comment)}</p></article>`).join('') || '<p>Aucun message.</p>'}</div>`;
