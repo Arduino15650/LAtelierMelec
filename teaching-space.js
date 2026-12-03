@@ -6,6 +6,7 @@
   let selectedChapterId = '', selectedItemId = '';
   let tpAssignments = [], classStudents = [], pendingStudents = [], selectedTpId = '', draftRoles = [];
   let requestClassId = '';
+  const autoSaveTimers = {}, autoDesired = {}, tpSaving = {};
   let previewCleanup = null;
   let inlineCleanup = null;
   let previewEpoch = 0;
@@ -188,9 +189,9 @@
     if (selectedTpId && selectedTpId !== 'all' && !tps.some(item => item.id === selectedTpId)) selectedTpId = '';
     const displayed = selectedTpId === 'all' ? tps : selectedTpId ? tps.filter(item => item.id === selectedTpId) : [];
     const selectedClassName = classes.find(candidate => candidate.id === classId)?.name || '';
-    const accountNotice = `<div class="teach-card"><strong>Comptes élèves de ${esc(selectedClassName)}</strong><p class="teach-help">${classStudents.length} compte(s) rattaché(s) à la classe · ${pendingStudents.length} inscription(s) à valider.</p><p class="teach-help">Pour attribuer un TP chronométré, l’élève doit créer son compte dans l’espace élève. Validez sa classe et remettez-lui un code d’accès. La simple présence dans la liste des élèves ne crée pas de compte.</p><button type="button" id="openStudentAccess" class="subtle">Gérer les accès élèves</button></div>`;
-    body.innerHTML = `<div class="teach-card teach-content-manager"><h2>TP en atelier</h2><p class="teach-help">Ajoutez un TP PDF, puis choisissez les élèves autorisés. Chaque dossier technique reste lié à son TP.</p><div class="teach-row"><button type="button" id="createTp">＋ Ajouter un TP</button><label for="tpFilter">Afficher<select id="tpFilter"><option value="">Choisir un TP à afficher…</option><option value="all" ${selectedTpId === 'all' ? 'selected' : ''}>Tous les TP (${tps.length})</option>${tps.map(item => `<option value="${item.id}" ${item.id === selectedTpId ? 'selected' : ''}>${esc(item.title)}</option>`).join('')}</select></label></div></div>
-      ${accountNotice}${displayed.map(item => { const assignments = tpAssignments.filter(row => row.tp_id === item.id); return `<article class="teach-card teach-tp-card" data-tp="${item.id}"><div class="teach-section-heading"><div><h3>${esc(item.title)}</h3><span class="teach-meta">${assignments.length} élève(s) associé(s)</span></div><div class="teach-row"><button type="button" data-inline-tp="${item.id}" class="subtle" aria-expanded="false">Aperçu</button><button type="button" data-preview-tp="${item.id}" class="subtle">Voir</button><button type="button" data-edit-tp="${item.id}" class="subtle">Modifier</button><button type="button" data-publish-tp="${item.id}" class="subtle">${item.published ? 'Masquer' : 'Publier'}</button><button type="button" data-delete-tp="${item.id}" class="warn">Supprimer</button></div></div><details><summary>Associer des élèves et gérer le temps</summary><div class="teach-tp-students">${classStudents.map(student => { const assignment = assignments.find(row => row.student_id === student.user_id); const active = assignment && tpIsActive(assignment); const locked = assignment?.started_at && !active; return `<div class="teach-tp-student"><label><input type="checkbox" data-tp-student="${student.user_id}" ${assignment ? 'checked' : ''}><span>${esc(student.last_name)} ${esc(student.first_name)}</span></label><div class="teach-tp-time">${assignment ? active ? 'En cours' : locked ? 'Terminé / verrouillé' : 'Non commencé' : 'Non associé'}${locked ? `<select data-extend-time="${assignment.id}" aria-label="Prolongation"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option></select><button type="button" data-extend="${assignment.id}">Réactiver</button>` : ''}</div></div>`; }).join('') || '<p>Aucun compte élève rattaché à cette classe.</p>'}</div><button type="button" data-save-tp="${item.id}" ${classStudents.length ? '' : 'disabled'}>Enregistrer les associations</button></details></article>`; }).join('') || `<div class="teach-card">${tps.length ? 'Choisissez un TP à afficher.' : 'Aucun TP pour cette classe. Cliquez sur « Ajouter un TP ».'}</div>`}<div id="teachEditor"></div>`;
+    const accountNotice = '';
+    body.innerHTML = `<div class="teach-card teach-content-manager"><h2>TP en atelier</h2><p class="teach-help">Ajoutez un TP PDF, choisissez-le dans la liste, puis cochez les élèves : chaque case est enregistrée aussitôt.</p><p class="teach-help teach-account-line">${esc(selectedClassName)} : ${classStudents.length} compte(s) élève · ${pendingStudents.length} inscription(s) à valider <button type="button" id="openStudentAccess" class="subtle">Gérer les accès élèves</button></p><div class="teach-row"><button type="button" id="createTp">＋ Ajouter un TP</button><label for="tpFilter">Afficher<select id="tpFilter"><option value="">Choisir un TP à afficher…</option><option value="all" ${selectedTpId === 'all' ? 'selected' : ''}>Tous les TP (${tps.length})</option>${tps.map(item => `<option value="${item.id}" ${item.id === selectedTpId ? 'selected' : ''}>${esc(item.title)}</option>`).join('')}</select></label></div></div>
+      ${accountNotice}${displayed.map(item => { const assignments = tpAssignments.filter(row => row.tp_id === item.id); return `<article class="teach-card teach-tp-card" data-tp="${item.id}"><div class="teach-section-heading"><div><h3>${esc(item.title)}</h3><span class="teach-meta">${assignments.length} élève(s) associé(s)</span></div><div class="teach-row"><button type="button" data-preview-tp="${item.id}" class="subtle">Voir</button><button type="button" data-edit-tp="${item.id}" class="subtle">Modifier</button><button type="button" data-publish-tp="${item.id}" class="subtle">${item.published ? 'Masquer' : 'Publier'}</button><button type="button" data-delete-tp="${item.id}" class="warn">Supprimer</button></div></div><details open><summary>Élèves associés et temps</summary><div class="teach-row teach-tp-tools"><button type="button" class="subtle" data-check-all="${item.id}">Tout cocher</button><button type="button" class="subtle" data-uncheck-all="${item.id}">Tout décocher</button><span class="teach-help" data-tp-save-state="${item.id}">Cochez un élève : le TP lui est envoyé automatiquement.</span></div><div class="teach-tp-students">${classStudents.map(student => { const assignment = assignments.find(row => row.student_id === student.user_id); const active = assignment && tpIsActive(assignment); const locked = assignment?.started_at && !active; return `<div class="teach-tp-student"><label><input type="checkbox" data-tp-student="${student.user_id}" ${assignment ? 'checked' : ''}><span>${esc(student.last_name)} ${esc(student.first_name)}</span></label><div class="teach-tp-time">${assignment ? active ? 'En cours' : locked ? 'Terminé / verrouillé' : 'Non commencé' : 'Non associé'}${locked ? `<select data-extend-time="${assignment.id}" aria-label="Prolongation"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option></select><button type="button" data-extend="${assignment.id}">Réactiver</button>` : ''}</div></div>`; }).join('') || '<p>Aucun compte élève rattaché à cette classe.</p>'}</div></details></article>`; }).join('') || `<div class="teach-card">${tps.length ? 'Choisissez un TP à afficher.' : 'Aucun TP pour cette classe. Cliquez sur « Ajouter un TP ».'}</div>`}<div id="teachEditor"></div>`;
     for (const assignment of tpAssignments) {
       const reactivate = body.querySelector(`[data-extend="${assignment.id}"]`);
       const card = body.querySelector(`[data-tp="${assignment.tp_id}"]`);
@@ -296,7 +297,22 @@
       } catch (error) { status(error.message,true); }
     });
     body.querySelectorAll('[data-delete-tp]').forEach(button => button.onclick = () => deleteItem(button.dataset.deleteTp));
-    body.querySelectorAll('[data-save-tp]').forEach(button => button.onclick = () => saveTpAssignments(button.dataset.saveTp));
+    // Enregistrement automatique : une seconde après le dernier clic, sans bouton à chercher en bas de liste.
+    body.querySelectorAll('.teach-tp-card').forEach(card => {
+      const tpId = card.dataset.tp;
+      const boxes = () => [...card.querySelectorAll('[data-tp-student]')];
+      if (autoDesired[tpId]) boxes().forEach(box => { box.checked = autoDesired[tpId].has(box.dataset.tpStudent); });
+      const schedule = () => {
+        autoDesired[tpId] = new Set(boxes().filter(box => box.checked).map(box => box.dataset.tpStudent));
+        const state = card.querySelector(`[data-tp-save-state="${tpId}"]`);
+        if (state) state.textContent = 'Enregistrement…';
+        clearTimeout(autoSaveTimers[tpId]);
+        autoSaveTimers[tpId] = setTimeout(() => saveTpAssignments(tpId), 1000);
+      };
+      boxes().forEach(box => box.addEventListener('change', schedule));
+      card.querySelector('[data-check-all]')?.addEventListener('click', () => { boxes().forEach(box => { box.checked = true; }); schedule(); });
+      card.querySelector('[data-uncheck-all]')?.addEventListener('click', () => { boxes().forEach(box => { box.checked = false; }); schedule(); });
+    });
     body.querySelectorAll('[data-extend]').forEach(button => button.onclick = () => extendTp(button.dataset.extend));
     body.querySelectorAll('[data-validate-tp]').forEach(button => button.onclick = () => validateTp(button.dataset.validateTp));
   }
@@ -317,13 +333,21 @@
     } catch (error) { status(error.message,true); }
   }
   async function saveTpAssignments(tpId) {
+    // Un seul envoi à la fois par TP : le suivant attend la fin du précédent.
+    if (tpSaving[tpId]) { clearTimeout(autoSaveTimers[tpId]); autoSaveTimers[tpId] = setTimeout(() => saveTpAssignments(tpId), 800); return; }
+    tpSaving[tpId] = true;
+    try { await saveTpAssignmentsNow(tpId); } finally { tpSaving[tpId] = false; }
+  }
+  async function saveTpAssignmentsNow(tpId) {
     const card = root.querySelector(`[data-tp="${tpId}"]`);
-    const selected = new Set([...card.querySelectorAll('[data-tp-student]:checked')].map(input => input.dataset.tpStudent));
+    // Choix mémorisé à chaque clic : un rafraîchissement de la page pendant l'envoi ne le perd pas.
+    const wanted = autoDesired[tpId];
+    const selected = wanted || new Set([...(card?.querySelectorAll('[data-tp-student]:checked') || [])].map(input => input.dataset.tpStudent));
     const existing = tpAssignments.filter(row => row.tp_id === tpId);
     const removed = existing.filter(row => !selected.has(row.student_id));
-    if (removed.some(row => row.started_at) && !confirm('Retirer un élève qui a déjà ouvert ce TP supprimera son accès et son chronomètre. Continuer ?')) return;
-    const saveButton = card.querySelector('[data-save-tp]');
-    if (saveButton) saveButton.disabled = true;
+    if (removed.some(row => row.started_at) && !confirm('Retirer un élève qui a déjà ouvert ce TP supprimera son accès et son chronomètre. Continuer ?')) { delete autoDesired[tpId]; renderTp(); return; }
+    const saveState = card?.querySelector(`[data-tp-save-state="${tpId}"]`);
+    if (!removed.length && [...selected].every(id => existing.some(row => row.student_id === id))) { if (autoDesired[tpId] === wanted) delete autoDesired[tpId]; if (saveState) saveState.textContent = 'Enregistré.'; return; }
     status('Envoi aux élèves…');
     try {
       const newRows = [...selected].filter(id => !existing.some(row => row.student_id === id)).map(student_id => ({tp_id:tpId,student_id}));
@@ -340,11 +364,11 @@
         newRows.length ? api.rest('tp_assignments',{method:'POST',headers:json,body:JSON.stringify(newRows)}) : null,
         removed.length ? api.rest('tp_assignments?id=in.(' + removed.map(row => encodeURIComponent(row.id)).join(',') + ')',{method:'DELETE'}) : null
       ]);
-      const done = selected.size ? 'Envoyé. Les élèves sélectionnés voient le TP dans les 10 secondes.' : 'Associations du TP enregistrées.';
+      const done = selected.size ? 'Enregistré : ' + selected.size + ' élève(s) associé(s). Ils voient le TP dans la minute.' : 'Enregistré : aucun élève associé.';
       status(done);
+      if (autoDesired[tpId] === wanted) delete autoDesired[tpId];
       await (removed.length ? reloadFresh() : loadClass()); status(done);
-    } catch (error) { status(error.message,true); }
-    finally { if (saveButton?.isConnected) saveButton.disabled = false; }
+    } catch (error) { status('Association non enregistrée : ' + error.message,true); if (saveState?.isConnected) saveState.textContent = 'Échec de l’enregistrement : ' + error.message; }
   }
   async function extendTp(id) {
     const assignment = tpAssignments.find(row => row.id === id);
