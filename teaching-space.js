@@ -29,13 +29,13 @@
     // « Devis élèves » (barre du haut et accueil) : espace TP ouvert directement sur l'onglet des devis.
     const navName = name;
     // « Accès élèves » (menu à part) : même espace, limité aux onglets Accès élèves, Alertes et Messages.
-    if (name === 'quotes') { name = 'teaching'; if (tab !== 'quotes') { tab = 'quotes'; selectedItemId = ''; editing = null; root.querySelector('#teachClass') && render(); } }
+    if (name === 'quotes' || name === 'careers') { const want = name; name = 'teaching'; if (tab !== want) { tab = want; selectedItemId = ''; editing = null; root.querySelector('#teachClass') && render(); } }
     else if (name === 'access') {
       name = 'teaching';
       if (!ACCESS_TABS.includes(tab)) { tab = 'students'; selectedItemId = ''; editing = null; root.querySelector('#teachClass') && render(); }
       if (Date.now() - studentsLoadedAt >= 15000) setTimeout(() => refreshAuxiliary(tab === 'messages' ? 'messages' : tab).catch(err => status(err.message, true)));
     }
-    else if (name === 'teaching' && (tab === 'quotes' || ACCESS_TABS.includes(tab))) { tab = 'tp'; root.querySelector('#teachClass') && render(); }
+    else if (name === 'teaching' && (tab === 'quotes' || tab === 'careers' || ACCESS_TABS.includes(tab))) { tab = 'tp'; root.querySelector('#teachClass') && render(); }
     if (name !== 'teaching') {
       // Libérer le lecteur PDF (canvas, observateurs et URL) dès que l'on quitte cette vue.
       previewEpoch++;
@@ -45,7 +45,7 @@
       document.body.classList.remove('print-lesson');
       return originalShow(name);
     }
-    history.replaceState(null, '', location.pathname + location.search + (navName === 'access' ? '#access' : navName === 'quotes' ? '#quotes' : '#teaching'));
+    history.replaceState(null, '', location.pathname + location.search + (['access', 'quotes', 'careers'].includes(navName) ? '#' + navName : '#teaching'));
     document.body.classList.remove('home-active'); document.body.classList.add('subpage-active');
     document.querySelectorAll('.view').forEach(node => node.classList.add('hidden'));
     root.classList.remove('hidden');
@@ -158,7 +158,7 @@
     render();
   }
   function render() {
-    if (!root.classList.contains('hidden')) document.querySelectorAll('.nav[data-view="teaching"], .nav[data-view="quotes"], .nav[data-view="access"]').forEach(node => node.classList.toggle('active', node.dataset.view === (tab === 'quotes' ? 'quotes' : ACCESS_TABS.includes(tab) ? 'access' : 'teaching')));
+    if (!root.classList.contains('hidden')) document.querySelectorAll('.nav[data-view="teaching"], .nav[data-view="quotes"], .nav[data-view="careers"], .nav[data-view="access"]').forEach(node => node.classList.toggle('active', node.dataset.view === (tab === 'quotes' || tab === 'careers' ? tab : ACCESS_TABS.includes(tab) ? 'access' : 'teaching')));
     root.innerHTML = pageHeading() + `
       <div class="teach-card"><div class="teach-row"><label for="teachClass">Classe</label><select id="teachClass"><option value="">Choisir une classe</option>${classes.map(c => `<option value="${c.id}" ${c.id === classId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
       <div class="teach-tabs" role="tablist">${(ACCESS_TABS.includes(tab) ? [['students','Demandes et comptes'],['alerts','Alertes'],['messages','Messages'],['cleanup','Nettoyage']] : [['tp','Travaux pratiques'],['quotes','Devis élèves'],['careers','CV et lettres']]).map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>
@@ -948,5 +948,5 @@
     document.querySelector('#teachPreview')?.remove();
     if (root.querySelector('#teachClass')) render();
   });
-  if (location.hash === '#teaching' || location.hash === '#access') setTimeout(() => show(location.hash.slice(1)), 0);
+  if (['#teaching', '#access', '#quotes', '#careers'].includes(location.hash)) setTimeout(() => show(location.hash.slice(1)), 0);
 })();

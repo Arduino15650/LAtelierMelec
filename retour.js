@@ -76,7 +76,7 @@
     // crée une entrée d'historique, et revenir en arrière réaffiche la rubrique de l'adresse.
     let fromBrowser = false;
     let shown = location.hash.slice(1) || 'home';
-    const knownView = name => name === 'home' || !!document.getElementById(name + 'View') || name === 'quotes' || name === 'access';
+    const knownView = name => name === 'home' || !!document.getElementById(name + 'View') || name === 'quotes' || name === 'access' || name === 'careers';
     if (typeof baseShow === 'function') {
       window.show = function (name) {
         const from = current();

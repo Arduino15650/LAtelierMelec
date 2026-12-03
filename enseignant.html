@@ -152,6 +152,7 @@
   <link rel="stylesheet" href="sites-melec.css?v=20261124">
   <link rel="stylesheet" href="cartes-chiffres.css?v=20261128b">
   <link rel="stylesheet" href="sous-titre.css?v=20261203">
+  <link rel="stylesheet" href="menus-groupes.css?v=20261203">
 </head>
 <body class="cloud-locked">
   <div id="cloudGate" role="dialog" aria-modal="true" aria-label="Connexion à LAtelierMelec">
@@ -226,18 +227,27 @@
     <button id="mobileMenuToggle" type="button" aria-controls="teacherPrimaryNav" aria-expanded="false">☰ Menu</button>
     <nav id="teacherPrimaryNav" class="header-nav quick-nav" aria-label="Navigation principale">
       <button class="nav nav-home" data-view="home"><span>⌂</span> Accueil</button>
-      <button class="nav active" data-view="activities"><span>▦</span> Activités</button>
-      <button class="nav" data-view="activity-list"><span>☷</span> Liste des activités</button>
-      <button class="nav" data-view="students"><span>♙</span> Élèves</button>
-      <button class="nav" data-view="results"><span>▤</span> Résultats</button>
-      <button class="nav" data-view="ccf"><span>◉</span> Récap Des CCF</button>
-      <button class="nav" data-view="referential"><span>◎</span> Référentiel</button>
-      <button class="nav" data-view="teaching"><span>▣</span> TP en atelier</button>
-      <button class="nav" data-view="access"><span>✉</span> Accès élèves</button>
-      <button class="nav" data-view="quotes"><span>€</span> Devis élèves</button>
-      <button class="nav" data-view="suivi"><span>⌖</span> SUIVI&amp;PFMP</button>
-      <button class="nav" data-view="magasin"><span>⚡</span> Accès équipe</button>
-      <button class="nav" data-view="admin" hidden><span>🔒</span> Administration</button>
+      <div class="nav-group" data-group="evaluer"><button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="navEvaluer"><span>▦</span> Évaluer <i aria-hidden="true">▾</i></button><div class="nav-group-panel" id="navEvaluer">
+        <button class="nav active" data-view="activities"><span>▦</span> Activités</button>
+        <button class="nav" data-view="activity-list"><span>☷</span> Liste des activités</button>
+        <button class="nav" data-view="ccf"><span>◉</span> Récap des CCF</button>
+        <button class="nav" data-view="referential"><span>◎</span> Référentiel</button>
+      </div></div>
+      <div class="nav-group" data-group="eleves"><button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="navEleves"><span>♙</span> Élèves <i aria-hidden="true">▾</i></button><div class="nav-group-panel" id="navEleves">
+        <button class="nav" data-view="students"><span>♙</span> Classes et élèves</button>
+        <button class="nav" data-view="results"><span>▤</span> Résultats</button>
+        <button class="nav" data-view="access"><span>✉</span> Accès élèves</button>
+      </div></div>
+      <div class="nav-group" data-group="atelier"><button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="navAtelier"><span>▣</span> Atelier <i aria-hidden="true">▾</i></button><div class="nav-group-panel" id="navAtelier">
+        <button class="nav" data-view="teaching"><span>▣</span> TP en atelier</button>
+        <button class="nav" data-view="quotes"><span>€</span> Devis élèves</button>
+        <button class="nav" data-view="careers"><span>✎</span> CV et lettres</button>
+      </div></div>
+      <button class="nav nav-pfmp" data-view="suivi"><span>⌖</span> PFMP</button>
+      <div class="nav-group" data-group="etablissement"><button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="navEtablissement"><span>⚙</span> Établissement <i aria-hidden="true">▾</i></button><div class="nav-group-panel" id="navEtablissement">
+        <button class="nav" data-view="magasin"><span>⚡</span> Accès équipe (magasin)</button>
+        <button class="nav" data-view="admin" hidden><span>🔒</span> Administration</button>
+      </div></div>
       <div class="cloud-toolbar" hidden>
     <details class="cloud-menu">
       <summary>⚙ Mon compte</summary>
@@ -292,6 +302,7 @@
   <script src="tp-response-export.js?v=20260927-4"></script>
   <script src="student-pdf-viewer.js?v=20261014-rapide"></script>
   <script src="pdf-compress.js?v=20261013-1"></script>
+  <script src="menus-groupes.js?v=20261203"></script>
   <script src="teaching-space.js?v=20261124-outils"></script>
   <script src="devis.js?v=20261123-legrand"></script>
   <script src="outils-rendu.js?v=20261124-4"></script>

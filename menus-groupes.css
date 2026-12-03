@@ -1,0 +1,28 @@
+/* Barre de menus de l'espace enseignant regroupée par métier (Évaluer, Élèves, Atelier, PFMP, Établissement).
+   PC : une ligne de 5 menus déroulants. Téléphone et tablette (≤ 980 px) : la grille habituelle, inchangée. */
+#teacherPrimaryNav .nav[hidden]{display:none!important}
+#teacherPrimaryNav .nav-home,#teacherPrimaryNav .nav-home:not(.active){--nav-bg:#fff3df;--nav-border:#f1c783;--nav-ink:#724107;--nav-strong:#bd7110}
+#teacherPrimaryNav [data-group=evaluer] .nav,#teacherPrimaryNav [data-group=evaluer] .nav-group-btn{--nav-bg:#e4f0ff;--nav-border:#a7c9f1;--nav-ink:#124d87;--nav-strong:#176ac3}
+#teacherPrimaryNav [data-group=eleves] .nav,#teacherPrimaryNav [data-group=eleves] .nav-group-btn{--nav-bg:#f0eaff;--nav-border:#c7b6eb;--nav-ink:#54358c;--nav-strong:#7955ad}
+#teacherPrimaryNav [data-group=atelier] .nav,#teacherPrimaryNav [data-group=atelier] .nav-group-btn{--nav-bg:#e4f5f8;--nav-border:#a8d7df;--nav-ink:#0a5b6a;--nav-strong:#16869c}
+#teacherPrimaryNav .nav-pfmp,#teacherPrimaryNav .nav-pfmp:not(.active){--nav-bg:#e4f5f1;--nav-border:#a4d8cb;--nav-ink:#0b604f;--nav-strong:#0b8c75}
+#teacherPrimaryNav [data-group=etablissement] .nav,#teacherPrimaryNav [data-group=etablissement] .nav-group-btn{--nav-bg:#ece8f7;--nav-border:#bfb3e3;--nav-ink:#46337f;--nav-strong:#5a3fb5}
+@media(min-width:981px){
+  #teacherPrimaryNav{flex-wrap:nowrap!important;justify-content:center!important}
+  #teacherPrimaryNav .nav-group{position:relative;display:inline-flex;flex:0 0 auto}
+  #teacherPrimaryNav .nav-group-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border:1px solid var(--nav-border);border-radius:999px;background:var(--nav-bg);color:var(--nav-ink);font:800 clamp(12px,1vw,15px) Archivo,system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.13)}
+  #teacherPrimaryNav .nav-group-btn span{font-size:17px;line-height:1}
+  #teacherPrimaryNav .nav-group-btn i{font-style:normal;font-size:12px;transition:transform .15s}
+  #teacherPrimaryNav .nav-group-btn:hover{filter:brightness(1.05)}
+  #teacherPrimaryNav .nav-group-btn:focus-visible{outline:3px solid #ffcf68;outline-offset:2px}
+  #teacherPrimaryNav .nav-group.has-active>.nav-group-btn{background:var(--nav-strong);border-color:#fff;color:#fff;box-shadow:0 5px 15px rgba(0,0,0,.25)}
+  #teacherPrimaryNav .nav-group.open>.nav-group-btn i{transform:rotate(180deg)}
+  #teacherPrimaryNav .nav-group-panel{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:1000;min-width:250px;flex-direction:column;gap:8px;padding:12px;background:#0a1c33;border:1px solid #1e4569;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  #teacherPrimaryNav .nav-group.open>.nav-group-panel{display:flex}
+  #teacherPrimaryNav .nav-group-panel .nav{width:100%!important;justify-content:flex-start!important;white-space:nowrap!important}
+  #teacherPrimaryNav .nav-group[data-group=etablissement] .nav-group-panel{left:auto;right:0}
+}
+@media(max-width:980px){
+  #teacherPrimaryNav .nav-group,#teacherPrimaryNav .nav-group-panel{display:contents!important}
+  #teacherPrimaryNav .nav-group-btn{display:none!important}
+}
