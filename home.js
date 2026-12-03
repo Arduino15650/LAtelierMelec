@@ -8,7 +8,8 @@
     {view:'results',icon:'▥',title:'Résultats',text:'Notes et moyennes par élève.'},
     {view:'ccf',icon:'◉',title:'Récap des CCF',text:'Situations de CCF et compétences évaluées.'},
     {view:'referential',icon:'◎',title:'Référentiel',text:'Compétences, tâches et connaissances.'},
-    {view:'teaching',icon:'▣',title:'TP en atelier · Élèves',text:'Publier les TP et gérer les accès élèves.'},
+    {view:'teaching',icon:'▣',title:'TP en atelier',text:'Publier les TP et les associer aux élèves.'},
+    {view:'access',icon:'✉',title:'Accès élèves',text:'Inscriptions, comptes, alertes et messages.'},
     {view:'quotes',icon:'€',title:'Devis élèves',text:'Consulter et verrouiller les devis des élèves.'},
     {view:'suivi',icon:'⌖',title:'SUIVI&PFMP',text:'PFMP, évaluations E2 · E31 · E32 et attestations.'},
     {view:'magasin',icon:'⚡',title:'Accès équipe',text:'Magasin : stock, mouvements et inventaires.'}

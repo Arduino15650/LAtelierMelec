@@ -13,6 +13,7 @@
   let loadedSession = '', lastLoaded = 0, loadInFlight = null;
   let studentsLoadedAt = 0;
   let messagesLoadedAt = 0, tpLoadedAt = 0, tpLoadedClassId = '';
+  const ACCESS_TABS = ['students', 'alerts', 'messages'];
   const kindNames = { course: 'Cours', td: 'Travaux dirigés', tp: 'Travaux pratiques' };
   const originalShow = window.show;
   function sessionKey() {
@@ -27,8 +28,14 @@
   window.show = show = function (name) {
     // « Devis élèves » (barre du haut et accueil) : espace TP ouvert directement sur l'onglet des devis.
     const navName = name;
+    // « Accès élèves » (menu à part) : même espace, limité aux onglets Accès élèves, Alertes et Messages.
     if (name === 'quotes') { name = 'teaching'; if (tab !== 'quotes') { tab = 'quotes'; selectedItemId = ''; editing = null; root.querySelector('#teachClass') && render(); } }
-    else if (name === 'teaching' && tab === 'quotes') { tab = 'tp'; root.querySelector('#teachClass') && render(); }
+    else if (name === 'access') {
+      name = 'teaching';
+      if (!ACCESS_TABS.includes(tab)) { tab = 'students'; selectedItemId = ''; editing = null; root.querySelector('#teachClass') && render(); }
+      if (Date.now() - studentsLoadedAt >= 15000) setTimeout(() => refreshAuxiliary(tab === 'messages' ? 'messages' : tab).catch(err => status(err.message, true)));
+    }
+    else if (name === 'teaching' && (tab === 'quotes' || ACCESS_TABS.includes(tab))) { tab = 'tp'; root.querySelector('#teachClass') && render(); }
     if (name !== 'teaching') {
       // Libérer le lecteur PDF (canvas, observateurs et URL) dès que l'on quitte cette vue.
       previewEpoch++;
@@ -38,7 +45,7 @@
       document.body.classList.remove('print-lesson');
       return originalShow(name);
     }
-    history.replaceState(null, '', location.pathname + location.search + '#teaching');
+    history.replaceState(null, '', location.pathname + location.search + (navName === 'access' ? '#access' : navName === 'quotes' ? '#quotes' : '#teaching'));
     document.body.classList.remove('home-active'); document.body.classList.add('subpage-active');
     document.querySelectorAll('.view').forEach(node => node.classList.add('hidden'));
     root.classList.remove('hidden');
@@ -76,6 +83,7 @@
       && (rosterIds.includes(String(other.roster_student_id)) || normalized(other.last_name + other.first_name) === normalized(profile.last_name + profile.first_name))) || null;
   }
   function pageHeading() {
+    if (ACCESS_TABS.includes(tab)) return '<div class="teach-head"><div><h1>Accès élèves</h1><p>Valider les inscriptions, gérer les comptes, les alertes et les messages.</p></div></div>';
     return tab === 'quotes'
       ? '<div class="teach-head"><div><h1>Devis des élèves</h1><p>Consulter et gérer les devis des élèves par classe.</p></div></div>'
       : '<div class="teach-head"><div><h1>TP en atelier</h1><p>Créer et publier des travaux pratiques par classe.</p></div></div>';
@@ -150,10 +158,10 @@
     render();
   }
   function render() {
-    if (!root.classList.contains('hidden')) document.querySelectorAll('.nav[data-view="teaching"], .nav[data-view="quotes"]').forEach(node => node.classList.toggle('active', node.dataset.view === (tab === 'quotes' ? 'quotes' : 'teaching')));
+    if (!root.classList.contains('hidden')) document.querySelectorAll('.nav[data-view="teaching"], .nav[data-view="quotes"], .nav[data-view="access"]').forEach(node => node.classList.toggle('active', node.dataset.view === (tab === 'quotes' ? 'quotes' : ACCESS_TABS.includes(tab) ? 'access' : 'teaching')));
     root.innerHTML = pageHeading() + `
       <div class="teach-card"><div class="teach-row"><label for="teachClass">Classe</label><select id="teachClass"><option value="">Choisir une classe</option>${classes.map(c => `<option value="${c.id}" ${c.id === classId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
-      <div class="teach-tabs" role="tablist">${[['tp','Travaux pratiques'],['quotes','Devis élèves'],['careers','CV et lettres'],['students','Accès élèves'],['alerts','Alertes'],['messages','Messages']].map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>
+      <div class="teach-tabs" role="tablist">${(ACCESS_TABS.includes(tab) ? [['students','Demandes et comptes'],['alerts','Alertes'],['messages','Messages']] : [['tp','Travaux pratiques'],['quotes','Devis élèves'],['careers','CV et lettres']]).map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>
       <div id="teachBody"></div><p id="teachStatus" class="teach-status" role="status"></p>`;
     root.querySelector('#teachClass').onchange = e => { classId = e.target.value; requestClassId = classId; selectedChapterId = ''; selectedItemId = ''; selectedTpId = ''; editing = null; loadClass().catch(err => status(err.message, true)); };
     root.querySelectorAll('[data-teach-tab]').forEach(button => button.onclick = () => {
@@ -269,7 +277,7 @@
         } catch (error) { list.textContent='Réponses indisponibles : ' + error.message; }
       });
     });
-    body.querySelector('#openStudentAccess').onclick = () => { tab = 'students'; render(); refreshAuxiliary('students').catch(error => status(error.message,true)); };
+    body.querySelector('#openStudentAccess').onclick = () => window.show('access');
     body.querySelector('#tpFilter').onchange = event => { selectedTpId = event.target.value; renderTp(); };
     body.querySelector('#createTp').onclick = async () => {
       try {
@@ -872,5 +880,5 @@
     document.querySelector('#teachPreview')?.remove();
     if (root.querySelector('#teachClass')) render();
   });
-  if (location.hash === '#teaching') setTimeout(() => show('teaching'), 0);
+  if (location.hash === '#teaching' || location.hash === '#access') setTimeout(() => show(location.hash.slice(1)), 0);
 })();
