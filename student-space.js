@@ -490,6 +490,38 @@
   window.addEventListener('pageshow', event => {
     if (event.persisted) refreshStudentAccess(true);
   });
+  // Arrivée par le lien « nouveau mot de passe » : formulaire dédié avant l'ouverture de l'espace.
+  if (api.isRecovery()) {
+    const reset = $('studentResetForm');
+    $('studentLoginForm').hidden = true; $('studentSignupForm').hidden = true;
+    document.querySelector('.auth-tabs').hidden = true;
+    reset.hidden = false;
+    $('studentAuthTitle').textContent = 'Nouveau mot de passe';
+    authPane.hidden = false; dashboard.hidden = true;
+    document.documentElement.classList.remove('student-resuming');
+    reset.onsubmit = async event => {
+      event.preventDefault();
+      const form = event.currentTarget, button = form.querySelector('button[type=submit]');
+      const password = form.elements.password.value;
+      if (password.length < 12) return message(authStatus, 'Le mot de passe doit contenir au moins 12 caractères.', true);
+      if (password !== form.elements.confirm.value) return message(authStatus, 'Les deux mots de passe ne sont pas identiques.', true);
+      button.disabled = true;
+      message(authStatus, 'Enregistrement…');
+      try {
+        await api.updatePassword(password);
+        form.reset(); reset.hidden = true;
+        document.querySelector('.auth-tabs').hidden = false; $('studentLoginForm').hidden = false;
+        $('studentAuthTitle').textContent = 'Se connecter';
+        message(authStatus, '');
+        await openDashboard();
+      } catch (error) {
+        message(authStatus, /weak|short|same_password|different/i.test(String(error.code || '') + error.message)
+          ? 'Mot de passe refusé : choisissez-en un autre, plus long et différent de l’ancien.'
+          : api.sessionRejected(error) ? 'Le lien a expiré. Demandez à l’enseignant de renvoyer le courriel.' : captchaMessage(error), true);
+      } finally { button.disabled = false; }
+    };
+    return;
+  }
   paintFromLastVisit();
   openDashboard().catch(error => {
     forgetView();
