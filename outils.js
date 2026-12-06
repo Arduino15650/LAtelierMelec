@@ -14,6 +14,13 @@
   const KIND = { cv: 'CV', lm: 'Lettre de motivation' };
   const dateFr = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
   const LT_URL = 'https://api.languagetool.org/v2/check';
+  // Accord de l'élève avant tout envoi au correcteur externe. Gardé pour la session seulement :
+  // sur un poste partagé de l'atelier, chaque élève donne son propre accord.
+  const LT_CONSENT_KEY = 'melec-outils-correcteur-accord-v1';
+  const ltConsent = {
+    get() { try { return sessionStorage.getItem(LT_CONSENT_KEY) === '1'; } catch { return false; } },
+    set(value) { try { if (value) sessionStorage.setItem(LT_CONSENT_KEY, '1'); else sessionStorage.removeItem(LT_CONSENT_KEY); } catch { /* stockage indisponible */ } }
+  };
 
   // Typographie française : espace insécable avant « : ; ! ? » et à l'intérieur des guillemets,
   // pour qu'aucune ligne ne commence par un deux-points ou un guillemet isolé.
@@ -156,6 +163,7 @@
     return ['grammar', 'Grammaire'];
   }
   async function checkTexts(fields) {
+    if (!ltConsent.get()) throw new Error('Cochez d’abord la case d’accord pour utiliser le correcteur.');
     const parts = [];
     let text = '';
     for (const f of fields) {
@@ -610,8 +618,10 @@
     }
     function spellPanel() {
       const head = el('div', { class: 'ot-group' }, el('h3', { text: 'Correcteur d’orthographe et de grammaire' }),
-        el('p', { class: 'ot-help', text: 'Vérifie l’orthographe, les accords, la conjugaison, la ponctuation et les tournures de tout le document. Cliquez sur une proposition pour corriger. Le texte des rubriques est analysé par le service LanguageTool (Union européenne) ; votre nom et vos coordonnées ne sont pas envoyés.' }),
-        el('button', { type: 'button', class: 'portal-button', disabled: spell.state === 'busy', text: spell.state === 'busy' ? 'Vérification en cours…' : spell.state === 'idle' ? 'Vérifier mon document' : 'Relancer la vérification', onclick: runSpell }));
+        el('p', { class: 'ot-help', text: 'Vérifie l’orthographe, les accords, la conjugaison, la ponctuation et les tournures de tout le document. Cliquez sur une proposition pour corriger. Le texte des rubriques est analysé par le service LanguageTool (Union européenne) ; votre nom et vos coordonnées ne sont pas envoyés. Rien n’est envoyé tant que vous n’avez pas coché la case ci-dessous et cliqué sur le bouton.' }),
+        el('label', { class: 'ot-check' }, el('input', { type: 'checkbox', checked: ltConsent.get(), onchange: e => { ltConsent.set(e.target.checked); drawPanel(); } }),
+          el('span', { text: 'J’accepte que le texte de mon document (sans mon nom ni mes coordonnées) soit envoyé à LanguageTool pour être corrigé.' })),
+        el('button', { type: 'button', class: 'portal-button', disabled: spell.state === 'busy' || !ltConsent.get(), text: spell.state === 'busy' ? 'Vérification en cours…' : spell.state === 'idle' ? 'Vérifier mon document' : 'Relancer la vérification', onclick: runSpell }));
       if (spell.state === 'error') return [head, el('p', { class: 'ot-warn', text: spell.error })];
       if (spell.state === 'done' && !spell.items.length) return [head, el('p', { class: 'ot-ok', text: 'Aucune faute détectée. Relisez quand même à voix haute : aucun correcteur ne remplace une relecture.' })];
       if (!spell.items.length) return [head];
