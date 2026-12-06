@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="MELEC">
   <title>BAC PRO MELEC</title>
-  <script>try{if(sessionStorage.getItem('melec-cloud-session-v1'))document.documentElement.classList.add('cloud-resuming')}catch{}</script>
+  <script>try{if(sessionStorage.getItem('melec-cloud-session-v1')||/[?&]code=/.test(location.search))document.documentElement.classList.add('cloud-resuming')}catch{}</script>
   <style>html,body{min-height:100%;background:#06182d;color:#fff}body{margin:0}</style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -146,7 +146,7 @@
   <link rel="stylesheet" href="suivi.css?v=20261123-lisible">
   <link rel="stylesheet" href="melec-electrique.css?v=20261124-ecrans">
   <link rel="stylesheet" href="melec-interactions.css?v=20261016-pastilles">
-  <link rel="stylesheet" href="connexion-melec.css?v=20261123-1">
+  <link rel="stylesheet" href="connexion-melec.css?v=20261206-auth0">
   <link rel="stylesheet" href="affichage-ecrans.css?v=20261124-2">
   <script src="melec-circuit.js?v=20261014-veille" defer></script>
   <link rel="stylesheet" href="sites-melec.css?v=20261124">
@@ -174,6 +174,7 @@
           <label for="cloudPassword">Mot de passe</label><input id="cloudPassword" type="password" autocomplete="current-password" required>
           <div class="cloud-actions"><button type="submit">Se connecter</button></div>
         </form>
+        <div class="cloud-actions"><button id="cloudAuth0Login" class="secondary auth0-button" type="button" hidden>Se connecter avec Auth0</button></div>
         <details id="teamSignup" class="team-signup">
           <summary>Collègue sans compte enseignant (magasin ou suivi PFMP) ? Créer mon compte</summary>
           <p class="team-signup-help">Réservé aux adresses autorisées dans « Accès au magasin » ou dans SUIVI&amp;PFMP › « Accès des enseignants ». Après l’inscription, confirmez votre adresse depuis l’e-mail reçu, puis revenez ici : l’application Authenticator vous sera demandée à la première connexion.</p>
@@ -297,7 +298,7 @@
   <script src="ccf-dashboard.js?v=20260930-reset-selection1"></script>
   <script src="ccf-submenus.js?v=20260928-4"></script>
   <script src="home.js?v=20261015-capsules"></script>
-  <script src="portal-api.js?v=20261123-purge"></script>
+  <script src="portal-api.js?v=20261206-auth0"></script>
   <script src="content-render.js?v=20261014-verrou"></script>
   <script src="tp-response-export.js?v=20260927-4"></script>
   <script src="student-pdf-viewer.js?v=20261014-rapide"></script>
@@ -314,7 +315,7 @@
   <script src="magasin.js?v=20261123-focus"></script>
   <script src="pdf-generator-v2.js?v=20260911-1"></script>
   <script src="melec-mfa.js?v=20261013-obligatoire1"></script>
-  <script src="cloud-sync.js?v=20261123-purge"></script>
+  <script src="cloud-sync.js?v=20261206-auth0"></script>
   <script src="mot-de-passe.js?v=20261124-2"></script>
   <script src="registre.js?v=20261015-base"></script>
   <script src="activity-reuse.js?v=20260930-competences1"></script>

@@ -1,4 +1,4 @@
-(function () {
+(async function () {
   'use strict';
   const $ = id => document.getElementById(id);
   const api = MelecPortal;
@@ -152,6 +152,7 @@
     if (tab === 'signup') $('studentSignupForm').reset();
     $('studentLoginForm').hidden = tab !== 'login';
     $('studentSignupForm').hidden = tab !== 'signup';
+    if ($('studentAuth0Login')) $('studentAuth0Login').hidden = tab !== 'login' || !api.auth0Enabled;
     $('studentLoginTab').classList.toggle('active', tab === 'login');
     $('studentSignupTab').classList.toggle('active', tab === 'signup');
     $('studentAuthTitle').textContent = tab === 'signup' ? 'Créer un compte élève' : tab === 'contact' ? 'Besoin d’aide ?' : 'Se connecter';
@@ -522,6 +523,27 @@
     };
     return;
   }
+  // Bouton « Se connecter avec Auth0 » : même compte élève, reconnu par l'adresse e-mail.
+  const auth0Button = $('studentAuth0Login');
+  if (auth0Button) {
+    auth0Button.hidden = !api.auth0Enabled;
+    auth0Button.onclick = async () => {
+      auth0Button.disabled = true;
+      message(authStatus, 'Redirection vers Auth0…');
+      try { await api.signInWithAuth0('eleve.html'); }
+      catch (error) { auth0Button.disabled = false; message(authStatus, captchaMessage(error), true); }
+    };
+  }
+  await api.oauthReady;
+  if (api.auth0Error()) {
+    forgetView();
+    authPane.hidden = false; dashboard.hidden = true;
+    document.documentElement.classList.remove('student-resuming');
+    message(authStatus, api.auth0Error().message, true);
+    mountCaptcha();
+    return;
+  }
+  if (!sessionStorage.getItem('melec-cloud-session-v1')) document.documentElement.classList.remove('student-resuming');
   paintFromLastVisit();
   openDashboard().catch(error => {
     forgetView();
