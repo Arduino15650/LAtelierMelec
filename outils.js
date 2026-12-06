@@ -1075,10 +1075,12 @@
       saving = saving.catch(() => {}).then(async () => {
         if (statusLine) statusLine.textContent = 'Enregistrement…';
         const body = JSON.stringify({ title: (row.title || '').slice(0, 120), data: R.clean(row.kind, row.data) });
-        const rows = await api.rest(TABLE + '?id=eq.' + encodeURIComponent(row.id) + '&select=id,updated_at', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body });
+        const rows = await api.rest(TABLE + '?id=eq.' + encodeURIComponent(row.id) + '&select=id,updated_at,review_status', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body });
         if (!rows.length) { if (current === row) notify('Ce document n’existe plus (supprimé ?).'); return; }
         const summary = docs.find(d => d.id === row.id);
-        if (summary) { summary.title = row.title; summary.updated_at = rows[0].updated_at; }
+        // Document validé puis modifié : la base le repasse en brouillon, la liste l'affiche aussitôt.
+        if (rows[0].review_status) row.review_status = rows[0].review_status;
+        if (summary) { summary.title = row.title; summary.updated_at = rows[0].updated_at; if (rows[0].review_status) summary.review_status = rows[0].review_status; }
         if (row.kind === 'cv') hints = null;
         if (statusLine && current === row && !dirty) statusLine.textContent = '✓ Enregistré à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       }).catch(error => {

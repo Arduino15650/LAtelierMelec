@@ -364,6 +364,16 @@
   });
   function signOut(force) {
     if (!force && readPending()) return alert('Des modifications ne sont pas encore synchronisées. Attendez la confirmation « Synchronisé ».');
+    // Poste partagé de l'atelier : le carnet (noms et notes des élèves) ne reste pas dans le navigateur
+    // après la déconnexion. Tout est synchronisé, la copie cloud reste la référence et sera relue à la connexion.
+    // Déconnexion forcée (conflit ou modifications non envoyées) : rien n'est effacé, pour ne rien perdre.
+    if (!force) {
+      try {
+        localStorage.removeItem(DATA_KEY);
+        localStorage.removeItem(DATA_OWNER_KEY);
+        if (userId) localStorage.removeItem(REVISION_PREFIX + userId);
+      } catch { /* stockage indisponible : la déconnexion continue */ }
+    }
     clearSession();
     window.MelecPfmpForget?.();
     userId = '';
