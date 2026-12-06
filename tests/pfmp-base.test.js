@@ -31,6 +31,7 @@ test.before(async () => {
     insert into public.teacher_accounts values ('${T}');
     insert into public.student_profiles values ('${A}', now(), null), ('${B}', now(), null), ('${X}', null, null);`);
   await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261014150000_pfmp.sql'), 'utf8'));
+  await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261206110000_pfmp_une_reservation.sql'), 'utf8'));
 });
 
 test('seul l’enseignant avec Authenticator ajoute des entreprises ; les doublons sont ignorés', async () => {
@@ -79,4 +80,21 @@ test('une entreprise supprimée n’est pas recréée par un nouvel import', asy
   const [{ id: cb }] = (await db.query(`select id from pfmp_companies where fingerprint='b'`)).rows;
   assert.equal((await as(T, 'aal2', call('pfmp_delete_companies', `array['${cb}']::uuid[]`)))[0].r, 1);
   assert.deepEqual((await as(T, 'aal2', call('pfmp_import_companies', `'[{"raisonSociale":"ELEC B","fingerprint":"b"}]'`)))[0].r, { added: 0, duplicates: 1 });
+});
+
+test('un élève n’a qu’une entreprise acceptée à la fois ; une PFMP terminée ne compte plus', async () => {
+  await as(T, 'aal2', call('pfmp_import_companies', `'[{"raisonSociale":"ELEC C","fingerprint":"c"},{"raisonSociale":"ELEC D","fingerprint":"d"}]'`));
+  const id = f => db.query(`select id from pfmp_companies where fingerprint='${f}'`).then(r => r.rows[0].id);
+  const [cc, cd] = [await id('c'), await id('d')];
+  const premier = await as(B, 'aal1', call('pfmp_save_report', `null,'${cc}',null,'Accepté',current_date,'','','',current_date,current_date + 30`));
+  assert.equal(premier[0].r.status, 'Accepté');
+  assert.match(String(await as(B, 'aal1', call('pfmp_save_report', `null,'${cd}',null,'Accepté',current_date,'','','',null,null`))), /déjà une entreprise acceptée/);
+  // Les autres démarches restent possibles, et l'enseignant n'est pas limité.
+  assert.equal((await as(B, 'aal1', call('pfmp_save_report', `null,'${cd}',null,'En attente',current_date,'','','',null,null`)))[0].r.status, 'En attente');
+  // Réenregistrer la démarche déjà acceptée reste permis.
+  const rid = premier[0].r.id;
+  assert.equal((await as(B, 'aal1', call('pfmp_save_report', `'${rid}','${cc}',null,'Accepté',current_date,'','','note',current_date,current_date + 30`)))[0].r.status, 'Accepté');
+  // PFMP terminée : l'élève peut accepter une nouvelle entreprise.
+  await db.query(`update pfmp_reports set end_date = current_date - 1, start_date = current_date - 30 where id = '${rid}'`);
+  assert.equal((await as(B, 'aal1', call('pfmp_save_report', `null,'${cd}',null,'Accepté',current_date,'','','',null,null`)))[0].r.status, 'Accepté');
 });

@@ -54,7 +54,7 @@ test('score du CV et nombre de mots de la lettre', () => {
 });
 
 test('les exemples de CV sont complets et reprennent l’identité de l’élève', () => {
-  const win = { MelecOutilsRendu: R };
+  const win = { MelecOutilsRendu: R, MelecOutilsPdf: {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'outils-exemples.js'), 'utf8'), { window: win, Math, Object, String, Array, JSON });
   const EX = win.MelecOutilsExemples;
   assert.ok(EX.EXAMPLES.length >= 7);
@@ -103,7 +103,7 @@ test('personnalisation : couleurs, polices, tailles et anciennes valeurs', () =>
 });
 
 const loadExamples = () => {
-  const win = { MelecOutilsRendu: R };
+  const win = { MelecOutilsRendu: R, MelecOutilsPdf: {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'outils-exemples.js'), 'utf8'), { window: win, Math, Object, String, Array, JSON, Set });
   return win.MelecOutilsExemples;
 };
@@ -207,4 +207,22 @@ test('export Word : bibliothèque et licence présentes, script chargé dans l�
   const code = fs.readFileSync(path.join(root, 'outils-word.js'), 'utf8');
   assert.match(code, /window\.MelecOutilsWord = \{ build/);
   assert.match(code, /\.\/docx\.min\.js/);
+});
+
+test('correcteur : rien n’est envoyé à LanguageTool sans l’accord de l’élève', async () => {
+  const store = new Map();
+  const sessionStorage = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+  let sent = 0;
+  const fetch = async () => { sent++; return { ok: true, json: async () => ({ matches: [] }) }; };
+  const win = { MelecOutilsRendu: R, MelecOutilsPdf: {} };
+  const doc = { readyState: 'loading', addEventListener() {}, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'outils.js'), 'utf8'),
+    { window: win, document: doc, sessionStorage, localStorage: sessionStorage, fetch, URLSearchParams, AbortController, setTimeout: (fn) => { fn(); return 0; }, clearTimeout: () => {},
+      Intl, Math, Number, String, Array, Date, JSON, Object, Set, Map, Promise, Error, RegExp });
+  const champs = [{ label: 'Profil', get: () => 'Je suis motivé', set() {} }];
+  await assert.rejects(win.MelecOutils.checkTexts(champs), /case d’accord/);
+  assert.equal(sent, 0);
+  store.set('melec-outils-correcteur-accord-v1', '1');
+  await win.MelecOutils.checkTexts(champs);
+  assert.equal(sent, 1);
 });
