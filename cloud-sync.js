@@ -408,12 +408,37 @@
   setInterval(() => {
     if (!document.hidden && ready && document.querySelector('#editorView.hidden')) refreshFromCloud();
   }, 30000);
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (raw) {
-      session = JSON.parse(raw);
-      begin().catch(handleResumeError);
+  // Connexion avec Auth0 : le code Authenticator reste exigé ensuite par begin(), comme pour le mot de passe.
+  const auth0Button = byId('cloudAuth0Login');
+  if (auth0Button) {
+    auth0Button.hidden = !window.MelecPortal.auth0Enabled;
+    auth0Button.addEventListener('click', async () => {
+      auth0Button.disabled = true;
+      gateMessage('Redirection vers Auth0…');
+      try { await window.MelecPortal.signInWithAuth0('enseignant.html'); }
+      catch (error) { auth0Button.disabled = false; gateMessage(error.message, 'error'); }
+    });
+  }
+  const resume = () => {
+    const failure = window.MelecPortal.auth0Error && window.MelecPortal.auth0Error();
+    if (failure) {
+      document.documentElement.classList.remove('cloud-resuming');
+      gateMessage(failure.message, 'error');
+      mountLoginCaptcha();
+      return;
     }
-  } catch { clearSession(); document.documentElement.classList.remove('cloud-resuming'); }
-  mountLoginCaptcha();
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (raw) {
+        session = JSON.parse(raw);
+        begin().catch(handleResumeError);
+      } else document.documentElement.classList.remove('cloud-resuming');
+    } catch { clearSession(); document.documentElement.classList.remove('cloud-resuming'); }
+    mountLoginCaptcha();
+  };
+  // Retour d'Auth0 (?code=… ou erreur) : attendre l'échange du code ; sinon reprise immédiate comme avant.
+  const where = window.location || {};
+  const fromAuth0 = /[?&#](code|error)=/.test(String(where.search || '') + String(where.hash || ''));
+  if (fromAuth0 && window.MelecPortal.oauthReady) window.MelecPortal.oauthReady.then(resume);
+  else resume();
 })();

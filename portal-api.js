@@ -79,6 +79,60 @@
       expires_at: Math.floor(Date.now()/1000) + Number(redirectTokens.get('expires_in') || 3600) });
     history.replaceState(null, '', location.pathname + location.search);
   }
+  // ---- Connexion avec Auth0 (fournisseur OIDC personnalisé « custom:auth0 » de Supabase Auth) ----
+  // Auth0 vérifie l'identité, puis Supabase ouvre sa session habituelle : mêmes comptes (liés par l'adresse e-mail),
+  // mêmes droits (RLS) et même Authenticator obligatoire pour l'enseignant. Échange de code PKCE, sans bibliothèque.
+  const AUTH0_PROVIDER = 'custom:auth0';
+  const AUTH0_ENABLED = true;
+  const PKCE_KEY = 'melec-auth0-pkce-v1';
+  const base64Url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function signInWithAuth0(page) {
+    if (!AUTH0_ENABLED) throw new Error('La connexion Auth0 n’est pas encore activée.');
+    const verifier = base64Url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = base64Url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    sessionStorage.setItem(PKCE_KEY, verifier);
+    // Retour sur la page qui a lancé la connexion (eleve.html ou enseignant.html), sans paramètre ni ancre.
+    const back = location.origin + location.pathname.replace(/[^/]*$/, '') + (page || location.pathname.split('/').pop() || '');
+    location.assign(URL + '/auth/v1/authorize?provider=' + encodeURIComponent(AUTH0_PROVIDER) + '&redirect_to=' + encodeURIComponent(back)
+      + '&code_challenge=' + challenge + '&code_challenge_method=s256');
+  }
+  const MESSAGES_AUTH0 = {
+    access_denied: 'Connexion Auth0 annulée ou refusée.',
+    provider_disabled: 'La connexion Auth0 n’est pas activée sur le serveur. Utilisez votre adresse e-mail et votre mot de passe.',
+    validation_failed: 'La connexion Auth0 n’est pas activée sur le serveur. Utilisez votre adresse e-mail et votre mot de passe.',
+    email_address_not_provided: 'Auth0 n’a pas transmis d’adresse e-mail : vérifiez que votre compte Auth0 en a une.'
+  };
+  let oauthError = null;
+  // Retour d'Auth0 : ?code=… (succès) ou ?error=…&error_description=… (refus), dans la recherche ou l'ancre.
+  const oauthReady = (async () => {
+    const search = new URLSearchParams(String(location.search || '').slice(1));
+    const code = search.get('code');
+    const failure = search.get('error') || redirectTokens.get('error');
+    if (!code && !failure) return null;
+    const verifier = sessionStorage.getItem(PKCE_KEY);
+    sessionStorage.removeItem(PKCE_KEY);
+    history.replaceState(null, '', location.pathname);
+    if (failure) {
+      const errorCode = search.get('error_code') || redirectTokens.get('error_code') || failure;
+      const detail = search.get('error_description') || redirectTokens.get('error_description') || failure;
+      oauthError = new Error(MESSAGES_AUTH0[errorCode] || MESSAGES_AUTH0[failure] || 'Connexion Auth0 impossible : ' + detail);
+      oauthError.code = errorCode;
+      return null;
+    }
+    if (!verifier) {
+      oauthError = new Error('Connexion Auth0 interrompue (onglet changé ou navigateur fermé). Recommencez depuis cette page.');
+      return null;
+    }
+    try {
+      const data = await boundedDecode(URL + '/auth/v1/token?grant_type=pkce', {
+        method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ auth_code: code, code_verifier: verifier })
+      });
+      remember({ ...data, expires_at: data.expires_at || Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600) });
+      return data;
+    } catch (error) { oauthError = error; return null; }
+  })();
+  const auth0Error = () => oauthError;
   // Jeton anti-robot (Cloudflare Turnstile) vérifié par Supabase Auth à chaque connexion et inscription.
   const security = captchaToken => captchaToken ? { gotrue_meta_security: { captcha_token: captchaToken } } : {};
   // Clavier iPhone et iPad : la « ponctuation intelligente » transforme ' en ’, " en « », -- en —.
@@ -328,6 +382,7 @@
     return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   }
   window.MelecPortal = { URL, KEY, signIn, signUp, token, user, userId, rest, invoke, upload, download, removeFiles, forgetFiles, signOut, escapeHtml, sessionRejected, forget,
-    assuranceLevel, mfaFactors, mfaEnroll, mfaVerify, mfaUnenroll, updatePassword, isRecovery, listFiles };
+    assuranceLevel, mfaFactors, mfaEnroll, mfaVerify, mfaUnenroll, updatePassword, isRecovery, listFiles,
+    auth0Enabled: AUTH0_ENABLED, signInWithAuth0, oauthReady, auth0Error };
 })();
 
