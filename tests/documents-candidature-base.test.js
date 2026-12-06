@@ -32,6 +32,7 @@ test.before(async () => {
     insert into public.teacher_accounts values ('${PROF}');
     insert into public.student_profiles values ('${ELEVE}', now(), null), ('${AUTRE}', now(), null), ('${BLOQUE}', now(), now());`);
   await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261124150000_documents_candidature.sql'), 'utf8'));
+  await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261206100100_documents_candidature_revalidation.sql'), 'utf8'));
 });
 
 let docId;
@@ -72,6 +73,25 @@ test('l’élève ne peut ni effacer le commentaire ni se valider lui-même, mai
   const again = await as(ELEVE, 'aal1', `update student_career_docs set review_status='submitted' where id='${docId}' returning review_status`);
   assert.equal(again[0].review_status, 'submitted');
   assert.equal((await as(ELEVE, 'aal1', `delete from student_career_docs where id='${docId}' returning id`)).length, 1);
+});
+
+test('un document validé puis modifié par l’élève repasse en brouillon ; avis conservé', async () => {
+  const id = (await as(ELEVE, 'aal1', `insert into student_career_docs(kind,title,data,review_status) values ('cv','CV validé','{"v":1}','submitted') returning id`))[0].id;
+  await as(PROF, 'aal2', `update student_career_docs set review_status='approved', teacher_comment='Parfait.' where id='${id}'`);
+  const titre = await as(ELEVE, 'aal1', `update student_career_docs set title='CV validé' where id='${id}' returning review_status`);
+  assert.equal(titre[0].review_status, 'approved', 'rien n’a changé : la validation reste');
+  const modif = await as(ELEVE, 'aal1', `update student_career_docs set data='{"v":2}' where id='${id}' returning review_status, teacher_comment`);
+  assert.deepEqual([modif[0].review_status, modif[0].teacher_comment], ['draft', 'Parfait.']);
+  await as(PROF, 'aal2', `update student_career_docs set review_status='approved' where id='${id}'`);
+  const renvoi = await as(ELEVE, 'aal1', `update student_career_docs set data='{"v":3}', review_status='submitted' where id='${id}' returning review_status`);
+  assert.equal(renvoi[0].review_status, 'submitted');
+});
+
+test('photo du CV : image intégrée seulement, pas d’adresse externe', async () => {
+  assert.match(String(await as(ELEVE, 'aal1', `insert into student_career_docs(kind,data) values ('cv','{"photo":"https://exemple.org/traceur.png"}')`)), /photo_integree/);
+  const ok = await as(ELEVE, 'aal1', `insert into student_career_docs(kind,data) values ('cv','{"photo":"data:image/jpeg;base64,AAAA"}') returning id`);
+  assert.equal(ok.length, 1);
+  assert.equal((await as(ELEVE, 'aal1', `insert into student_career_docs(kind,data) values ('cv','{"photo":""}') returning id`)).length, 1);
 });
 
 test('taille du contenu limitée', async () => {

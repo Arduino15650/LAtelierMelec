@@ -45,6 +45,7 @@ test.before(async () => {
     insert into auth.users(id,email) values ('${ADMIN}','prof@lycee.fr'),('${COLLEGUE}','collegue@lycee.fr'),('${AUTRE}','autre@lycee.fr');
     insert into public.teacher_accounts values ('${ADMIN}');`);
   await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261015150000_suivi.sql'), 'utf8'));
+  await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261206100000_suivi_attestation_par_eleve.sql'), 'utf8'));
   await db.exec('create trigger melec_student_profile_created after insert on auth.users for each row execute function private.create_student_profile()');
 });
 
@@ -111,6 +112,17 @@ test('attestation : signature avec code Authenticator récent, empreinte serveur
   // L'évaluateur ne peut changer que ses champs (absences, lieu, signataire).
   const modifiee = await one(COLLEGUE, 'aal2', `select suivi_save_attestation(${q({ ...att, fields: { ...FIELDS, companyName: 'Piratage', absenceDays: '2' } })}) r`);
   assert.deepEqual([modifiee.fields.companyName, modifiee.fields.absenceDays], ['Élec Nord', '2']);
+});
+
+test('attestation : un évaluateur ne peut pas viser celle d’un élève qui ne lui est pas confié', async () => {
+  // AUTRE évalue s2 ; il envoie l'identifiant de l'attestation de s1 avec son propre couple PFMP + élève.
+  const piege = { id: 'attestation-p1-s1', pfmpId: 'p1', studentId: 's2', fields: { ...FIELDS, absenceDays: '9' } };
+  assert.match(String(await one(AUTRE, 'aal2', `select suivi_save_attestation(${q(piege)}) r`)), /déjà utilisé pour un autre élève/);
+  const s1 = (await db.query(`select student_id, fields->>'absenceDays' a from suivi_attestations where id = 'attestation-p1-s1'`)).rows[0];
+  assert.deepEqual([s1.student_id, s1.a], ['s1', '2']);
+  // Avec le bon identifiant, son attestation est créée normalement.
+  const sienne = await one(AUTRE, 'aal2', `select suivi_save_attestation(${q({ ...piege, id: 'attestation-p1-s2' })}) r`);
+  assert.equal(sienne.studentId, 's2');
 });
 
 test('suppression d’une PFMP : évaluations et attestations retirées ; collègue retiré = plus d’accès', async () => {
