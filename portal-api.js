@@ -83,7 +83,8 @@
   // Auth0 vérifie l'identité, puis Supabase ouvre sa session habituelle : mêmes comptes (liés par l'adresse e-mail),
   // mêmes droits (RLS) et même Authenticator obligatoire pour l'enseignant. Échange de code PKCE, sans bibliothèque.
   const AUTH0_PROVIDER = 'custom:auth0';
-  const AUTH0_ENABLED = true;
+  // Passer à true une fois le fournisseur custom:auth0 créé dans Supabase (voir docs/connexion-auth0.md).
+  const AUTH0_ENABLED = false;
   const PKCE_KEY = 'melec-auth0-pkce-v1';
   const base64Url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   async function signInWithAuth0(page) {

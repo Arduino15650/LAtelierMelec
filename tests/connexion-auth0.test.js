@@ -6,9 +6,11 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'portal-api.js'), 'utf8');
+const original = fs.readFileSync(path.join(__dirname, '..', 'portal-api.js'), 'utf8');
+// Les tests portent sur la connexion activée, quel que soit l'état du bouton dans le site publié.
+const source = original.replace(/const AUTH0_ENABLED = (true|false);/, 'const AUTH0_ENABLED = true;');
 
-function monter({ search = '', hash = '', stocke = {}, reponse = { ok: true, status: 200, body: {} } } = {}) {
+function monter({ code = source, search = '', hash = '', stocke = {}, reponse = { ok: true, status: 200, body: {} } } = {}) {
   const store = new Map(Object.entries(stocke));
   const appels = [], remplacements = [], navigations = [];
   const context = {
@@ -24,7 +26,7 @@ function monter({ search = '', hash = '', stocke = {}, reponse = { ok: true, sta
     }
   };
   vm.createContext(context);
-  vm.runInContext(source, context);
+  vm.runInContext(code, context);
   return { api: context.window.MelecPortal, store, appels, remplacements, navigations };
 }
 
@@ -80,4 +82,12 @@ test('page ouverte normalement : rien à faire', async () => {
   assert.equal(await api.oauthReady, null);
   assert.equal(api.auth0Error(), null);
   assert.equal(appels.length, 0);
+});
+
+test('connexion désactivée : bouton masqué et aucune redirection', async () => {
+  const desactive = original.replace(/const AUTH0_ENABLED = (true|false);/, 'const AUTH0_ENABLED = false;');
+  const { api, navigations } = monter({ code: desactive });
+  assert.equal(api.auth0Enabled, false);
+  await assert.rejects(api.signInWithAuth0('eleve.html'), /pas encore activée/);
+  assert.equal(navigations.length, 0);
 });
