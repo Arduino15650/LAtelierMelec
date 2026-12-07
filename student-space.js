@@ -142,7 +142,7 @@
   const captchaMessage = error => {
     const text = String(error && error.message || ''), code = String(error && error.code || '');
     if (/captcha/i.test(code + text)) return 'Le contrôle anti-robot a expiré. Validez-le à nouveau.';
-    if (/invalid_credentials|invalid login credentials/i.test(code + text)) return 'E-mail ou mot de passe incorrect. Sur iPhone, vérifiez que Safari n’a pas rempli automatiquement un autre compte (par exemple un compte enseignant) et que l’e-mail ne contient ni majuscule ni espace en trop.';
+    if (/invalid_credentials|invalid login credentials/i.test(code + text)) return 'E-mail ou mot de passe incorrect. Mot de passe perdu : cliquez sur « Mot de passe oublié ? ». Sur iPhone, vérifiez que Safari n’a pas rempli automatiquement un autre compte (par exemple un compte enseignant) et que l’e-mail ne contient ni majuscule ni espace en trop.';
     if (/email_not_confirmed|email not confirmed/i.test(code + text)) return 'Adresse e-mail pas encore confirmée : ouvrez le lien reçu par e-mail (pensez aux courriers indésirables), puis reconnectez-vous.';
     if (/load failed|failed to fetch|networkerror|network request failed/i.test(text)) return 'Le serveur n’a pas pu être joint depuis cet appareil. Vérifiez la connexion Internet ; sur iPhone, désactivez un éventuel bloqueur de contenu ou le « Relais privé iCloud » pour ce site, puis réessayez.';
     if (/storage|sessionstorage|securityerror|quota/i.test(text)) return 'Le navigateur refuse d’enregistrer la session. Sur iPhone : Réglages › Safari, désactivez « Bloquer tous les cookies », puis réessayez.';
@@ -177,6 +177,27 @@
       await openDashboard();
     } catch (error) { message(authStatus, captchaMessage(error), true); }
     finally { button.disabled = false; window.MelecCaptcha?.reset(form); }
+  };
+  // Mot de passe oublié : l'élève reçoit lui-même le lien, sans attendre l'enseignant.
+  let recoverAt = 0;
+  $('studentForgot').onclick = async () => {
+    const form = $('studentLoginForm'), email = form.elements.email.value.trim(), button = $('studentForgot');
+    if (!email || !form.elements.email.checkValidity()) {
+      form.elements.email.focus();
+      return message(authStatus, 'Saisissez d’abord votre adresse e-mail ci-dessus, puis cliquez sur « Mot de passe oublié ? ».', true);
+    }
+    if (Date.now() - recoverAt < 60000) return message(authStatus, 'Un courriel vient d’être demandé : patientez une minute avant d’en redemander un.', true);
+    button.disabled = true;
+    message(authStatus, 'Envoi du courriel…');
+    try {
+      await api.recoverPassword(email);
+      recoverAt = Date.now();
+      message(authStatus, 'Si un compte existe avec cette adresse, un courriel vient d’être envoyé (pensez aux courriers indésirables). Ouvrez le lien sur cet appareil pour choisir un nouveau mot de passe : votre accès reste validé.');
+    } catch (error) {
+      message(authStatus, /rate|429|too many|trop/i.test(String(error.code || '') + error.message)
+        ? 'Trop de courriels demandés en peu de temps. Réessayez dans quelques minutes ou utilisez « Contacter l’enseignant ».'
+        : captchaMessage(error), true);
+    } finally { button.disabled = false; }
   };
   $('studentSignupForm').onsubmit = async event => {
     event.preventDefault();
@@ -450,7 +471,7 @@
     if (!profile || dashboard.hidden || document.visibilityState === 'hidden' || accessRefreshInProgress) return;
     accessRefreshInProgress = true;
     try {
-    // Les TP envoyés par l'enseignant sont cherchés toutes les 20 à 45 s ; l'accès du compte une fois sur trois.
+    // Les TP envoyés par l'enseignant sont cherchés toutes les 40 à 55 s (aussitôt au retour sur l'onglet et avec « Actualiser ») ; l'accès du compte une fois sur trois.
     if (force === true || accessTick++ % 3 === 0) try {
       const current = await api.rest('student_profiles?user_id=eq.' + encodeURIComponent(profile.user_id) + '&select=approved_at,class_id,blocked_at');
       if (current[0]) profile = { ...profile, ...current[0] };
@@ -479,10 +500,10 @@
     }
     } finally { accessRefreshInProgress = false; }
   }
-  // Classe entière connectée en même temps : actualisation espacée (20 s, 45 s pendant un TP en cours),
+  // Classe entière connectée en même temps : actualisation espacée (40 s, 45 s pendant un TP en cours),
   // avec un décalage différent pour chaque poste, pour ne pas solliciter le serveur tous en même temps.
   (function scheduleAccessRefresh() {
-    setTimeout(() => { refreshStudentAccess().finally(scheduleAccessRefresh); }, (activeTp ? 45000 : 20000) + Math.random() * 8000);
+    setTimeout(() => { refreshStudentAccess().finally(scheduleAccessRefresh); }, (activeTp ? 45000 : 40000) + Math.random() * 10000);
   })();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshStudentAccess(true);
