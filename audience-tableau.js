@@ -80,7 +80,8 @@
     }
     return d;
   }
-  const echelle = max => { const pas = Math.pow(10, Math.floor(Math.log10(Math.max(1, max)))); return Math.max(1, Math.ceil(max / pas) * pas); };
+  // Graduation « ronde » : 4 intervalles de 1, 2, 2,5 ou 5 × 10ⁿ, toujours entiers.
+  const echelle = max => { const brut = Math.max(1, max) / 4, p = Math.pow(10, Math.floor(Math.log10(brut))); return 4 * Math.max(1, (p >= 10 ? [1, 2, 2.5, 5, 10] : [1, 2, 5, 10]).find(m => m * p >= brut) * p); };
 
   function sparkline(valeurs, couleur, id) {
     const W = 120, H = 34, max = Math.max(1, ...valeurs), n = valeurs.length;
