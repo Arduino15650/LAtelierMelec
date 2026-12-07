@@ -21,7 +21,8 @@ async function base() {
       select coalesce(auth.jwt()->>'aal', 'aal1') = 'aal2' $$;
     grant usage on schema auth, melec_security to anon, authenticated;
     grant select on auth.jwt_claims to anon, authenticated;`);
-  for (const f of ['20261207140000_audience.sql', '20261207150000_audience_tendance.sql', '20261207180000_audience_appareils_lieux.sql'])
+  for (const f of ['20261207140000_audience.sql', '20261207150000_audience_tendance.sql', '20261207180000_audience_appareils_lieux.sql',
+    '20261207220000_audience_lecture_par_site.sql', '20261207230000_audience_villes.sql'])
     await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', f), 'utf8'));
   return db;
 }
@@ -90,20 +91,21 @@ test('audience_compter : les totaux de plus de 13 mois sont effacés', async () 
 test('audience_compter : appareil et origine, sans IP ; ancien format avec le pays de cf-ipcountry', async () => {
   const db = await base();
   await db.exec('set role anon');
-  for (const body of ['atelier|/|1|telephone|FR|Pays de la Loire|49', 'atelier|/a|0|telephone|FR|Pays de la Loire|49',
-    'scimathtech|/|1|ordinateur|CA|Québec|', 'carnet|/|1|tablette|BE|Wallonie|75', 'habil-melec|/|1|grille-pain|F1|<b>x</b>|ABC']) {
+  for (const body of ['atelier|/|1|telephone|FR|Pays de la Loire|49|Angers', 'atelier|/a|0|telephone|FR|Pays de la Loire|49|Angers',
+    'scimathtech|/|1|ordinateur|CA|Québec|', 'carnet|/|1|tablette|BE|Wallonie|75', 'habil-melec|/|1|grille-pain|F1|<b>x</b>|ABC|Paris', 'carnet|/b|0|tablette|BE|Wallonie||<script>Liège']) {
     await db.query('select public.audience_compter($1)', [body]);
   }
   await db.query(`select set_config('request.headers', '{"cf-ipcountry":"CH","x-forwarded-for":"203.0.113.9"}', false)`);
   await db.query("select public.audience_compter('melec-addict|/|1')");
   await db.exec('reset role');
-  const rows = (await db.query('select site, appareil, pays, region, departement, vues, visites from public.audience_profils order by site')).rows;
+  const rows = (await db.query('select site, appareil, pays, region, departement, ville, vues, visites from public.audience_profils order by site, ville')).rows;
   assert.deepEqual(rows.map(r => Object.values(r)), [
-    ['atelier', 'telephone', 'FR', 'Pays de la Loire', '49', 2, 1],
-    ['carnet', 'tablette', 'BE', 'Wallonie', '', 1, 1],
-    ['habil-melec', 'inconnu', '', '', '', 1, 1],
-    ['melec-addict', 'inconnu', 'CH', '', '', 1, 1],
-    ['scimathtech', 'ordinateur', 'CA', 'Québec', '', 1, 1]
+    ['atelier', 'telephone', 'FR', 'Pays de la Loire', '49', 'Angers', 2, 1],
+    ['carnet', 'tablette', 'BE', 'Wallonie', '', '', 1, 1],
+    ['carnet', 'tablette', 'BE', 'Wallonie', '', 'scriptLiège', 1, 0],
+    ['habil-melec', 'inconnu', '', '', '', '', 1, 1],
+    ['melec-addict', 'inconnu', 'CH', '', '', '', 1, 1],
+    ['scimathtech', 'ordinateur', 'CA', 'Québec', '', '', 1, 1]
   ]);
   const { n } = (await db.query("select count(*)::int n from public.audience_jours where site = 'scimathtech'")).rows[0];
   assert.equal(n, 1, 'SciMathTech est compté comme les autres sites');
@@ -120,7 +122,7 @@ test('audience_resume : appareils et lieux de la période', async () => {
   await claims(db, { sub: '00000000-0000-0000-0000-000000000001', aal: 'aal2' });
   const r = (await db.query('select public.audience_resume(30) r')).rows[0].r;
   assert.deepEqual(r.appareils.map(a => [a.appareil, a.vues]).sort(), [['ordinateur', 4], ['telephone', 6]]);
-  assert.deepEqual(r.lieux, [{ site: 'atelier', pays: 'FR', region: 'Bretagne', departement: '35', vues: 10, visites: 5 }]);
+  assert.deepEqual(r.lieux, [{ site: 'atelier', pays: 'FR', region: 'Bretagne', departement: '35', ville: '', vues: 10, visites: 5 }]);
   await db.exec('reset role');
 });
 
@@ -133,13 +135,13 @@ test('fonction /api/audience : origine contrôlée, lieu et appareil, aucune adr
   assert.equal(f.departement('20200'), '2B');
   assert.equal(f.departement('97400'), '974');
   assert.equal(f.departement('98800'), '');
-  assert.deepEqual(f.lieu({ country: 'FR', region: 'Pays de la Loire', postalCode: '49100' }), ['FR', 'Pays de la Loire', '49']);
-  assert.deepEqual(f.lieu({ country: 'CA', regionCode: 'QC', region: 'Quebec' }), ['CA', 'Québec', '']);
-  assert.deepEqual(f.lieu({ country: 'RE' }), ['RE', 'La Réunion', '974']);
-  assert.deepEqual(f.lieu({ country: 'US', region: 'New|York' }), ['US', 'New York', '']);
-  assert.deepEqual(f.lieu({ country: 'XX' }), ['', '', '']);
-  assert.equal(f.corpsPourLaBase('carnet|/|1|tablette', 'https://carnet.habil-melec.fr', pc, { country: 'FR', postalCode: '75011' }), 'carnet|/|1|tablette|FR|Île-de-France|75');
-  assert.equal(f.corpsPourLaBase('atelier|/|0', 'https://latelier.melec-addict.fr', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile', {}), 'atelier|/|0|telephone|||');
+  assert.deepEqual(f.lieu({ country: 'FR', region: 'Pays de la Loire', postalCode: '49100' }), ['FR', 'Pays de la Loire', '49', '']);
+  assert.deepEqual(f.lieu({ country: 'CA', regionCode: 'QC', region: 'Quebec', city: 'Montréal' }), ['CA', 'Québec', '', 'Montréal']);
+  assert.deepEqual(f.lieu({ country: 'RE' }), ['RE', 'La Réunion', '974', '']);
+  assert.deepEqual(f.lieu({ country: 'US', region: 'New|York', city: 'New|York' }), ['US', 'New York', '', 'New York']);
+  assert.deepEqual(f.lieu({ country: 'XX', city: 'Paris' }), ['', '', '', '']);
+  assert.equal(f.corpsPourLaBase('carnet|/|1|tablette', 'https://carnet.habil-melec.fr', pc, { country: 'FR', postalCode: '75011', city: 'Paris' }), 'carnet|/|1|tablette|FR|Île-de-France|75|Paris');
+  assert.equal(f.corpsPourLaBase('atelier|/|0', 'https://latelier.melec-addict.fr', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile', {}), 'atelier|/|0|telephone||||');
   assert.equal(f.corpsPourLaBase('atelier|/|1', 'https://pirate.example', pc, {}), null, 'origine inconnue');
   assert.equal(f.corpsPourLaBase('atelier|/|1', 'https://latelier.melec-addict.fr', 'Googlebot/2.1', {}), null, 'robot');
   const envois = [];
@@ -150,6 +152,6 @@ test('fonction /api/audience : origine contrôlée, lieu et appareil, aucune adr
   const rep = await f.onRequestPost({ request: req });
   assert.equal(rep.status, 204);
   assert.equal(envois.length, 1);
-  assert.equal(envois[0][1], 'melec-addict|/cours|1|ordinateur|BE|Wallonie|');
+  assert.equal(envois[0][1], 'melec-addict|/cours|1|ordinateur|BE|Wallonie||');
   assert.doesNotMatch(JSON.stringify(envois), /203\.0\.113/, "l'adresse IP n'est jamais transmise");
 });
