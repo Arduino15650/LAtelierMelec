@@ -71,6 +71,17 @@
     current = session;
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
   }
+  // Même session ouverte dans deux onglets (onglet dupliqué, lien ouvert dans un nouvel onglet) :
+  // chaque onglet garde sa copie. Quand l'un renouvelle la session, il prévient les autres, qui
+  // reprennent la nouvelle. Sinon le second onglet réutilise l'ancien jeton de renouvellement,
+  // Supabase y voit un vol de session et déconnecte l'élève au milieu du TP.
+  let sessionChannel = null;
+  try { sessionChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('melec-session-v1') : null; } catch { sessionChannel = null; }
+  if (sessionChannel) sessionChannel.onmessage = event => {
+    const data = event && event.data;
+    if (!data || !data.previous || !data.session || !current || current.refresh_token !== data.previous) return;
+    try { remember(data.session); } catch { current = data.session; }
+  };
   const redirectTokens = new URLSearchParams(location.hash.slice(1));
   // Lien « nouveau mot de passe » reçu par e-mail : la session est ouverte, l'élève doit choisir son mot de passe.
   let recoveryPending = redirectTokens.get('type') === 'recovery' && redirectTokens.has('access_token');
@@ -112,6 +123,16 @@
       })
     }, 30000);
   }
+  // « Mot de passe oublié » : Supabase envoie un lien qui ramène sur la page élève, où l'élève choisit
+  // un nouveau mot de passe ; son accès validé par l'enseignant est conservé. La réponse est la même
+  // que l'adresse existe ou non (on ne révèle pas quels élèves ont un compte).
+  async function recoverPassword(email) {
+    const redirect = location.origin + location.pathname.replace(/[^/]*$/, 'eleve.html');
+    return boundedDecode(URL + '/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect), {
+      method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: String(email).trim().toLowerCase() })
+    }, 30000);
+  }
   async function token() {
     try {
       const stored = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
@@ -122,11 +143,13 @@
     if (Number(current.expires_at) * 1000 > Date.now() + 60000) return current.access_token;
     if (!refreshPromise) {
       refreshPromise = (async () => {
+        const previous = current.refresh_token;
         const data = await boundedDecode(URL + '/auth/v1/token?grant_type=refresh_token', {
           method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh_token: current.refresh_token })
+          body: JSON.stringify({ refresh_token: previous })
         });
         remember(data);
+        try { sessionChannel?.postMessage({ previous, session: data }); } catch { /* autres onglets : ils renouvelleront eux-mêmes */ }
         return data.access_token;
       })().finally(() => { refreshPromise = null; });
     }
@@ -328,6 +351,6 @@
     return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   }
   window.MelecPortal = { URL, KEY, signIn, signUp, token, user, userId, rest, invoke, upload, download, removeFiles, forgetFiles, signOut, escapeHtml, sessionRejected, forget,
-    assuranceLevel, mfaFactors, mfaEnroll, mfaVerify, mfaUnenroll, updatePassword, isRecovery, listFiles };
+    assuranceLevel, mfaFactors, mfaEnroll, mfaVerify, mfaUnenroll, updatePassword, isRecovery, listFiles, recoverPassword };
 })();
 

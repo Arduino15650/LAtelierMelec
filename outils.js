@@ -702,6 +702,7 @@
     const pane = el('section', { id: 'studentToolsPane', class: 'student-pane ot-pane' }, el('h2', { text: 'Mes outils · CV et lettres de motivation' }), message, content);
     pane.hidden = true;
     dashboard.append(pane);
+    const savedBodies = new Map();
     let docs = [], current = null, editor = null, saveTimer = null, saving = Promise.resolve(), dirty = false, requestId = 0, statusLine = null, me = null, hints = null;
     let libTab = 'models', libFilter = '', modelCat = '', modelLayout = '', modelPage = 0, exCat = '';
     const notify = text => { message.textContent = fr(text); };
@@ -1042,6 +1043,7 @@
       if (ticket !== requestId || pane.hidden) return;
       editor?.destroy();
       current = row; dirty = false;
+      try { savedBodies.set(row.id, JSON.stringify({ title: (row.title || '').slice(0, 120), data: R.clean(row.kind, row.data) })); } catch { savedBodies.delete(row.id); }
       notify('');
       statusLine = el('span', { class: 'ot-help', role: 'status', text: '✓ Enregistré' });
       const title = el('input', { value: row.title, maxlength: 120, 'aria-label': 'Nom du document', class: 'ot-title-input', oninput: e => { row.title = e.target.value; markDirty(); } });
@@ -1076,7 +1078,9 @@
         el('div', { class: 'ot-toolbar' }, el('label', { class: 'ot-field', style: 'flex:1 1 260px' }, el('span', { text: 'Nom du document (pour vous retrouver)' }), title), sendBtn, pdfBtn),
         review, editor.node);
     }
-    function markDirty() { dirty = true; if (statusLine) statusLine.textContent = 'Modifications non enregistrées…'; clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 1200); }
+    // Enregistrement 2,5 s après la dernière frappe (au lieu de 1,2 s) : un CV tapé lentement n'envoie plus
+    // le document entier (photo comprise) à chaque pause. Rien n'est perdu : envoi aussi en quittant l'onglet.
+    function markDirty() { dirty = true; if (statusLine) statusLine.textContent = 'Modifications non enregistrées…'; clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 2500); }
     function save() {
       clearTimeout(saveTimer); saveTimer = null;
       const row = current;
@@ -1085,8 +1089,11 @@
       saving = saving.catch(() => {}).then(async () => {
         if (statusLine) statusLine.textContent = 'Enregistrement…';
         const body = JSON.stringify({ title: (row.title || '').slice(0, 120), data: R.clean(row.kind, row.data) });
+        // Contenu identique au dernier enregistrement (modification annulée, clic sans changement) : pas de requête.
+        if (savedBodies.get(row.id) === body) { if (statusLine && current === row && !dirty) statusLine.textContent = '✓ Enregistré'; return; }
         const rows = await api.rest(TABLE + '?id=eq.' + encodeURIComponent(row.id) + '&select=id,updated_at,review_status', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body });
         if (!rows.length) { if (current === row) notify('Ce document n’existe plus (supprimé ?).'); return; }
+        savedBodies.set(row.id, body);
         const summary = docs.find(d => d.id === row.id);
         // Document validé puis modifié : la base le repasse en brouillon, la liste l'affiche aussitôt.
         if (rows[0].review_status) row.review_status = rows[0].review_status;
