@@ -30,9 +30,13 @@ test.before(async () => {
     create table public.student_profiles(user_id uuid primary key, last_name text, first_name text, requested_class text, class_id uuid,
       approved_at timestamptz, access_until timestamptz, roster_student_id text, blocked_at timestamptz);
     create table public.melec_state(user_id uuid primary key, data jsonb);
+    create table public.teacher_accounts(user_id uuid primary key);
     insert into public.teaching_classes(name) values ('1MELEC'), ('TMELEC');`);
-  await db.query('insert into public.melec_state values (gen_random_uuid(), $1)', [{ students: registre }]);
-  await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261207110000_acces_eleve_automatique.sql'), 'utf8'));
+  const enseignant = uid();
+  await db.query('insert into public.teacher_accounts values ($1)', [enseignant]);
+  await db.query('insert into public.melec_state values ($1, $2)', [enseignant, { students: registre }]);
+  for (const f of ['20261207110000_acces_eleve_automatique.sql', '20261207180000_registre_enseignant_seulement.sql'])
+    await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', f), 'utf8'));
 });
 
 test('élève du registre : validé seulement après confirmation de l’e-mail', async () => {
@@ -80,6 +84,14 @@ test('compte bloqué : jamais validé automatiquement', async () => {
   const id = uid();
   await db.query('insert into auth.users(id) values ($1)', [id]);
   await db.query(`insert into public.student_profiles(user_id,last_name,first_name,requested_class,blocked_at) values ($1,'MARTIN','Léa','TMELEC',now())`, [id]);
+  await confirmer(id);
+  assert.equal((await profil(id)).approved_at, null);
+});
+
+test('registre écrit par un compte non enseignant : ignoré', async () => {
+  const intrus = uid();
+  await db.query('insert into public.melec_state values ($1, $2)', [intrus, { students: [{ id: 'faux', name: 'FAUX Eleve', className: '1MELEC' }] }]);
+  const id = await inscription('FAUX', 'Eleve', '1MELEC');
   await confirmer(id);
   assert.equal((await profil(id)).approved_at, null);
 });
