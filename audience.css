@@ -108,3 +108,10 @@ html body:not(#st-a):not(#st-b) .content #audienceView button.aud-lieu-vue.actif
 @media (prefers-reduced-motion:reduce){#audienceView .aud-carte{transition:none}}
 /* Chiffres : police du texte en chasse fixe. Le zéro pointé de JetBrains Mono se lisait comme un 8 (50 % → « 58 % »). */
 #audienceView{font-variant-numeric:tabular-nums}
+/* Vue par site : « Tous les sites » ou un site seul (cartes, courbes, jours, appareils, origine et pages de ce site). */
+#audienceView .aud-vues{display:flex;flex-wrap:wrap;gap:6px}
+html body:not(#st-a):not(#st-b) .content #audienceView button.aud-focus{--aud:#e9f1fb;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 14px;border-radius:999px!important;border-color:color-mix(in srgb,var(--aud) 45%,transparent)!important;background:color-mix(in srgb,var(--aud) 10%,transparent)!important;color:var(--st-ink,#e9f1fb)!important;font:600 .85rem var(--st-f-body,sans-serif)}
+html body:not(#st-a):not(#st-b) .content #audienceView button.aud-focus.actif{background:var(--st-volt,#ff8a1e)!important;border-color:var(--st-volt,#ff8a1e)!important;color:var(--st-volt-ink,#1a0d00)!important}
+#audienceView .aud-focus i{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--aud);box-shadow:0 0 8px var(--aud)}
+#audienceView .aud-spark-vide{display:block;height:40px}
+#audienceView span.aud-leg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px;border:1px solid color-mix(in srgb,var(--aud) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--aud) 12%,transparent);font:600 .78rem var(--st-f-body,sans-serif)}
