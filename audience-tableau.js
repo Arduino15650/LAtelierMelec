@@ -30,14 +30,17 @@
   const PERIODES = [{ jours: 7, nom: '7 jours' }, { jours: 30, nom: '30 jours' }, { jours: 365, nom: '12 mois' }];
   const JOURS_SEMAINE = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-  let jours = 30, donnees = null, vueLieu = 'pays';
+  let jours = 30, donnees = null, vueLieu = 'pays', focus = null; // focus : site affiché seul (vue détaillée)
   const caches = new Set(), cache = new Map();
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const nombre = n => Number(n || 0).toLocaleString('fr-FR');
   const iso = d => d.toISOString().slice(0, 10);
   const somme = (p, ids) => ids.reduce((s, id) => s + p.v[id], 0);
-  const visibles = () => SITES.filter(s => !caches.has(s.id));
+  const visibles = () => focus ? SITES.filter(s => s.id === focus) : SITES.filter(s => !caches.has(s.id));
+  // Lignes des courbes : un trait par site, ou visites et pages vues du site affiché seul.
+  const lignes = () => { const f = SITES.find(s => s.id === focus); return f ? [{ id: 'visites', court: 'Visites', couleur: f.couleur }, { id: 'vues', court: 'Pages vues', couleur: '#e9f1fb' }] : visibles(); };
+  const valeur = (p, id) => focus ? (id === 'vues' ? p.w[focus] : p.v[focus]) : p.v[id];
 
   // Totaux regroupés par jour (7 et 30 jours) ou par mois (12 mois), chaque période présente même vide.
   function periodes(data, n) {
@@ -56,12 +59,12 @@
       }
     }
     const index = new Map(cles.map((c, i) => [c.cle, i]));
-    const valeurs = cles.map(() => Object.fromEntries(SITES.map(s => [s.id, 0])));
+    const valeurs = cles.map(() => Object.fromEntries(SITES.map(s => [s.id, 0]))), vues = cles.map(() => Object.fromEntries(SITES.map(s => [s.id, 0])));
     for (const j of data.jours) {
       const i = index.get(n > 60 ? j.jour.slice(0, 7) : j.jour);
-      if (i !== undefined && j.site in valeurs[i]) valeurs[i][j.site] += j.visites;
+      if (i !== undefined && j.site in valeurs[i]) { valeurs[i][j.site] += j.visites; vues[i][j.site] += j.vues; }
     }
-    return cles.map((c, i) => ({ ...c, v: valeurs[i] }));
+    return cles.map((c, i) => ({ ...c, v: valeurs[i], w: vues[i] }));
   }
 
   // Moyenne des visites par jour de la semaine (lundi → dimanche), sur les jours de la période.
@@ -113,8 +116,8 @@
   }
 
   function courbes(series) {
-    const W = 1000, H = 260, bas = 26, haut = 14, gauche = 44, droite = 12, sites = visibles();
-    const max = echelle(Math.max(0, ...series.flatMap(p => sites.map(s => p.v[s.id]))));
+    const W = 1000, H = 260, bas = 26, haut = 14, gauche = 44, droite = 12, sites = lignes();
+    const max = echelle(Math.max(0, ...series.flatMap(p => sites.map(s => valeur(p, s.id)))));
     const n = series.length, x = i => gauche + (n > 1 ? (i / (n - 1)) * (W - gauche - droite) : (W - gauche - droite) / 2);
     const y = v => H - bas - (v / max) * (H - bas - haut);
     let svg = '<defs>' + sites.map(s => `<linearGradient id="cb-${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.couleur}" stop-opacity=".32"/><stop offset="1" stop-color="${s.couleur}" stop-opacity="0"/></linearGradient>`).join('') + '</defs>';
@@ -122,7 +125,7 @@
     const pasEtiquette = Math.ceil(n / 12);
     series.forEach((p, i) => { if (i % pasEtiquette === 0) svg += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${esc(p.nom)}</text>`; });
     for (const s of sites) {
-      const ligne = lisse(series.map((p, i) => [x(i), y(p.v[s.id])]));
+      const ligne = lisse(series.map((p, i) => [x(i), y(valeur(p, s.id))]));
       svg += `<path d="${ligne}L${x(n - 1)},${y(0)}L${x(0)},${y(0)}Z" fill="url(#cb-${s.id})"/>`;
       svg += `<path d="${ligne}" class="aud-ligne" stroke="${s.couleur}"/>`;
     }
@@ -201,7 +204,7 @@
     const series = periodes(data, jours), precedent = data.precedent || {};
     const totaux = Object.fromEntries(SITES.map(s => [s.id, { vues: 0, visites: 0 }]));
     for (const j of data.jours) if (totaux[j.site]) { totaux[j.site].vues += j.vues; totaux[j.site].visites += j.visites; }
-    const vis = visibles();
+    const vis = visibles(), site = SITES.find(s => s.id === focus);
     const tout = { vues: vis.reduce((t, s) => t + totaux[s.id].vues, 0), visites: vis.reduce((t, s) => t + totaux[s.id].visites, 0) };
     const toutAvant = vis.reduce((t, s) => t + (precedent[s.id]?.visites || 0), 0);
     const vide = !data.jours.length;
@@ -218,18 +221,38 @@
           <button type="button" class="aud-actualiser" title="Actualiser">↻ Actualiser</button>
         </div>
       </div>
-      <div class="aud-cartes">
+      <div class="aud-vues" role="group" aria-label="Site affiché">
+        <button type="button" class="aud-focus${focus ? '' : ' actif'}" data-focus="" aria-pressed="${!focus}">Tous les sites</button>
+        ${SITES.map(s => `<button type="button" class="aud-focus${focus === s.id ? ' actif' : ''}" data-focus="${s.id}" style="--aud:${s.couleur}" aria-pressed="${focus === s.id}"><i></i>${esc(s.court)}</button>`).join('')}
+      </div>
+      <div class="aud-cartes">${site ? (() => {
+        // Vue d'un seul site : visites, pages vues, pages par visite, part dans l'ensemble des sites.
+        const t = totaux[site.id], tousSites = SITES.reduce((x, s2) => x + totaux[s2.id].visites, 0);
+        const fiche = (nom, valeurTexte, avantTexte, sousTitre, valeurs, couleur, cls = '') => `<div class="aud-carte ${cls}" style="--aud:${couleur}">
+          <span class="aud-nom"><i></i>${esc(nom)}</span><div class="aud-chiffre"><strong>${valeurTexte}</strong>${avantTexte}</div>
+          <small>${sousTitre}</small>${valeurs ? sparkline(valeurs, couleur, site.id + nom.length) : '<span class="aud-spark-vide"></span>'}</div>`;
+        return fiche('Visites', nombre(t.visites), tendance(t.visites, precedent[site.id]?.visites || 0), esc(site.nom), series.map(p => p.v[site.id]), site.couleur, 'aud-total')
+          + fiche('Pages vues', nombre(t.vues), tendance(t.vues, precedent[site.id]?.vues || 0), 'toutes pages confondues', series.map(p => p.w[site.id]), '#e9f1fb')
+          + fiche('Pages par visite', t.visites ? (t.vues / t.visites).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : '—', '', 'plus c’est haut, plus on explore', null, '#3fe08a')
+          + fiche('Part des visites', tousSites ? Math.round((t.visites / tousSites) * 100) + '&nbsp;%' : '—', '', 'de l’ensemble des sites MELEC', null, '#f2cf4a');
+      })() : `
         ${carte({ id: 'tout', nom: 'Tous les sites', couleur: '#e9f1fb' }, tout, toutAvant, series.map(p => somme(p, vis.map(s => s.id))), 'aud-total')}
-        ${SITES.map(s => carte(s, totaux[s.id], precedent[s.id]?.visites || 0, series.map(p => p.v[s.id]), caches.has(s.id) ? 'aud-off' : '')).join('')}
+        ${SITES.map(s => carte(s, totaux[s.id], precedent[s.id]?.visites || 0, series.map(p => p.v[s.id]), caches.has(s.id) ? 'aud-off' : '')).join('')}`}
       </div>
       ${vide ? '<p class="aud-vide">Aucune visite enregistrée sur cette période pour l’instant. Les chiffres apparaissent au fil des visites des cinq sites.</p>' : `
       <div class="aud-grille2">
         <div class="aud-bloc"><div class="aud-bloc-tete"><h3 class="aud-titre">Évolution des visites</h3>
-          <div class="aud-legende">${SITES.map(s => `<button type="button" class="aud-leg${caches.has(s.id) ? ' off' : ''}" data-site="${s.id}" style="--aud:${s.couleur}" aria-pressed="${!caches.has(s.id)}" title="Afficher ou masquer ${esc(s.nom)}"><i></i>${esc(s.court)}</button>`).join('')}</div></div>
+          <div class="aud-legende">${site ? lignes().map(l => `<span class="aud-leg" style="--aud:${l.couleur}"><i></i>${esc(l.court)}</span>`).join('') : SITES.map(s => `<button type="button" class="aud-leg${caches.has(s.id) ? ' off' : ''}" data-site="${s.id}" style="--aud:${s.couleur}" aria-pressed="${!caches.has(s.id)}" title="Afficher ou masquer ${esc(s.nom)}"><i></i>${esc(s.court)}</button>`).join('')}</div></div>
           ${courbes(series)}</div>
-        <div class="aud-bloc aud-repartition"><h3 class="aud-titre">Répartition des visites</h3>
-          ${anneau(vis.map(s => ({ nom: s.nom, couleur: s.couleur, valeur: totaux[s.id].visites })), tout.visites)}
-          <ul class="aud-parts">${vis.map(s => `<li style="--aud:${s.couleur}"><i></i>${esc(s.court)}<b>${tout.visites ? Math.round((totaux[s.id].visites / tout.visites) * 100) : 0}&nbsp;%</b></li>`).join('')}</ul></div>
+        ${(() => {
+          // Vue d'un site : sa part face aux autres sites ; sinon répartition entre les sites affichés.
+          const parts = site ? [{ nom: site.court, couleur: site.couleur, valeur: totaux[site.id].visites }, { nom: 'Autres sites MELEC', couleur: '#1e4569', valeur: SITES.reduce((x, s2) => x + (s2.id === site.id ? 0 : totaux[s2.id].visites), 0) }]
+            : vis.map(s => ({ nom: s.court, couleur: s.couleur, valeur: totaux[s.id].visites }));
+          const total = parts.reduce((x, q) => x + q.valeur, 0);
+          return `<div class="aud-bloc aud-repartition"><h3 class="aud-titre">${site ? 'Part dans les visites MELEC' : 'Répartition des visites'}</h3>
+          ${anneau(parts, total, 'visites', site ? 'Part du site dans les visites MELEC' : 'Répartition des visites par site')}
+          <ul class="aud-parts">${parts.map(q => `<li style="--aud:${q.couleur}"><i></i>${esc(q.nom)}<b>${total ? Math.round((q.valeur / total) * 100) : 0}&nbsp;%</b></li>`).join('')}</ul></div>`;
+        })()}
       </div>
       <div class="aud-grille2 aud-grille-egale">
         <div class="aud-bloc"><h3 class="aud-titre">Jour de la semaine <small>(moyenne des visites)</small></h3>${histogramme(semaine(data))}</div>
@@ -242,7 +265,7 @@
       </div>
       ${blocsProfils(data)}
       <h3 class="aud-titre">Pages les plus vues</h3>
-      <div class="aud-pages">${SITES.map(s => {
+      <div class="aud-pages">${vis.map(s => {
         const pages = data.pages.filter(p => p.site === s.id);
         if (!pages.length) return '';
         const max = Math.max(...pages.map(p => p.vues));
@@ -258,8 +281,8 @@
     const boite = root.querySelector('.aud-courbe');
     if (!boite) return;
     const svg = boite.querySelector('svg'), bulle = boite.querySelector('.aud-bulle'), guide = svg.querySelector('.aud-guide');
-    const W = 1000, H = 260, bas = 26, haut = 14, gauche = 44, droite = 12, n = series.length, sites = visibles();
-    const max = echelle(Math.max(0, ...series.flatMap(p => sites.map(s => p.v[s.id]))));
+    const W = 1000, H = 260, bas = 26, haut = 14, gauche = 44, droite = 12, n = series.length, sites = lignes();
+    const max = echelle(Math.max(0, ...series.flatMap(p => sites.map(s => valeur(p, s.id)))));
     const x = i => gauche + (n > 1 ? (i / (n - 1)) * (W - gauche - droite) : (W - gauche - droite) / 2);
     const y = v => H - bas - (v / max) * (H - bas - haut);
     const cacher = () => { bulle.hidden = true; guide.setAttribute('visibility', 'hidden'); svg.querySelectorAll('.aud-point').forEach(c => c.setAttribute('visibility', 'hidden')); };
@@ -268,8 +291,8 @@
       const i = Math.max(0, Math.min(n - 1, Math.round(((vx - gauche) / (W - gauche - droite)) * (n - 1))));
       const p = series[i];
       guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.setAttribute('visibility', 'visible');
-      svg.querySelectorAll('.aud-point').forEach(c => { c.setAttribute('cx', x(i)); c.setAttribute('cy', y(p.v[c.dataset.site])); c.setAttribute('visibility', 'visible'); });
-      bulle.innerHTML = `<strong>${esc(p.long)}</strong>${sites.map(s => `<span style="--aud:${s.couleur}"><i></i>${esc(s.court)}<b>${nombre(p.v[s.id])}</b></span>`).join('')}<span class="aud-bulle-total">Total<b>${nombre(somme(p, sites.map(s => s.id)))}</b></span>`;
+      svg.querySelectorAll('.aud-point').forEach(c => { c.setAttribute('cx', x(i)); c.setAttribute('cy', y(valeur(p, c.dataset.site))); c.setAttribute('visibility', 'visible'); });
+      bulle.innerHTML = `<strong>${esc(p.long)}</strong>${sites.map(s => `<span style="--aud:${s.couleur}"><i></i>${esc(s.court)}<b>${nombre(valeur(p, s.id))}</b></span>`).join('')}${focus ? '' : `<span class="aud-bulle-total">Total<b>${nombre(somme(p, sites.map(s => s.id)))}</b></span>`}`;
       bulle.hidden = false;
       const px = (x(i) / W) * r.width, droiteBulle = px > r.width * 0.62;
       bulle.style.left = droiteBulle ? '' : `${px + 14}px`;
@@ -296,6 +319,10 @@
     const periode = event.target.closest('.aud-periode');
     const site = event.target.closest('.aud-leg, .aud-carte[data-site]');
     const lieu = event.target.closest('.aud-lieu-vue');
+    const choix = event.target.closest('.aud-focus');
+    if (choix) { focus = choix.dataset.focus || null; if (donnees) afficher(donnees); return; }
+    const fiche = event.target.closest('.aud-carte[data-site]');
+    if (fiche && !focus) { focus = fiche.dataset.site; if (donnees) afficher(donnees); return; }
     if (lieu) { vueLieu = lieu.dataset.vue; if (donnees) afficher(donnees); return; }
     if (periode) { jours = Number(periode.dataset.jours); charger(false); }
     else if (site) {
