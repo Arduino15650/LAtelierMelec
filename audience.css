@@ -70,7 +70,7 @@ html body:not(#st-a):not(#st-b) .content #audienceView .aud-bulle strong{font:70
 #audienceView .aud-semaine .aud-val{fill:var(--st-ink,#e9f1fb);font-weight:700}
 #audienceView .aud-semaine .aud-pic{fill:#ff8a1e}
 #audienceView .aud-jauges{display:grid;gap:12px;margin:6px 0 10px}
-#audienceView .aud-jauge{display:grid;grid-template-columns:minmax(90px,auto) 1fr 42px;gap:10px;align-items:center;font:.85rem var(--st-f-body,sans-serif)}
+#audienceView .aud-jauge{display:grid;grid-template-columns:120px 1fr 42px;gap:10px;align-items:center;font:.85rem var(--st-f-body,sans-serif)}
 #audienceView .aud-jauge span{display:flex;align-items:center;gap:7px}
 #audienceView .aud-jauge div{height:12px;border-radius:999px;background:#0c2240;overflow:hidden}
 #audienceView .aud-jauge div b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--aud) 45%,transparent),var(--aud));box-shadow:0 0 10px color-mix(in srgb,var(--aud) 60%,transparent)}
