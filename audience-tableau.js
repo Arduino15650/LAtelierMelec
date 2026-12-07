@@ -139,7 +139,9 @@
     for (const s of parts) {
       const v = s.valeur;
       if (!v) continue;
-      const b = a + (v / total) * Math.PI * 2 - (v === total ? 0.0001 : 0), grand = b - a > Math.PI ? 1 : 0;
+      // Une seule part à 100 % : un anneau entier (un arc de 360° ne se dessine pas).
+      if (v === total) { arcs += `<circle cx="${C}" cy="${C}" r="${(R + r) / 2}" fill="none" stroke="${s.couleur}" stroke-width="${R - r}"><title>${esc(s.nom)} : 100 %</title></circle>`; continue; }
+      const b = a + (v / total) * Math.PI * 2, grand = b - a > Math.PI ? 1 : 0;
       const p = (rad, ang) => `${(C + rad * Math.cos(ang)).toFixed(2)},${(C + rad * Math.sin(ang)).toFixed(2)}`;
       arcs += `<path d="M${p(R, a)}A${R},${R} 0 ${grand} 1 ${p(R, b)}L${p(r, b)}A${r},${r} 0 ${grand} 0 ${p(r, a)}Z" fill="${s.couleur}"><title>${esc(s.nom)} : ${Math.round((v / total) * 100)} %</title></path>`;
       a = b;
