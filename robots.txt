@@ -1,8 +1,12 @@
-# Seule la page d'accueil (présentation publique) est ouverte aux moteurs de recherche.
+# La page d'accueil et les pages « Ressources » (publiques, sans donnée d'élève) sont ouvertes aux moteurs de recherche.
 # Les espaces élève et enseignant, les documents de TP et les catalogues restent exclus.
 User-agent: *
 Allow: /$
 Allow: /sitemap.xml
+Allow: /ressources/evaluer-par-competences/
+Allow: /ressources/seance-eclairage/
+Allow: /ressources/ressources.css
+Allow: /fonts/
 Allow: /logo-bac-pro-melec-v3.png
 Disallow: /
 

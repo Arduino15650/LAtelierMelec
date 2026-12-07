@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Plan du site pour les moteurs de recherche : seule la page de présentation publique. -->
+<!-- Plan du site pour les moteurs de recherche : la page de présentation et les pages « Ressources » publiques. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://latelier.melec-addict.fr/</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://latelier.melec-addict.fr/ressources/evaluer-par-competences/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://latelier.melec-addict.fr/ressources/seance-eclairage/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
