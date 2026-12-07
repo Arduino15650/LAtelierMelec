@@ -149,10 +149,12 @@
   <link rel="stylesheet" href="connexion-melec.css?v=20261123-1">
   <link rel="stylesheet" href="affichage-ecrans.css?v=20261124-2">
   <script src="melec-circuit.js?v=20261014-veille" defer></script>
+  <script src="audience.js?v=20261207" defer></script>
   <link rel="stylesheet" href="sites-melec.css?v=20261124">
   <link rel="stylesheet" href="cartes-chiffres.css?v=20261128b">
   <link rel="stylesheet" href="sous-titre.css?v=20261203">
   <link rel="stylesheet" href="menus-groupes.css?v=20261203">
+  <link rel="stylesheet" href="audience.css?v=20261207">
 </head>
 <body class="cloud-locked">
   <div id="cloudGate" role="dialog" aria-modal="true" aria-label="Connexion à LAtelierMelec">
@@ -247,6 +249,7 @@
       <div class="nav-group" data-group="etablissement"><button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="navEtablissement"><span>⚙</span> Établissement <i aria-hidden="true">▾</i></button><div class="nav-group-panel" id="navEtablissement">
         <button class="nav" data-view="magasin"><span>⚡</span> Accès équipe (magasin)</button>
         <button class="nav" data-view="admin" hidden><span>🔒</span> Administration</button>
+        <button class="nav nav-audience" data-view="audience"><span>◔</span> Audience</button>
       </div></div>
       <div class="cloud-toolbar" hidden>
     <details class="cloud-menu">
@@ -276,6 +279,7 @@
       <div id="pfmpView" class="view hidden teaching-space"></div>
       <div id="magasinView" class="view hidden teaching-space"></div>
       <div id="adminView" class="view hidden teaching-space"></div>
+      <div id="audienceView" class="view hidden teaching-space"></div>
     </section>
   </main>
   <footer class="smf-foot">
@@ -312,6 +316,7 @@
   <script src="suivi-core.js?v=20261015-suivi"></script>
   <script src="suivi.js?v=20261016-partout"></script>
   <script src="magasin.js?v=20261123-focus"></script>
+  <script src="audience-tableau.js?v=20261207"></script>
   <script src="pdf-generator-v2.js?v=20260911-1"></script>
   <script src="melec-mfa.js?v=20261013-obligatoire1"></script>
   <script src="cloud-sync.js?v=20261123-purge"></script>
