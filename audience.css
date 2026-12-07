@@ -5,7 +5,7 @@
 #audienceView .aud-tete h2{margin:0 0 4px}
 #audienceView .aud-tete .teach-help{margin:0}
 #audienceView .aud-actions{display:flex;flex-wrap:wrap;gap:6px}
-html body:not(#st-a):not(#st-b) .content #audienceView .aud-actions button{min-height:38px;padding:6px 13px;font:600 .85rem var(--st-f-mono,monospace)}
+html body:not(#st-a):not(#st-b) .content #audienceView .aud-actions button{min-height:38px;padding:6px 13px;font:600 .85rem var(--st-f-body,sans-serif)}
 html body:not(#st-a):not(#st-b) .content #audienceView .aud-actions button.actif{background:var(--st-volt,#ff8a1e)!important;border-color:var(--st-volt,#ff8a1e)!important;color:var(--st-volt-ink,#1a0d00)!important}
 #audienceView .aud-charge{opacity:.6;transition:opacity .2s}
 
@@ -20,7 +20,7 @@ html body:not(#st-a):not(#st-b) .content #audienceView .aud-actions button.actif
 #audienceView :is(.aud-nom,.aud-site h4,.aud-leg,.aud-parts li,.aud-jauge span,.aud-bulle span) i{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--aud);box-shadow:0 0 8px var(--aud)}
 #audienceView .aud-chiffre{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 html body:not(#st-a):not(#st-b) .content #audienceView .aud-carte strong{font:800 2.1rem/1.05 var(--st-f-display,sans-serif);color:var(--st-ink,#e9f1fb)!important}
-#audienceView .aud-tend{padding:2px 7px;border-radius:999px;font:700 .72rem var(--st-f-mono,monospace);white-space:nowrap}
+#audienceView .aud-tend{padding:2px 7px;border-radius:999px;font:700 .72rem var(--st-f-body,sans-serif);white-space:nowrap}
 html body:not(#st-a):not(#st-b) .content #audienceView .aud-hausse{background:rgba(63,224,138,.14);color:#3fe08a!important}
 html body:not(#st-a):not(#st-b) .content #audienceView .aud-baisse{background:rgba(255,90,95,.14);color:#ff8a8d!important}
 html body:not(#st-a):not(#st-b) .content #audienceView .aud-neutre{background:rgba(147,171,199,.14);color:#93abc7!important}
@@ -31,13 +31,13 @@ html body:not(#st-a):not(#st-b) .content #audienceView .aud-neutre{background:rg
 #audienceView .aud-grille-egale{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 #audienceView .aud-bloc{min-width:0;padding:14px 16px;border:1px solid var(--st-wire,#1e4569);border-radius:8px;background:#061325}
 #audienceView .aud-bloc-tete{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
-#audienceView .aud-titre{margin:0 0 8px;font:700 .8rem var(--st-f-mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--st-muted,#93abc7)!important}
+#audienceView .aud-titre{margin:0 0 8px;font:700 .8rem var(--st-f-body,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--st-muted,#93abc7)!important}
 #audienceView .aud-bloc-tete .aud-titre{margin:0}
 #audienceView .aud-titre small{letter-spacing:0;text-transform:none;font-weight:400}
 #audienceView .aud-legende{display:flex;flex-wrap:wrap;gap:6px}
 html body:not(#st-a):not(#st-b) .content #audienceView button.aud-leg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px;border-radius:999px!important;border-color:color-mix(in srgb,var(--aud) 55%,transparent)!important;background:color-mix(in srgb,var(--aud) 12%,transparent)!important;font:600 .78rem var(--st-f-body,sans-serif)}
 html body:not(#st-a):not(#st-b) .content #audienceView button.aud-leg.off{opacity:.45;text-decoration:line-through}
-#audienceView svg text{fill:var(--st-muted,#93abc7);font:11px var(--st-f-mono,monospace)}
+#audienceView svg text{fill:var(--st-muted,#93abc7);font:11px var(--st-f-body,sans-serif)}
 #audienceView .aud-axe{stroke:var(--st-muted,#93abc7);stroke-width:1}
 #audienceView .aud-grille{stroke:var(--st-wire,#1e4569);stroke-dasharray:3 5}
 
@@ -49,9 +49,9 @@ html body:not(#st-a):not(#st-b) .content #audienceView button.aud-leg.off{opacit
 #audienceView .aud-point{stroke:#061325;stroke-width:2}
 #audienceView .aud-bulle{position:absolute;top:8px;z-index:2;display:grid;gap:4px;min-width:170px;padding:10px 12px;border:1px solid var(--st-wire,#1e4569);border-radius:8px;background:rgba(5,15,30,.94);box-shadow:0 10px 26px rgba(0,0,0,.45);font:.8rem var(--st-f-body,sans-serif);color:var(--st-ink,#e9f1fb);pointer-events:none}
 #audienceView .aud-bulle[hidden]{display:none}
-html body:not(#st-a):not(#st-b) .content #audienceView .aud-bulle strong{font:700 .82rem var(--st-f-mono,monospace);margin-bottom:2px}
+html body:not(#st-a):not(#st-b) .content #audienceView .aud-bulle strong{font:700 .82rem var(--st-f-body,sans-serif);margin-bottom:2px}
 #audienceView .aud-bulle span{display:flex;align-items:center;gap:7px}
-#audienceView .aud-bulle b{margin-left:auto;padding-left:12px;font-family:var(--st-f-mono,monospace)}
+#audienceView .aud-bulle b{margin-left:auto;padding-left:12px;font-family:var(--st-f-body,sans-serif)}
 #audienceView .aud-bulle-total{margin-top:3px;padding-top:5px;border-top:1px solid var(--st-wire,#1e4569)}
 
 /* Anneau de répartition */
@@ -63,7 +63,7 @@ html body:not(#st-a):not(#st-b) .content #audienceView .aud-bulle strong{font:70
 #audienceView .aud-anneau .aud-anneau-legende{font-size:11px}
 #audienceView .aud-parts{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #audienceView .aud-parts li{display:flex;align-items:center;gap:8px;font:.85rem var(--st-f-body,sans-serif)}
-#audienceView .aud-parts b{margin-left:auto;font-family:var(--st-f-mono,monospace)}
+#audienceView .aud-parts b{margin-left:auto;font-family:var(--st-f-body,sans-serif)}
 
 /* Jours de la semaine, pages par visite */
 #audienceView .aud-semaine{display:block;width:100%;height:auto}
@@ -74,14 +74,14 @@ html body:not(#st-a):not(#st-b) .content #audienceView .aud-bulle strong{font:70
 #audienceView .aud-jauge span{display:flex;align-items:center;gap:7px}
 #audienceView .aud-jauge div{height:12px;border-radius:999px;background:#0c2240;overflow:hidden}
 #audienceView .aud-jauge div b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--aud) 45%,transparent),var(--aud));box-shadow:0 0 10px color-mix(in srgb,var(--aud) 60%,transparent)}
-#audienceView .aud-jauge em{font:700 .9rem var(--st-f-mono,monospace);font-style:normal;text-align:right}
+#audienceView .aud-jauge em{font:700 .9rem var(--st-f-body,sans-serif);font-style:normal;text-align:right}
 
 /* Pages les plus vues */
 #audienceView .aud-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 #audienceView .aud-site{--aud:#93abc7;padding:10px 12px;border:1px solid var(--st-wire,#1e4569);border-left:3px solid var(--aud);border-radius:8px;background:#061325}
 #audienceView .aud-site h4{display:flex;align-items:center;gap:7px;margin:0 0 8px;font:700 .95rem var(--st-f-body,sans-serif)}
 #audienceView .aud-site ol{margin:0;padding:0;list-style:none;display:grid;gap:5px}
-#audienceView .aud-site li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:4px 8px;font:.82rem var(--st-f-mono,monospace);overflow:hidden}
+#audienceView .aud-site li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:4px 8px;font:.82rem var(--st-f-body,sans-serif);overflow:hidden}
 #audienceView .aud-site li a{position:relative;z-index:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
 #audienceView .aud-site li a:hover{text-decoration:underline}
 #audienceView .aud-site li b{position:relative;z-index:1;color:var(--st-ink,#e9f1fb)}
@@ -90,7 +90,7 @@ html body:not(#st-a):not(#st-b) .content #audienceView .aud-bulle strong{font:70
 #audienceView .aud-note{margin:0;font-size:.8rem}
 /* Appareils et origine des visites */
 #audienceView .aud-grille-profils{grid-template-columns:minmax(240px,1fr) minmax(0,2.2fr)}
-html body:not(#st-a):not(#st-b) .content #audienceView button.aud-lieu-vue{min-height:30px;padding:3px 12px;border-radius:999px!important;font:600 .78rem var(--st-f-mono,monospace)}
+html body:not(#st-a):not(#st-b) .content #audienceView button.aud-lieu-vue{min-height:30px;padding:3px 12px;border-radius:999px!important;font:600 .78rem var(--st-f-body,sans-serif)}
 html body:not(#st-a):not(#st-b) .content #audienceView button.aud-lieu-vue.actif{background:var(--st-volt,#ff8a1e)!important;border-color:var(--st-volt,#ff8a1e)!important;color:var(--st-volt-ink,#1a0d00)!important}
 #audienceView .aud-classement{display:grid;gap:7px;margin:8px 0 4px;padding:0;list-style:none;counter-reset:lieu}
 #audienceView .aud-classement li{display:grid;grid-template-columns:22px minmax(110px,1.1fr) 2fr 52px 40px;gap:10px;align-items:center;font:.85rem var(--st-f-body,sans-serif)}
@@ -99,10 +99,12 @@ html body:not(#st-a):not(#st-b) .content #audienceView button.aud-lieu-vue.actif
 #audienceView .aud-lieu-barre{height:10px;border-radius:999px;background:#0c2240;overflow:hidden}
 #audienceView .aud-lieu-barre b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#1e4569,#4fb3ff);box-shadow:0 0 10px rgba(79,179,255,.45)}
 #audienceView .aud-classement li:first-child .aud-lieu-barre b{background:linear-gradient(90deg,#8a4a10,#ff8a1e);box-shadow:0 0 10px rgba(255,138,30,.5)}
-#audienceView .aud-classement em{font:700 .88rem var(--st-f-mono,monospace);font-style:normal;text-align:right;color:var(--st-ink,#e9f1fb)}
-#audienceView .aud-classement small{font:.75rem var(--st-f-mono,monospace);text-align:right;color:var(--st-muted,#93abc7)}
+#audienceView .aud-classement em{font:700 .88rem var(--st-f-body,sans-serif);font-style:normal;text-align:right;color:var(--st-ink,#e9f1fb)}
+#audienceView .aud-classement small{font:.75rem var(--st-f-body,sans-serif);text-align:right;color:var(--st-muted,#93abc7)}
 @media (max-width:900px){#audienceView .aud-grille-profils{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){#audienceView .aud-classement li{grid-template-columns:20px minmax(0,1fr) 70px 44px;gap:8px}#audienceView .aud-classement small{display:none}}
 @media (max-width:900px){#audienceView .aud-grille2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){html body:not(#st-a):not(#st-b) .content #audienceView .aud-carte strong{font-size:1.7rem}#audienceView .aud-cartes{grid-template-columns:repeat(2,minmax(0,1fr))}#audienceView .aud-total{grid-column:1/-1}#audienceView .aud-bulle{min-width:140px}}
 @media (prefers-reduced-motion:reduce){#audienceView .aud-carte{transition:none}}
+/* Chiffres : police du texte en chasse fixe. Le zéro pointé de JetBrains Mono se lisait comme un 8 (50 % → « 58 % »). */
+#audienceView{font-variant-numeric:tabular-nums}
