@@ -22,7 +22,7 @@
     { id: 'ordinateur', nom: 'Ordinateur', couleur: '#ffb347' }, { id: 'inconnu', nom: 'Non renseigné', couleur: '#5a7393' }
   ];
   const DEPARTEMENTS = Object.fromEntries(('01 Ain|02 Aisne|03 Allier|04 Alpes-de-Haute-Provence|05 Hautes-Alpes|06 Alpes-Maritimes|07 Ardèche|08 Ardennes|09 Ariège|10 Aube|11 Aude|12 Aveyron|13 Bouches-du-Rhône|14 Calvados|15 Cantal|16 Charente|17 Charente-Maritime|18 Cher|19 Corrèze|2A Corse-du-Sud|2B Haute-Corse|21 Côte-d’Or|22 Côtes-d’Armor|23 Creuse|24 Dordogne|25 Doubs|26 Drôme|27 Eure|28 Eure-et-Loir|29 Finistère|30 Gard|31 Haute-Garonne|32 Gers|33 Gironde|34 Hérault|35 Ille-et-Vilaine|36 Indre|37 Indre-et-Loire|38 Isère|39 Jura|40 Landes|41 Loir-et-Cher|42 Loire|43 Haute-Loire|44 Loire-Atlantique|45 Loiret|46 Lot|47 Lot-et-Garonne|48 Lozère|49 Maine-et-Loire|50 Manche|51 Marne|52 Haute-Marne|53 Mayenne|54 Meurthe-et-Moselle|55 Meuse|56 Morbihan|57 Moselle|58 Nièvre|59 Nord|60 Oise|61 Orne|62 Pas-de-Calais|63 Puy-de-Dôme|64 Pyrénées-Atlantiques|65 Hautes-Pyrénées|66 Pyrénées-Orientales|67 Bas-Rhin|68 Haut-Rhin|69 Rhône|70 Haute-Saône|71 Saône-et-Loire|72 Sarthe|73 Savoie|74 Haute-Savoie|75 Paris|76 Seine-Maritime|77 Seine-et-Marne|78 Yvelines|79 Deux-Sèvres|80 Somme|81 Tarn|82 Tarn-et-Garonne|83 Var|84 Vaucluse|85 Vendée|86 Vienne|87 Haute-Vienne|88 Vosges|89 Yonne|90 Territoire de Belfort|91 Essonne|92 Hauts-de-Seine|93 Seine-Saint-Denis|94 Val-de-Marne|95 Val-d’Oise|971 Guadeloupe|972 Martinique|973 Guyane|974 La Réunion|976 Mayotte').split('|').map(l => [l.slice(0, l.indexOf(' ')), l.slice(l.indexOf(' ') + 1)]));
-  const VUES_LIEU = [{ id: 'pays', nom: 'Pays' }, { id: 'regions', nom: 'Régions' }, { id: 'departements', nom: 'Départements' }];
+  const VUES_LIEU = [{ id: 'pays', nom: 'Pays' }, { id: 'regions', nom: 'Régions' }, { id: 'departements', nom: 'Départements' }, { id: 'villes', nom: 'Villes' }];
   let nomsPays = null;
   try { nomsPays = new Intl.DisplayNames(['fr'], { type: 'region' }); } catch (e) { /* ancien navigateur */ }
   const nomPays = code => { if (!code) return 'Non déterminé'; try { return nomsPays?.of(code) || code; } catch (e) { return code; } };
@@ -165,7 +165,7 @@
     return `<svg class="aud-semaine" viewBox="0 0 ${W} ${H}" role="img" aria-label="Visites moyennes par jour de la semaine">${svg}</svg>`;
   }
 
-  // Classement des origines (pays, régions ou départements) pour les sites affichés.
+  // Classement des origines (pays, régions, départements ou villes) pour les sites affichés.
   function classementLieux(lieux, vue, ids) {
     const groupes = new Map();
     for (const l of lieux) {
@@ -173,6 +173,7 @@
       let cle, nom, code = l.pays;
       if (vue === 'pays') { cle = l.pays; nom = nomPays(l.pays); }
       else if (vue === 'regions') { if (!l.pays) continue; cle = l.pays + '|' + l.region; nom = l.region ? (l.region === '(autres)' ? 'Autres régions' : l.region) + (l.pays === 'FR' ? '' : ' (' + nomPays(l.pays) + ')') : nomPays(l.pays) + ' (région non déterminée)'; }
+      else if (vue === 'villes') { if (!l.ville) continue; cle = l.pays + '|' + l.ville; nom = l.ville + (l.pays === 'FR' ? '' : ' (' + nomPays(l.pays) + ')'); }
       else { if (!l.departement) continue; cle = l.departement; nom = l.departement + ' · ' + (DEPARTEMENTS[l.departement] || ''); }
       const g = groupes.get(cle) || { nom, code, visites: 0, vues: 0 };
       g.visites += l.visites; g.vues += l.vues; groupes.set(cle, g);
@@ -195,7 +196,8 @@
           <div class="aud-legende" role="group" aria-label="Niveau de détail">${VUES_LIEU.map(v => `<button type="button" class="aud-lieu-vue${v.id === vueLieu ? ' actif' : ''}" data-vue="${v.id}" aria-pressed="${v.id === vueLieu}">${v.nom}</button>`).join('')}</div></div>
           ${classement.length ? `<ol class="aud-classement">${classement.slice(0, 12).map(g => `<li><span class="aud-drapeau" aria-hidden="true">${drapeau(g.code)}</span><span class="aud-lieu-nom">${esc(g.nom)}</span><span class="aud-lieu-barre"><b style="width:${Math.max(3, Math.round((g.visites / max) * 100))}%"></b></span><em>${nombre(g.visites)}</em><small>${totalLieux ? Math.round((g.visites / totalLieux) * 100) : 0}&nbsp;%</small></li>`).join('')}</ol>`
             : '<p class="teach-help">Aucune origine connue à ce niveau de détail pour l’instant.</p>'}
-          ${vueLieu === 'departements' ? '<p class="teach-help aud-note">Départements (France et outre-mer) : estimation approximative, à lire comme une tendance.</p>' : ''}</div>
+          ${vueLieu === 'departements' ? '<p class="teach-help aud-note">Départements (France et outre-mer) : estimation approximative, à lire comme une tendance.</p>' : ''}
+          ${vueLieu === 'villes' ? '<p class="teach-help aud-note">Villes : celle du fournisseur d’accès, souvent la grande ville la plus proche ; mesurées depuis le 7 décembre 2026 au soir.</p>' : ''}</div>
       </div>`;
   }
 
@@ -271,7 +273,7 @@
         const max = Math.max(...pages.map(p => p.vues));
         return `<div class="aud-site" style="--aud:${s.couleur}"><h4><i></i>${esc(s.nom)}</h4><ol>${pages.map(p => `<li><a href="${esc(s.url + (p.page.startsWith('/') ? p.page.replace(/…/g, '') : '/'))}" target="_blank" rel="noopener">${esc(p.page)}</a><span class="aud-barre" style="width:${Math.max(4, Math.round(p.vues / max * 100))}%"></span><b>${nombre(p.vues)}</b></li>`).join('')}</ol></div>`;
       }).join('')}</div>`}
-      <p class="teach-help aud-note">Une visite = une ouverture du site dans un onglet ; chaque page chargée compte une page vue. Tendance : comparaison avec la période précédente de même durée. Vos propres passages sont comptés. Les navigateurs qui demandent à ne pas être suivis ne sont pas comptés. Origine estimée par Cloudflare au moment de la visite, sans garder l’adresse IP : le pays est fiable, la région l’est moins, le département est approximatif (déduit du code postal du fournisseur d’accès). Totaux conservés 13 mois.</p>
+      <p class="teach-help aud-note">Une visite = une ouverture du site dans un onglet ; chaque page chargée compte une page vue. Tendance : comparaison avec la période précédente de même durée. Vos propres passages sont comptés. Les navigateurs qui demandent à ne pas être suivis ne sont pas comptés. Origine estimée par Cloudflare au moment de la visite, sans garder l’adresse IP : le pays est fiable, la région l’est moins, le département et la ville sont approximatifs (ceux du fournisseur d’accès). Totaux conservés 13 mois.</p>
     </section>`;
     brancherCourbe(series);
   }

@@ -1,7 +1,7 @@
 // Mesure d'audience des sites MELEC — point de réception commun (fonction Cloudflare Pages).
 // Le navigateur envoie « site|page|visite|appareil » (audience.js de chaque site). Cloudflare indique ici,
-// pour la requête en cours, le pays, la région et le code postal estimés du fournisseur d'accès :
-// on n'en garde que le pays, la région et le département, puis on transmet le tout à la base.
+// pour la requête en cours, le pays, la région, la ville et le code postal estimés du fournisseur d'accès :
+// on n'en garde que le pays, la région, le département et la ville, puis on transmet le tout à la base.
 // L'adresse IP n'est ni lue ni transmise ; aucun cookie ; réponse vide.
 
 const BASE = 'https://bcvhuziwdwaorkxqsrch.supabase.co/rest/v1/rpc/audience_compter';
@@ -45,17 +45,19 @@ export function departement(codePostal) {
   return cp.slice(0, 2);
 }
 
-/** Pays, région et département d'après les informations Cloudflare de la requête (`request.cf`). */
+const propre = texte => String(texte || '').replace(/\|/g, ' ').trim().slice(0, 60);
+
+/** Pays, région, département et ville d'après les informations Cloudflare de la requête (`request.cf`). */
 export function lieu(cf = {}) {
   const pays = /^[A-Z]{2}$/.test(cf.country || '') && !['XX', 'T1'].includes(cf.country) ? cf.country : '';
-  if (!pays) return ['', '', ''];
-  if (OUTRE_MER[pays]) return [pays, ...OUTRE_MER[pays]];
+  if (!pays) return ['', '', '', ''];
+  const ville = propre(cf.city);
+  if (OUTRE_MER[pays]) return [pays, ...OUTRE_MER[pays], ville];
   if (pays === 'FR') {
     const dep = departement(cf.postalCode);
-    return REGION_DU_DEP[dep] ? [pays, REGION_DU_DEP[dep], dep] : [pays, '', ''];
+    return REGION_DU_DEP[dep] ? [pays, REGION_DU_DEP[dep], dep, ville] : [pays, '', '', ville];
   }
-  const region = PROVINCES[pays]?.[cf.regionCode] || cf.region || '';
-  return [pays, String(region).replace(/\|/g, ' ').slice(0, 60), ''];
+  return [pays, propre(PROVINCES[pays]?.[cf.regionCode] || cf.region), '', ville];
 }
 
 /** Appareil d'après le navigateur, si la page ne l'a pas indiqué. */
