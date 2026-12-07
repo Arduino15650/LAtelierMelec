@@ -371,6 +371,7 @@
       try {
         localStorage.removeItem(DATA_KEY);
         localStorage.removeItem(DATA_OWNER_KEY);
+        localStorage.removeItem(ORIGINAL_KEY); // ancienne copie locale d'avant la synchronisation
         if (userId) localStorage.removeItem(REVISION_PREFIX + userId);
       } catch { /* stockage indisponible : la déconnexion continue */ }
     }
