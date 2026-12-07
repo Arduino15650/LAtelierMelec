@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="magasin.css?v=20261014-equipe">
   <link rel="stylesheet" href="melec-electrique.css?v=20261124-ecrans">
   <link rel="stylesheet" href="melec-interactions.css?v=20261016-pastilles">
-  <link rel="stylesheet" href="connexion-melec.css?v=20261123-1">
+  <link rel="stylesheet" href="connexion-melec.css?v=20261207-code">
   <link rel="stylesheet" href="affichage-ecrans.css?v=20261124-2">
   <script src="melec-circuit.js?v=20261014-veille" defer></script>
   <script src="audience.js?v=20261207-lieux" defer></script>
@@ -93,9 +93,10 @@
         <form id="studentSignupForm" class="portal-form" autocomplete="off" hidden>
           <div class="portal-form-grid"><label>Nom<input name="lastName" maxlength="80" autocomplete="family-name" required></label><label>Prénom<input name="firstName" maxlength="80" autocomplete="given-name" required></label></div>
           <label>Classe demandée<input name="className" maxlength="80" placeholder="Ex. 1MELEC" required></label>
+          <label>Code d’inscription <span class="portal-label-note">(remis par votre enseignant)</span><input name="signupCode" class="portal-code-input" maxlength="20" placeholder="Ex. K7P4-QM2X-9TRA" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
           <label>Adresse e-mail<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
           <label>Mot de passe<input name="password" type="password" minlength="12" autocomplete="new-password" required></label>
-          <p class="portal-small">Saisissez votre nom, votre prénom et votre classe comme sur la liste de la classe. Si vous y figurez, votre accès s’ouvre dès que vous confirmez votre adresse e-mail ; sinon, l’enseignant validera votre demande.</p>
+          <p class="portal-small">Saisissez votre nom, votre prénom, votre classe et le code remis par votre enseignant. Avec un code valide, votre accès s’ouvre dès que vous confirmez votre adresse e-mail. Sans code, l’enseignant validera votre demande.</p>
           <button class="portal-button" type="submit">Demander mon inscription</button>
         </form>
         <form id="studentResetForm" class="portal-form" hidden>
@@ -141,12 +142,12 @@ if(on&&!fond){fond=document.createElement('div');fond.className='cx-fond';fond.s
 if(!on&&fond){fond.remove();fond=null}}
 var o=new MutationObserver(sync);o.observe(auth,{attributes:true,attributeFilter:['hidden']});o.observe(h,{attributes:true,attributeFilter:['class']});sync()})();</script>
   </div>
-  <script src="portal-api.js?v=20261207-acces"></script>
+  <script src="portal-api.js?v=20261207-code"></script>
   <script src="content-render.js?v=20261014-verrou"></script>
   <script src="portal-contact.js?v=20260925-1"></script>
   <script src="student-pdf-forms.js?v=20261015-reponses"></script>
   <script src="student-pdf-viewer.js?v=20261014-rapide"></script>
-  <script src="student-space.js?v=20261207-auto"></script>
+  <script src="student-space.js?v=20261207-code"></script>
   <script src="mot-de-passe.js?v=20261124-2"></script>
   <script src="referential.js?v=20261012-bo"></script>
   <script src="notation.js"></script>

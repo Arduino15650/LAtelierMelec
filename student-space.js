@@ -210,9 +210,10 @@
       message(authStatus, 'Création du compte…');
       await api.signUp({ lastName: form.elements.lastName.value.trim(), firstName: form.elements.firstName.value.trim(),
         className: form.elements.className.value.trim(), email: form.elements.email.value.trim(),
+        signupCode: (form.elements.signupCode?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''),
         password: form.elements.password.value, captchaToken });
       form.reset();
-      message(authStatus, 'Vérifiez votre boîte e-mail et ouvrez le lien de confirmation (pensez aux courriers indésirables). Si vous figurez sur la liste de votre classe, votre accès s’ouvre aussitôt ; sinon, l’enseignant validera votre demande.');
+      message(authStatus, 'Vérifiez votre boîte e-mail et ouvrez le lien de confirmation (pensez aux courriers indésirables). Avec votre code d’inscription, votre accès s’ouvre aussitôt ; sinon, l’enseignant validera votre demande.');
     } catch (error) { message(authStatus, captchaMessage(error), true); }
     finally { button.disabled = false; window.MelecCaptcha?.reset(form); }
   };
@@ -247,7 +248,7 @@
     }
     $('studentContentTabs').hidden = !approved;
     if (!approved) {
-      intro.textContent += ' Votre inscription est en attente de validation par l’enseignant (nom, prénom ou classe introuvable sur la liste de la classe, ou compte en double).';
+      intro.textContent += ' Votre inscription est en attente de validation par l’enseignant (code d’inscription absent ou incorrect, nom, prénom ou classe introuvable sur la liste de la classe, ou compte en double).';
       return;
     }
     await loadTpAssignments();

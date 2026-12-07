@@ -785,6 +785,50 @@
       status(cleanupError ? 'Contenu modifié, mais le nettoyage d’anciens fichiers a échoué : ' + cleanupError.message : wasPublished ? 'Contenu modifié.' : 'Contenu enregistré.', !!cleanupError);
     } catch (error) { status(error.message, true); button.disabled = false; }
   }
+  // Codes d'inscription : un code par élève du registre de la classe, sans compte validé.
+  // Seule l'empreinte est enregistrée ; les codes sont affichés une seule fois, pour l'impression.
+  const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  function newSignupCode() {
+    const bytes = crypto.getRandomValues(new Uint8Array(12));
+    const chars = Array.from(bytes, b => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
+    return chars.slice(0, 4) + '-' + chars.slice(4, 8) + '-' + chars.slice(8);
+  }
+  async function signupCodeHash(code) {
+    const clean = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function renderSignupCodes(body, selected) {
+    const card = body.querySelector('.teach-card');
+    if (!card || !selected) return;
+    const linked = new Set(students.filter(s => s.approved_at && s.roster_student_id).map(s => String(s.roster_student_id)));
+    const roster = (state?.students || []).filter(entry => !entry._archived && normalized(entry.className) === normalized(selected.name) && !linked.has(String(entry.id)))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
+    const box = document.createElement('div');
+    box.className = 'teach-row teach-signup-codes';
+    box.innerHTML = `<button type="button" id="printSignupCodes" class="subtle" ${roster.length ? '' : 'disabled'}>Codes d’inscription (${roster.length})</button><span class="teach-help">Un code par élève de ${esc(selected.name)} encore sans compte. Les codes déjà imprimés sont remplacés.</span>`;
+    card.querySelector('h2').after(box);
+    box.querySelector('#printSignupCodes').onclick = async () => {
+      if (!confirm(`Créer un nouveau code d’inscription pour ${roster.length} élève(s) de ${selected.name} ?\n\nLes codes imprimés auparavant pour ces élèves ne fonctionneront plus.`)) return;
+      const sheet = window.open('', '_blank');
+      if (!sheet) return status('Autorisez l’ouverture de fenêtres pour imprimer les codes.', true);
+      sheet.document.write('<p style="font-family:system-ui">Préparation des codes…</p>');
+      try {
+        const rows = roster.map(entry => ({ entry, code: newSignupCode() }));
+        const payload = await Promise.all(rows.map(async row => ({ id: String(row.entry.id), hash: await signupCodeHash(row.code) })));
+        const saved = await api.rest('rpc/melec_codes_inscription', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codes: payload }) });
+        if (saved !== rows.length) throw new Error('Codes enregistrés : ' + saved + ' sur ' + rows.length + '.');
+        const site = location.origin + location.pathname.replace(/[^/]*$/, 'eleve.html');
+        sheet.document.open();
+        sheet.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Codes d’inscription ${esc(selected.name)}</title><style>body{font-family:system-ui,sans-serif;margin:16mm;color:#111}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 12px;font-size:13px}.grille{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fiche{border:1px dashed #777;padding:10px 12px;break-inside:avoid}.fiche strong{display:block;font-size:14px}.fiche small{display:block;color:#444;font-size:11px;margin-top:4px}.code{font:700 18px ui-monospace,Consolas,monospace;letter-spacing:.12em;margin-top:6px}@media print{button{display:none}}</style></head><body><button onclick="print()">Imprimer</button><h1>Codes d’inscription · ${esc(selected.name)}</h1><p>À découper et remettre à chaque élève. Inscription sur ${esc(site)} (onglet « Inscription »). Code personnel, à usage unique.</p><div class="grille">${rows.map(row => `<div class="fiche"><strong>${esc(row.entry.name)}</strong><small>Classe ${esc(selected.name)}</small><div class="code">${esc(row.code)}</div><small>Ne pas donner ce code à un camarade.</small></div>`).join('')}</div></body></html>`);
+        sheet.document.close();
+        status(rows.length + ' code(s) d’inscription créé(s) pour ' + selected.name + '.');
+      } catch (error) {
+        sheet.close();
+        status('Codes non créés : ' + error.message, true);
+      }
+    };
+  }
   function renderStudents() {
     const body = root.querySelector('#teachBody');
     // Une seule sélection de classe : celle du haut de la page.
@@ -798,7 +842,8 @@
     body.innerHTML = `<div class="teach-card"><h2>Demandes d’accès élèves (${pending.length})</h2><p class="teach-help">Seuls les élèves retrouvés dans la liste de l’application peuvent être proposés à la validation. Vérifiez leur identité et leur adresse e-mail avant de remettre le code.</p>${!requestClassId ? '<p class="teach-help">Choisissez la classe en haut de la page pour afficher ses élèves.</p>' : ''}<div class="teach-students">${visible.map(s => { const matches = rosterMatches(s); return `<div class="teach-student"><div><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)} · classe demandée : ${esc(s.requested_class)}</small><small>En attente</small></div><select data-roster-student="${s.user_id}"><option value="">Confirmer l’élève du registre</option>${matches.map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.className)}</option>`).join('')}</select><button type="button" data-approve="${s.user_id}">Valider</button></div>`; }).join('') || (requestClassId ? '<p>Aucune demande concordante pour cette classe.</p>' : '')}</div><h3>Élèves approuvés (${visibleApproved.length})</h3><div class="teach-students">${visibleApproved.map(s => `<div class="teach-student"><div><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)}${s.access_until ? ' · accès jusqu’au ' + esc(new Date(s.access_until).toLocaleString('fr-FR')) : ''}</small></div><div class="teach-row"><button type="button" data-code="${s.user_id}" class="subtle">Nouveau code</button><button type="button" data-unlock="${s.user_id}" class="subtle">Débloquer et renouveler</button><button type="button" data-revoke="${s.user_id}" class="warn">Révoquer</button></div></div>`).join('') || (requestClassId ? '<p>Aucun élève approuvé dans cette classe.</p>' : '')}</div><div id="issuedCode"></div></div>`;
     const approvedHeading=Array.from(body.querySelectorAll('h3')).find(heading=>heading.textContent.startsWith('Élèves approuvés'));
     if(approvedHeading){const approvedList=approvedHeading.nextElementSibling,details=document.createElement('details'),summary=document.createElement('summary');details.className='teach-approved-details';summary.textContent=approvedHeading.textContent;details.append(summary,approvedList);approvedHeading.replaceWith(details);}
-    body.querySelector('.teach-help').textContent = 'Les élèves du registre (même NOM, Prénom et classe) sont validés automatiquement dès qu’ils confirment leur e-mail. Restent ici les demandes à vérifier (classe différente, homonymes, doublons). Validez uniquement les élèves présents dans le registre et dans la bonne classe. Si le courriel de confirmation manque, utilisez « Renvoyer le courriel ». « Supprimer le compte » conserve l’élève et ses évaluations du registre, mais est refusé si des travaux TP dépendent du compte.';
+    body.querySelector('.teach-help').textContent = 'Les élèves du registre qui saisissent leur code d’inscription (même NOM, Prénom et classe) sont validés automatiquement dès qu’ils confirment leur e-mail. Restent ici les demandes à vérifier (sans code ou code erroné, classe différente, homonymes, doublons). Validez uniquement les élèves présents dans le registre et dans la bonne classe. Si le courriel de confirmation manque, utilisez « Renvoyer le courriel ». « Supprimer le compte » conserve l’élève et ses évaluations du registre, mais est refusé si des travaux TP dépendent du compte.';
+    renderSignupCodes(body, selected);
     body.querySelectorAll('[data-code]').forEach(button => button.remove());
     body.querySelectorAll('[data-approve], [data-unlock]').forEach(button => {
       const studentId = button.dataset.approve || button.dataset.unlock;

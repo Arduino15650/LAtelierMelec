@@ -118,7 +118,8 @@
       body: JSON.stringify({
         email: fields.email, password: fields.password,
         data: team ? { last_name: fields.lastName, first_name: fields.firstName, account_type: 'team' }
-          : { last_name: fields.lastName, first_name: fields.firstName, requested_class: fields.className },
+          : { last_name: fields.lastName, first_name: fields.firstName, requested_class: fields.className,
+              ...(fields.signupCode ? { signup_code: fields.signupCode } : {}) },
         ...security(fields.captchaToken)
       })
     }, 30000);
