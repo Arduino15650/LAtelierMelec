@@ -1,3 +1,9 @@
+# Seule la page d'accueil (présentation publique) est ouverte aux moteurs de recherche.
+# Les espaces élève et enseignant, les documents de TP et les catalogues restent exclus.
 User-agent: *
 Allow: /$
+Allow: /sitemap.xml
+Allow: /logo-bac-pro-melec-v3.png
 Disallow: /
+
+Sitemap: https://latelier.melec-addict.fr/sitemap.xml
