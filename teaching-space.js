@@ -33,7 +33,8 @@
     else if (name === 'access') {
       name = 'teaching';
       if (!ACCESS_TABS.includes(tab)) { tab = 'students'; selectedItemId = ''; editing = null; root.querySelector('#teachClass') && render(); }
-      if (Date.now() - studentsLoadedAt >= 15000) setTimeout(() => refreshAuxiliary(tab === 'messages' ? 'messages' : tab).catch(err => status(err.message, true)));
+      // Un chargement complet (premier passage ou données de plus de 30 s) relit déjà élèves et messages : pas de requête en double.
+      if (loadedSession === sessionKey() && Date.now() - lastLoaded <= 30000 && Date.now() - studentsLoadedAt >= 15000) setTimeout(() => refreshAuxiliary(tab === 'messages' ? 'messages' : tab).catch(err => status(err.message, true)));
     }
     else if (name === 'teaching' && (tab === 'quotes' || tab === 'careers' || ACCESS_TABS.includes(tab))) { tab = 'tp'; root.querySelector('#teachClass') && render(); }
     if (name !== 'teaching') {
@@ -55,7 +56,8 @@
     if (key && loadedSession === key) {
       // Le DOM est déjà à jour : éviter sa reconstruction à chaque retour dans le menu.
       if (!root.querySelector('#teachClass')) render();
-      if (Date.now() - lastLoaded > 30000) load(true).catch(error => status(error.message, true));
+      // Devis et CV relisent leurs propres données à chaque affichage : un rechargement de fond les redemanderait une seconde fois.
+      if (Date.now() - lastLoaded > 30000 && tab !== 'quotes' && tab !== 'careers') load(true).catch(error => status(error.message, true));
     } else {
       classes = []; chapters = []; items = []; students = []; messages = []; studentsLoadedAt = 0; messagesLoadedAt = 0; tpLoadedAt = 0;
       loadedSession = '';
