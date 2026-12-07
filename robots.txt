@@ -6,6 +6,11 @@ Allow: /sitemap.xml
 Allow: /ressources/evaluer-par-competences/
 Allow: /ressources/seance-eclairage/
 Allow: /ressources/ressources.css
+Allow: /accueil.css
+Allow: /accueil-electrique.css
+Allow: /melec-circuit.js
+Allow: /logo-melec-192.webp
+Allow: /background-melec-tools.webp
 Allow: /fonts/
 Allow: /logo-bac-pro-melec-v3.png
 Disallow: /
