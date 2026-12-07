@@ -88,6 +88,21 @@ html body:not(#st-a):not(#st-b) .content #audienceView .aud-bulle strong{font:70
 #audienceView .aud-barre{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--aud) 30%,transparent),color-mix(in srgb,var(--aud) 10%,transparent))}
 #audienceView .aud-vide{margin:0;padding:18px;border:1px dashed var(--st-wire,#1e4569);border-radius:8px;color:var(--st-muted,#93abc7)}
 #audienceView .aud-note{margin:0;font-size:.8rem}
+/* Appareils et origine des visites */
+#audienceView .aud-grille-profils{grid-template-columns:minmax(240px,1fr) minmax(0,2.2fr)}
+html body:not(#st-a):not(#st-b) .content #audienceView button.aud-lieu-vue{min-height:30px;padding:3px 12px;border-radius:999px!important;font:600 .78rem var(--st-f-mono,monospace)}
+html body:not(#st-a):not(#st-b) .content #audienceView button.aud-lieu-vue.actif{background:var(--st-volt,#ff8a1e)!important;border-color:var(--st-volt,#ff8a1e)!important;color:var(--st-volt-ink,#1a0d00)!important}
+#audienceView .aud-classement{display:grid;gap:7px;margin:8px 0 4px;padding:0;list-style:none;counter-reset:lieu}
+#audienceView .aud-classement li{display:grid;grid-template-columns:22px minmax(110px,1.1fr) 2fr 52px 40px;gap:10px;align-items:center;font:.85rem var(--st-f-body,sans-serif)}
+#audienceView .aud-drapeau{font-size:1.05rem;line-height:1;text-align:center}
+#audienceView .aud-lieu-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#audienceView .aud-lieu-barre{height:10px;border-radius:999px;background:#0c2240;overflow:hidden}
+#audienceView .aud-lieu-barre b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#1e4569,#4fb3ff);box-shadow:0 0 10px rgba(79,179,255,.45)}
+#audienceView .aud-classement li:first-child .aud-lieu-barre b{background:linear-gradient(90deg,#8a4a10,#ff8a1e);box-shadow:0 0 10px rgba(255,138,30,.5)}
+#audienceView .aud-classement em{font:700 .88rem var(--st-f-mono,monospace);font-style:normal;text-align:right;color:var(--st-ink,#e9f1fb)}
+#audienceView .aud-classement small{font:.75rem var(--st-f-mono,monospace);text-align:right;color:var(--st-muted,#93abc7)}
+@media (max-width:900px){#audienceView .aud-grille-profils{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){#audienceView .aud-classement li{grid-template-columns:20px minmax(0,1fr) 70px 44px;gap:8px}#audienceView .aud-classement small{display:none}}
 @media (max-width:900px){#audienceView .aud-grille2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){html body:not(#st-a):not(#st-b) .content #audienceView .aud-carte strong{font-size:1.7rem}#audienceView .aud-cartes{grid-template-columns:repeat(2,minmax(0,1fr))}#audienceView .aud-total{grid-column:1/-1}#audienceView .aud-bulle{min-width:140px}}
 @media (prefers-reduced-motion:reduce){#audienceView .aud-carte{transition:none}}
