@@ -1,0 +1,33 @@
+/* Espace enseignant — menu « Audience » : style sombre bleu nuit, pastilles de couleur par site. */
+#audienceView .aud{display:grid;gap:16px}
+#audienceView .aud-tete{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between}
+#audienceView .aud-tete h2{margin:0 0 4px}
+#audienceView .aud-tete .teach-help{margin:0}
+#audienceView .aud-actions{display:flex;flex-wrap:wrap;gap:6px}
+html body:not(#st-a):not(#st-b) .content #audienceView .aud-actions button{min-height:38px;padding:6px 13px;font:600 .85rem var(--st-f-mono,monospace)}
+html body:not(#st-a):not(#st-b) .content #audienceView .aud-actions button.actif{background:var(--st-volt,#ff8a1e)!important;border-color:var(--st-volt,#ff8a1e)!important;color:var(--st-volt-ink,#1a0d00)!important}
+#audienceView .aud-charge{opacity:.6;transition:opacity .2s}
+#audienceView .aud-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#audienceView .aud-carte{--aud:#93abc7;display:grid;gap:2px;padding:12px 14px;border:1px solid var(--st-wire,#1e4569);border-left:4px solid var(--aud);border-radius:6px;background:#061325}
+#audienceView .aud-total{--aud:var(--st-ink,#e9f1fb);background:var(--st-panel-2,#0f2846)}
+#audienceView .aud-nom{display:flex;align-items:center;gap:7px;color:var(--st-muted,#93abc7);font:600 .8rem var(--st-f-body,sans-serif)}
+#audienceView :is(.aud-nom,.aud-site h4) i{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--aud);box-shadow:0 0 8px var(--aud)}
+html body:not(#st-a):not(#st-b) .content #audienceView .aud-carte strong{font:800 2rem/1.05 var(--st-f-display,sans-serif);color:var(--st-ink,#e9f1fb)!important}
+#audienceView .aud-titre{margin:6px 0 0;font:700 .8rem var(--st-f-mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--st-muted,#93abc7)!important}
+#audienceView .aud-graph{display:block;width:100%;height:auto}
+#audienceView .aud-graph text{fill:var(--st-muted,#93abc7);font:11px var(--st-f-mono,monospace)}
+#audienceView .aud-graph .aud-axe{stroke:var(--st-muted,#93abc7);stroke-width:1}
+#audienceView .aud-graph .aud-grille{stroke:var(--st-wire,#1e4569);stroke-dasharray:3 4}
+#audienceView .aud-graph g:hover rect[fill]:not([fill="transparent"]){filter:brightness(1.25)}
+#audienceView .aud-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+#audienceView .aud-site{--aud:#93abc7;padding:10px 12px;border:1px solid var(--st-wire,#1e4569);border-radius:6px;background:#061325}
+#audienceView .aud-site h4{display:flex;align-items:center;gap:7px;margin:0 0 8px;font:700 .95rem var(--st-f-body,sans-serif)}
+#audienceView .aud-site ol{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+#audienceView .aud-site li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:4px 8px;font:.82rem var(--st-f-mono,monospace);overflow:hidden}
+#audienceView .aud-site li a{position:relative;z-index:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--st-ink,#e9f1fb)!important;text-decoration:none}
+#audienceView .aud-site li a:hover{text-decoration:underline}
+#audienceView .aud-site li b{position:relative;z-index:1;color:var(--st-ink,#e9f1fb)}
+#audienceView .aud-barre{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--aud);opacity:.16}
+#audienceView .aud-vide{margin:0;padding:18px;border:1px dashed var(--st-wire,#1e4569);border-radius:6px;color:var(--st-muted,#93abc7)}
+#audienceView .aud-note{margin:0;font-size:.8rem}
+@media (max-width:600px){#audienceView .aud-carte strong{font-size:1.6rem!important}#audienceView .aud-cartes{grid-template-columns:repeat(2,minmax(0,1fr))}#audienceView .aud-total{grid-column:1/-1}}
