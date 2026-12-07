@@ -21,7 +21,8 @@ async function base() {
       select coalesce(auth.jwt()->>'aal', 'aal1') = 'aal2' $$;
     grant usage on schema auth, melec_security to anon, authenticated;
     grant select on auth.jwt_claims to anon, authenticated;`);
-  await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261207140000_audience.sql'), 'utf8'));
+  for (const f of ['20261207140000_audience.sql', '20261207150000_audience_tendance.sql'])
+    await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', f), 'utf8'));
   return db;
 }
 const claims = (db, c) => db.exec(`reset role; update auth.jwt_claims set claims = '${JSON.stringify(c)}'; set role authenticated`);
@@ -61,7 +62,7 @@ test('audience_resume : enseignant avec Authenticator seulement', async () => {
   const db = await base();
   await db.exec(`insert into public.audience_jours (jour, site, page, vues, visites) values
     (current_date, 'atelier', '/', 10, 4), (current_date, 'carnet', '/', 3, 2),
-    (current_date - 400, 'atelier', '/', 99, 99)`);
+    (current_date - 400, 'atelier', '/', 99, 99), (current_date - 35, 'atelier', '/', 7, 5)`);
   await db.exec('grant execute on function public.audience_resume(integer) to anon');
   await db.exec('set role authenticated');
   await claims(db, { sub: '00000000-0000-0000-0000-000000000002', aal: 'aal2' });
@@ -72,6 +73,7 @@ test('audience_resume : enseignant avec Authenticator seulement', async () => {
   const r = (await db.query('select public.audience_resume(30) r')).rows[0].r;
   assert.equal(r.jours.reduce((s, j) => s + j.vues, 0), 13);
   assert.equal(r.pages.length, 2);
+  assert.deepEqual(r.precedent, { atelier: { vues: 7, visites: 5 } }, 'période précédente de même durée');
   await db.exec('reset role');
 });
 
