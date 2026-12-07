@@ -171,3 +171,8 @@ html.eleve-connexion body:not(#cx-a):not(#cx-b) #studentContactPanel .portal-but
 }
 html.eleve-connexion body:not(#cx-a):not(#cx-b) #studentContactPanel .portal-button:hover { background: #ff9d42 !important; }
 html.eleve-connexion body:not(#cx-a):not(#cx-b) #studentContactPanel #contactStatus:empty { display: none !important; }
+
+/* Code d'inscription élève (07/12/2026) */
+.portal-label-note { opacity: .7; font-weight: 400; }
+.portal-code-input { letter-spacing: .12em; text-transform: uppercase; }
+.portal-code-input::placeholder { text-transform: none; letter-spacing: .04em; }
