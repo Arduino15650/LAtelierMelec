@@ -1,0 +1,22 @@
+/* Bas de page commun aux 5 sites (08/12/2026) : même titre, mêmes pastilles, même ordre partout.
+   1. « Autres sites » : pastilles arrondies, dans l'ordre MELEC-Addict, L'Atelier MELEC, Carnet de compétences, Habil-MELEC, SciMathTech (sauf le site lui-même).
+   2. Liens discrets (responsable, administration, contact) : texte souligné, petite taille.
+   3. Mention de droits et lien « Mentions légales ».
+   Couleurs tirées de la couleur du texte du bas de page : lisible sur chaque thème. */
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec, html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec :is(.pm-titre, .pm-site, .pm-lien, .pm-note) { font-family: "Archivo", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-sites { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-titre { flex: 1 1 100%; margin: 0; font-size: 12.5px !important; font-weight: 800 !important; letter-spacing: .14em; text-transform: uppercase; line-height: 1.3; color: inherit !important; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-site { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent) !important; background: color-mix(in srgb, currentColor 7%, transparent) !important; box-shadow: none !important; color: inherit !important; font-size: 15px !important; font-weight: 700 !important; line-height: 1.2; text-decoration: none !important; white-space: nowrap; transition: border-color .12s, background .12s; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-site > span { font-size: 18px; line-height: 1; opacity: .85; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-site:is(:hover, :focus-visible) { border-color: #ffd84d !important; background: color-mix(in srgb, currentColor 14%, transparent) !important; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-site:focus-visible { outline: 3px solid #ffd84d; outline-offset: 2px; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-discret { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin: 0; padding: 0; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-lien { display: inline-flex; align-items: center; min-height: 32px; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; color: inherit !important; font: inherit; font-size: 14px !important; font-weight: 600 !important; text-decoration: underline !important; text-underline-offset: 3px; cursor: pointer; }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-lien:is(:hover, :focus-visible) { text-decoration-color: #ffd84d !important; }
+@media (max-width: 520px) {
+  html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-site { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-site { transition: none; } }
+@media print { .pied-melec .pm-sites, .pied-melec .pm-discret { display: none !important; } }
+html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-note { font-size: 14px !important; font-weight: 600 !important; color: inherit !important; }
