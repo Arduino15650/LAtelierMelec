@@ -1,0 +1,73 @@
+/* Espace enseignant : toutes les rubriques au format « maquette A » (08/12/2026), comme le tableau de bord (tableau-atelier.css).
+   Fond vert profond conservé ; chaque bloc devient un coffret crème à contour d'encre et ombre portée,
+   champs blancs, boutons pilule, élément choisi en jaune. Plus aucun bloc bleu nuit translucide.
+   Chargée en dernier : n'affiche, ne masque et ne déplace aucun contrôle. */
+
+/* ---------- Coffrets ---------- */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(
+  .panel:not(.block-card):not(.task-line), details.referential-section, .bo-note, .teach-card, .teach-panel, .su-card, .su-panel,
+  .mg-panel, .mg-card, .pfmp-card, .pfmp-box, .devis-card, .ot-docs-col, .ot-guide, .admin-card, .portal-message) {
+  --ca-encre: #1d1d1f;
+  background: #f3f1ea !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 22px !important;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .35) !important; backdrop-filter: none !important; color: #1d1d1f !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.panel.block-card, .panel.task-line) { background: #fffdf7 !important; border: 1.5px solid #c9c5b8 !important; border-radius: 14px !important; box-shadow: none !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.panel, details.referential-section, .bo-note)::before { display: none !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.panel, details.referential-section, .bo-note, .teach-card, .teach-panel, .su-card, .su-panel, .mg-panel, .mg-card, .pfmp-card, .pfmp-box, .devis-card, .admin-card, .portal-message)
+  :is(h2, h3, h4, h5, p, li, label, summary, span:not(.unit), b, strong, small, em, dt, dd, th, td, legend, div, a:not(.button)) {
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; text-shadow: none !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.panel, details.referential-section, .bo-note) :is(.muted, .hint, .help, .field-help, .portal-small, small) { color: #5d5a52 !important; -webkit-text-fill-color: #5d5a52 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view .panel :is(h2, h3) { font-family: "Archivo", system-ui, sans-serif !important; font-weight: 900 !important; text-transform: none !important; letter-spacing: -.01em !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view .panel.empty { border-style: dashed !important; box-shadow: none !important; }
+
+/* ---------- Champs ---------- */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+  background-color: #fff !important; border: 2px solid #1d1d1f !important; border-radius: 10px !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; box-shadow: none !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(input, textarea)::placeholder { color: #6b675c !important; -webkit-text-fill-color: #6b675c !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view option { background: #fff !important; color: #1d1d1f !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(input, select, textarea):focus-visible { outline: 3px solid #ffd500 !important; outline-offset: 2px; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(input[type="checkbox"], input[type="radio"]) { accent-color: #1d1d1f; }
+
+/* ---------- Boutons : pilule blanche à contour d'encre ; l'action orange de L'Atelier reste orange ---------- */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.button, .ccf-submenu, .app-back-button, .secondary, .subtle, .teach-tab, .su-tab, [role="tab"], button:not([class]), button[class=""], [data-teach-tab]):not([role="switch"]) {
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 99px !important;
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; font-weight: 800 !important; box-shadow: 0 3px 0 rgba(0, 0, 0, .35) !important; text-shadow: none !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.button, .ccf-submenu, .app-back-button, .secondary, .subtle, .teach-tab, .su-tab, [role="tab"]) :is(span, svg, b) { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.button.primary, .button.orange, .primary, .portal-button) { background: #ff7a1a !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view :is(button, a, [role="tab"]):is(.active, .on, .selected, [aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="true"]):not([role="switch"]) {
+  background: #ffd500 !important; border: 2px solid #1d1d1f !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; box-shadow: 0 3px 0 #1d1d1f !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(button, .button):disabled { opacity: .55; box-shadow: none !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(button, .button, .ccf-submenu):focus-visible { outline: 3px solid #ffd500 !important; outline-offset: 3px; }
+
+/* ---------- Tableaux ---------- */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.panel, .teach-card, .teach-panel, .su-panel) :is(table, thead, tbody, tr, th, td) { background: transparent !important; border-color: #d4cfc1 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell .view :is(.panel, .teach-card, .teach-panel, .su-panel) th { background: #e7e3d6 !important; font-weight: 800 !important; }
+
+/* ---------- Accueil : cartes d'accès aux rubriques en coffrets crème ---------- */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell #homeView .home-access-card {
+  background: #f3f1ea !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 18px !important;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .35) !important; backdrop-filter: none !important; color: #1d1d1f !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell #homeView .home-access-card::before { display: none !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell #homeView .home-access-card :is(span, strong, b, small, p, em) { color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; text-shadow: none !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell #homeView .home-access-card > span:first-child { background: #ffd500 !important; border: 2px solid #1d1d1f !important; border-radius: 8px !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell #homeView .home-access-card:hover { transform: translateY(-2px); }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body main.shell #homeView .home-access-card:focus-visible { outline: 3px solid #ffd500 !important; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) { html body main.shell .home-access-card:hover { transform: none !important; } }
+/* Pictogramme Excel : la lettre reste blanche sur le vert. */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .excel-icon, html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .excel-icon * { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+
+/* ---------- Menu principal : pastilles blanches, rubrique ouverte en jaune (même signal partout) ---------- */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body #teacherPrimaryNav :is(.nav, .nav-group-btn) {
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; box-shadow: none !important; text-shadow: none !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body #teacherPrimaryNav :is(.nav, .nav-group-btn) :is(span, b) { color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body #teacherPrimaryNav :is(.nav.active, .nav[aria-current="page"], .nav-group.has-active > .nav-group-btn, .nav-group-btn[aria-expanded="true"]) {
+  background: #ffd500 !important; border-color: #1d1d1f !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; box-shadow: 0 3px 0 #1d1d1f !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body #teacherPrimaryNav :is(.nav, .nav-group-btn):focus-visible { outline: 3px solid #ffd500 !important; outline-offset: 3px; }

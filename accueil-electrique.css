@@ -50,3 +50,12 @@ section.row-sec{background:transparent}
 .entry:focus-visible::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.entry:hover::after{animation:none}:is(.act-pill,.sub-pill,.comp-pill,.btn.primary,.top .btn):hover::after{animation:none;opacity:0}}
 @media print{body{background:#fff}.entry::after,.sheet::before,.insp::before,.cform::before{content:none}}
+/* Très petits écrans (300–340 px) : la fiche d'évaluation, le cadran et les chiffres du référentiel tiennent dans la largeur (08/12/2026). */
+@media (max-width:340px){
+  .eval{grid-template-columns:minmax(0,1fr)!important}
+  .eval>*,.sheet,.meter{min-width:0!important;max-width:100%}
+  .figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .figures>*{min-width:0}
+  .meter .formula{font-size:12px}
+}
+.meter .formula .nw{white-space:nowrap}
