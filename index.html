@@ -393,6 +393,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <link rel="stylesheet" href="accueil-electrique.css?v=20261014-1">
 <link rel="stylesheet" href="cartes-chiffres.css?v=20261128b">
 <link rel="stylesheet" href="accueil-atelier.css?v=20261208">
+<link rel="stylesheet" href="accueil-reseau.css?v=20261208">
 
 </head>
 <body>
@@ -489,6 +490,20 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 
 
 <!-- ═════ Q4 RÉFÉRENTIEL ═════ -->
+<section class="reseau" id="reseau" aria-labelledby="reseau-titre">
+  <div class="rs-bande" aria-hidden="true"></div>
+  <div class="rs-corps">
+    <div class="rs-plan">
+      <p class="rs-sur">Le réseau · une ligne par compétence</p>
+      <h2 id="reseau-titre">13 compétences, 5 activités</h2>
+      <div class="rs-plan-ici"></div>
+      <p class="rs-legende"><span><i class="rs-station pleine" style="--c:#1a1a1a"></i> activité de l’épreuve où la compétence est évaluée</span><span><i class="rs-station" style="--c:#1a1a1a"></i> activité qui la mobilise aussi</span></p>
+    </div>
+    <div class="rs-detail" aria-live="polite"></div>
+  </div>
+  <p class="rs-source">Source : arrêté du 1er mars 2024, tableaux III.2.1 « Description des compétences ».</p>
+</section>
+
 <section class="row-sec" id="referentiel" aria-labelledby="t4">
   <div class="wrap">
     <div class="sec-head">
@@ -559,6 +574,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 </footer>
 
 <script src="referential.js?v=20261012-bo"></script>
+<script src="accueil-reseau.js?v=20261208"></script>
 <script>
 (function(){
 'use strict';
