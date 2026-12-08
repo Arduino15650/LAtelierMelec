@@ -1,0 +1,41 @@
+/* Accueil « Atelier » (08/12/2026) — même thème que MELEC-Addict.
+   Fond vert profond, bande jaune et noire, barre de cuivre parcourue par le courant,
+   et deux portes d'entrée : boîtier clair côté enseignant, carte colorée côté élève.
+   Chargé en dernier dans index.html. Ne masque et ne déplace aucun contrôle. */
+:root{--night:#0b3b36;--panel:#0a3531;--panel-2:#0f4c46;--wire:#1f6a61;--muted:#a9d2ca;--b1:#9ad6ff;--b2:#ffb777}
+html body:not(#aa-a):not(#aa-b){background-color:#0b3b36;background-image:linear-gradient(rgba(127,240,216,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(127,240,216,.09) 1px,transparent 1px),linear-gradient(180deg,rgba(7,52,47,.88),rgba(5,38,34,.95)),url('background-melec-tools.webp')}
+html body:not(#aa-a):not(#aa-b) :is(.sheet,.figures,.mx-wrap,.insp,.cform,.bo-wrap){background:rgba(6,40,36,.7)!important}
+html body:not(#aa-a):not(#aa-b) .site-link{background:linear-gradient(140deg,rgba(var(--acc),.26),rgba(var(--acc),.06) 60%,rgba(6,40,36,.6))}
+html body:not(#aa-a):not(#aa-b) header.top{border-top:14px solid #ffd500;border-image:repeating-linear-gradient(135deg,#111 0 18px,#ffd500 18px 36px) 14 0 0 0}
+
+/* Le courant sous la présentation */
+html body:not(#aa-a):not(#aa-b) .hero{border-bottom:0}
+html body:not(#aa-a):not(#aa-b) .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:linear-gradient(90deg,transparent 0 40%,#fff3b0 48%,#fff 50%,#fff3b0 52%,transparent 60% 100%) 0 0/240px 100% repeat-x,linear-gradient(#d08a4a,#9c5a22);box-shadow:0 0 8px rgba(255,179,0,.7);animation:aa-courant 1.6s linear infinite}
+@keyframes aa-courant{to{background-position:240px 0,0 0}}
+
+/* Les deux portes d'entrée */
+html body:not(#aa-a):not(#aa-b) .entries{gap:16px;max-width:680px}
+html body:not(#aa-a):not(#aa-b) .entries a.entry{position:relative;overflow:hidden;padding:18px;min-height:92px;transition:transform .15s,box-shadow .15s}
+html body:not(#aa-a):not(#aa-b) .entries a.entry strong{font-size:1.12rem}
+html body:not(#aa-a):not(#aa-b) .entries a.entry small{font-size:.86rem;line-height:1.35}
+/* Côté enseignant : le boîtier clair */
+html body:not(#aa-a):not(#aa-b) .entries a.entry.teacher{background:linear-gradient(#ffffff,#f1efe9);color:#1d1f22;border:2px solid #cfcabd;border-radius:14px;box-shadow:0 4px 0 #a9a498,0 16px 30px rgba(0,0,0,.3)}
+html body:not(#aa-a):not(#aa-b) .entries a.entry.teacher :is(strong,.arr){color:#1d1f22}
+html body:not(#aa-a):not(#aa-b) .entries a.entry.teacher small{color:#3a3d42}
+html body:not(#aa-a):not(#aa-b) .entries a.entry.teacher .ic{background:#ff7a1a;border-color:#1d1f22;color:#1d1200}
+html body:not(#aa-a):not(#aa-b) .entries a.entry.teacher:is(:hover,:focus-visible){background:linear-gradient(#ffffff,#f1efe9);transform:translateY(-3px);box-shadow:0 7px 0 #a9a498,0 0 0 3px rgba(255,196,0,.6),0 0 26px rgba(255,179,0,.45)}
+/* Côté élève : la carte colorée */
+html body:not(#aa-a):not(#aa-b) .entries a.entry:not(.teacher){background:#fff1cc;color:#1b1b1b;border:3px solid #1b1b1b;border-radius:18px;box-shadow:0 6px 0 #1b1b1b}
+html body:not(#aa-a):not(#aa-b) .entries a.entry:not(.teacher) :is(strong,.arr){color:#1b1b1b}
+html body:not(#aa-a):not(#aa-b) .entries a.entry:not(.teacher) small{color:#3a3320}
+html body:not(#aa-a):not(#aa-b) .entries a.entry:not(.teacher) .ic{background:#22c55e;border:3px solid #1b1b1b;border-radius:99px;color:#1b1b1b}
+html body:not(#aa-a):not(#aa-b) .entries a.entry:not(.teacher):is(:hover,:focus-visible){background:#ffe9a8;transform:translateY(-3px);box-shadow:0 9px 0 #1b1b1b}
+/* L'éclair qui traverse la porte survolée */
+html body:not(#aa-a):not(#aa-b) .entries a.entry::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg);pointer-events:none}
+html body:not(#aa-a):not(#aa-b) .entries a.entry:is(:hover,:focus-visible)::after{animation:aa-eclair .55s ease-out}
+@keyframes aa-eclair{to{left:125%}}
+
+@media (prefers-reduced-motion:reduce){
+  html body:not(#aa-a):not(#aa-b) .hero::after,html body:not(#aa-a):not(#aa-b) .entries a.entry::after{animation:none!important}
+  html body:not(#aa-a):not(#aa-b) .entries a.entry{transition:none}
+}
