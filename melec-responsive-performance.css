@@ -3,9 +3,9 @@
 .content,.view,.portal-shell,.portal-panel,.teaching-space,.teach-card,.teach-preview-content{min-width:0}
 .view img,.portal-panel img{max-width:100%;height:auto}
 .teaching-space .teach-row,.teaching-space .teach-section-heading,.teaching-space .teach-item{min-width:0}
-.teaching-space .teach-row button,.teaching-space .teach-row select,.teaching-space .teach-row input{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.teaching-space .teach-row button,.teaching-space .teach-row select,.teaching-space .teach-row input{max-width:100%;white-space:normal;overflow-wrap: break-word}
 .teaching-space .teach-section-heading>div,.teaching-space .teach-item>div{min-width:0}
-.teaching-space .teach-head h1,.teaching-space .teach-card h2,.teaching-space .teach-card h3,.portal-panel h1,.portal-panel h2,.portal-panel h3{overflow-wrap:anywhere;line-height:1.2}
+.teaching-space .teach-head h1,.teaching-space .teach-card h2,.teaching-space .teach-card h3,.portal-panel h1,.portal-panel h2,.portal-panel h3{overflow-wrap: break-word;line-height:1.2}
 .teaching-space .teach-editable,.lesson-content{min-width:0}
 
 /* Le format A4 ne doit limiter que l'impression, pas la lecture à l'écran. */
@@ -22,7 +22,7 @@
   .teaching-space .teach-card,.portal-panel{max-width:100%}
   .teaching-space .teach-preview-content,.teach-pdf-attachments,.teach-pdf-card{min-width:0;max-width:100%}
   .teach-preview{max-width:calc(100vw - 12px)}
-  .teach-preview-actions{max-width:100%;overflow-wrap:anywhere}
+  .teach-preview-actions{max-width:100%;overflow-wrap: break-word}
   .teach-preview-actions strong{min-width:0;flex:1 1 180px}
   .portal-page{background-attachment:scroll!important}
 }
@@ -56,7 +56,7 @@
   .portal-header img{width:clamp(54px,17vw,76px);height:auto;flex:none}
   .portal-header>div{min-width:0}
   .portal-header h1{font-size:clamp(22px,6vw,30px);line-height:1.1}
-  .portal-header p{overflow-wrap:anywhere}
+  .portal-header p{overflow-wrap: break-word}
   .portal-panel{padding:clamp(12px,3.4vw,18px);border-radius:16px}
   .portal-actions.student-refresh-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .portal-actions.student-refresh-actions button{width:100%;min-width:0;min-height:40px;padding:7px 8px;font-size:clamp(12px,3.2vw,14px);line-height:1.2;white-space:normal}
@@ -65,7 +65,7 @@
   .portal-tabs button{min-width:0;padding:8px 11px;font-size:clamp(12px,3.3vw,14px);line-height:1.25;white-space:normal}
   .student-pane,.portal-list,.portal-list details,.student-tp-card,.student-tp-viewer,.student-tp-viewer section{min-width:0;max-width:100%}
   .student-tp-card,.portal-list details{padding:10px}
-  .student-tp-card button,.portal-list summary{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+  .student-tp-card button,.portal-list summary{max-width:100%;overflow-wrap: break-word;white-space:normal}
   .student-pdf-controls{justify-content:center;gap:4px}
   .student-pdf-controls button,.student-pdf-form-actions button{min-height:34px;padding:4px 6px;font-size:12px;line-height:1.15}
   .student-pdf-scroll{max-height:75svh}

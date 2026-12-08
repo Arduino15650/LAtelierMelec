@@ -90,7 +90,7 @@ html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge::before{content:
 html body.team-mode:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge::before{content:"Équipe"}
 @media (max-width:600px){
   html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .mobile-brand-subtitle{display:none!important}
-  html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge{font-size:.6rem!important;padding:2px 7px}
+  html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge{font-size:.75rem!important;padding:2px 7px}
 }
 /* Accueil enseignant sur téléphone et tablette : le titre est déjà dans la barre haute, on ne le répète pas. */
 @media (max-width:899px){
@@ -103,7 +103,7 @@ html body.team-mode:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge::befor
   html body.portal-page:not(#ia-a):not(#ia-b):not(#ia-c) .portal-header{gap:10px}
   html body.portal-page:not(#ia-a):not(#ia-b):not(#ia-c) .space-title{flex-wrap:nowrap}
   html body.portal-page:not(#ia-a):not(#ia-b):not(#ia-c) .space-title h1{font-size:clamp(1.05rem,5.2vw,1.4rem)!important}
-  html body:not(#ia-a):not(#ia-b):not(#ia-c) .space-badge{font-size:.58rem!important;padding:2px 6px;letter-spacing:.08em}
+  html body:not(#ia-a):not(#ia-b):not(#ia-c) .space-badge{font-size:.75rem!important;padding:2px 6px;letter-spacing:.08em}
   html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-copy{flex-wrap:nowrap!important;max-width:none!important;width:auto!important;overflow:visible!important}
   html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-logo,html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-logo img{width:44px!important;height:44px!important;min-width:44px!important;flex-basis:44px!important}
   html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand{gap:8px!important;padding-left:0!important;min-width:0}
@@ -114,9 +114,9 @@ html body.team-mode:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge::befor
   html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand{justify-self:start!important;justify-content:flex-start!important;width:auto!important;max-width:100%!important}
 }
 @media (max-width:350px){
-  html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-copy strong,html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-copy strong span{font-size:11px!important;letter-spacing:0!important}
+  html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-copy strong,html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-copy strong span{font-size:12px!important;letter-spacing:0!important}
   html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-logo,html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-logo img{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important}
-  html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge{font-size:.52rem!important;padding:2px 5px;letter-spacing:.04em}
+  html body:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge{font-size:.75rem!important;padding:2px 5px;letter-spacing:.04em}
 }
 /* Bouton « ← Retour » en haut de page : visible seulement s'il existe une étape précédente (retour.js). */
 html body:not(#ia-a):not(#ia-b):not(#ia-c) #appBackButton{display:none!important}
@@ -134,7 +134,7 @@ html body.portal-page:not(#ia-a):not(#ia-b):not(#ia-c) .portal-header #appBackBu
 /* Téléphone, bouton retour affiché : titre un peu plus petit pour garder tout sur une ligne. */
 @media (max-width:600px){
   html body.retour-actif:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-copy strong,html body.retour-actif:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-copy strong span{font-size:12px!important;letter-spacing:0!important}
-  html body.retour-actif:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge{font-size:.5rem!important;padding:2px 5px;letter-spacing:.03em}
+  html body.retour-actif:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .space-badge{font-size:.75rem!important;padding:2px 5px;letter-spacing:.03em}
   html body.retour-actif:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-logo,html body.retour-actif:not(#ia-a):not(#ia-b):not(#ia-c) .topbar .brand-logo img{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important}
   html body.portal-page:not(#ia-a):not(#ia-b):not(#ia-c) .space-title h1{white-space:nowrap!important}
   html body.portal-page.retour-actif:not(#ia-a):not(#ia-b):not(#ia-c) .space-title h1{font-size:clamp(.95rem,4.3vw,1.2rem)!important}
@@ -165,5 +165,5 @@ html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-reference
   html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-grid{gap:6px!important}
   html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-card strong{white-space:normal;font-size:.8rem!important}
   html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-grid>.knowledge-card{padding:5px 11px 5px 5px!important;gap:7px}
-  html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-grid>.knowledge-card::before{width:20px;height:20px;font-size:.66rem}
+  html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-grid>.knowledge-card::before{width:20px;height:20px;font-size:.75rem}
 }

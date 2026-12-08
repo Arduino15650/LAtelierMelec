@@ -103,7 +103,7 @@
 #activitiesView .activity-card:nth-of-type(4n + 2) { background: #e0f4e9 !important; border-color: #86c5a2 !important; }
 #activitiesView .activity-card:nth-of-type(4n + 3) { background: #efe6fb !important; border-color: #baa1dd !important; }
 #activitiesView .activity-card:nth-of-type(4n) { background: #fff0d9 !important; border-color: #dba966 !important; }
-#activitiesView .activity-card :is(h3,strong,summary,span) { color: #12324f; overflow-wrap: anywhere; }
+#activitiesView .activity-card :is(h3,strong,summary,span) { color: #12324f; overflow-wrap: break-word; }
 #activitiesView .activity-card .activity-entry-body {
   background: #ffffffb8;
   border-top: 1px solid #8da9c5;
@@ -117,5 +117,5 @@
   #teachingView #teachBody > .teach-card { padding: 14px; }
   #activitiesView .activity-class-group,
   #activitiesView .activity-group-fold,
-  #activitiesView .activity-card { max-width: 100%; overflow-wrap: anywhere; }
+  #activitiesView .activity-card { max-width: 100%; overflow-wrap: break-word; }
 }

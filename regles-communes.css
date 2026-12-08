@@ -1,0 +1,13 @@
+/* Règles communes à tous les sites (08/12/2026), chargées en dernier.
+   Élément sélectionné : toujours le même signal, partout — fond jaune de signalisation, texte encre.
+   Vaut pour les pastilles du menu, les onglets, les filtres et tout bouton à état « choisi ». */
+html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(button, a, [role="tab"]):is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="true"], .active, .on, .selected, .is-active, [data-state="active"]):not([role="switch"]):not(.aud-leg):not(.mdp-voir):not(.breaker):not([class*="interrupteur"]):not([class*="switch"]):not([class*="toggle"]):not(.aud-leg):not(.mdp-voir):not(.breaker):not([class*="interrupteur"]):not([class*="switch"]):not([class*="toggle"]) {
+  background: #ffd500 !important; background-image: none !important; border-color: #ffd500 !important;
+  color: #14110f !important; -webkit-text-fill-color: #14110f !important; text-shadow: none !important;
+  box-shadow: 0 0 0 2px rgba(255, 213, 0, .35) !important;
+}
+html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(button, a, [role="tab"]):is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="true"], .active, .on, .selected, .is-active, [data-state="active"]):not([role="switch"]):not(.aud-leg):not(.mdp-voir):not(.breaker):not([class*="interrupteur"]):not([class*="switch"]):not([class*="toggle"]):not(.aud-leg):not(.mdp-voir):not(.breaker):not([class*="interrupteur"]):not([class*="switch"]):not([class*="toggle"]) :is(span, b, strong, small, em, i, svg) {
+  color: #14110f !important; -webkit-text-fill-color: #14110f !important; stroke: currentColor; background-color: transparent !important; border-color: currentColor !important;
+}
+/* Pas de mot coupé au milieu : retour à la ligne entre les mots, jamais dedans. */
+html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(h1, h2, h3, h4, h5, p, li, b, strong, span, a, button, label, th, td, summary, dt, dd) { word-break: normal !important; hyphens: manual !important; }

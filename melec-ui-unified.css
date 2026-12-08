@@ -19,10 +19,10 @@
 #teachingView :is(.teach-help,.teach-meta),#studentDashboard .portal-small{font-size:14px;line-height:1.45}
 #teachingView .teach-tp-response-list{grid-template-columns:minmax(0,1fr)}
 #teachingView .teach-tp-response-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;padding:12px;font-size:15px;line-height:1.4}
-#teachingView .teach-tp-response-label{display:block;min-width:0;overflow-wrap:anywhere;font-weight:600}
+#teachingView .teach-tp-response-label{display:block;min-width:0;overflow-wrap: break-word;font-weight:600}
 #teachingView .teach-tp-response-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #teachingView .teach-tp-response-actions button{min-width:0;max-width:100%;margin:0;white-space:normal;text-align:center}
-#teachingView .teach-tp-response-row .teach-help{display:block;min-height:0;overflow-wrap:anywhere}
+#teachingView .teach-tp-response-row .teach-help{display:block;min-height:0;overflow-wrap: break-word}
 #teachingView .teach-tp-response-actions .warn{background:#a74e28;color:#fff}
 #teachingView .teach-tp-final-actions{display:inline-flex;align-items:center;gap:7px;flex-wrap:nowrap;max-width:100%}
 #teachingView .teach-tp-final-actions button{white-space:nowrap}

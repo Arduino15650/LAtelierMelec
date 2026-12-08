@@ -30,7 +30,7 @@
     .teach-asset-options .teach-editor-toolbar{max-width:100%;min-width:0;flex-wrap:wrap}
     .teach-asset-field{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
     .teach-asset-field>label{display:block;margin:0;font-weight:700}
-    .teach-asset-input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:11px 13px;border:1px solid #86a9d0;border-radius:10px;background:#fff;color:#173450;overflow-wrap:anywhere}
+    .teach-asset-input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:11px 13px;border:1px solid #86a9d0;border-radius:10px;background:#fff;color:#173450;overflow-wrap: break-word}
     .teach-asset-comment{min-height:96px}
     .teach-asset-input:empty:before{content:attr(data-placeholder);color:#63748a;pointer-events:none}
     .teach-asset-field input[type=range]{display:block;width:min(100%,420px);margin-top:8px}
@@ -56,7 +56,7 @@
     .cloud-card input[type=email],.cloud-card input[type=password],.cloud-card input[type=file]{box-sizing:border-box;width:100%;min-height:46px;padding:10px;border:1px solid #8ca9c9;border-radius:12px;background:#fff;color:#172b45;font-size:16px}
     .cloud-card button{min-height:46px;padding:10px 17px;border:0;border-radius:999px;background:#145cb5;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
     .cloud-card button.secondary{background:#dcecff;color:#123661;border:1px solid #8cb7ec}.cloud-card button:disabled{opacity:.55;cursor:wait}
-    .cloud-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}.cloud-status{min-height:20px;margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}
+    .cloud-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}.cloud-status{min-height:20px;margin:12px 0 0;font-size:14px;overflow-wrap: break-word}
     .cloud-status.error{color:#ad2525}.cloud-status.success{color:#125d36}
     .cloud-toolbar{display:flex;align-items:center;justify-content:flex-end;padding:8px 24px;background:transparent;color:#fff;font:13px Arial,sans-serif}
     .cloud-toolbar[hidden]{display:none!important}
@@ -80,14 +80,14 @@
       .topbar{box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;overflow:hidden!important}
       .topbar .brand{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important}
       .topbar .brand-copy{flex:1 1 auto!important;min-width:0!important;max-width:calc(100vw - 90px)!important}
-      .topbar .brand-copy strong{display:block!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
-      .topbar .brand-copy p{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+      .topbar .brand-copy strong{display:block!important;max-width:100%!important;white-space:normal!important;overflow-wrap: break-word!important}
+      .topbar .brand-copy p{max-width:100%!important;white-space:normal!important;overflow-wrap: break-word!important}
       #mobileMenuToggle{display:inline-flex!important;align-items:center;justify-content:center;min-height:46px;margin:10px 12px;padding:8px 18px;border:1px solid #e3a34c;border-radius:999px;background:#174878;color:#fff;font:700 15px Arial,sans-serif;cursor:pointer}
       #mobileMenuToggle:focus-visible{outline:3px solid #ffc275;outline-offset:3px}
       #teacherPrimaryNav,.home-active #teacherPrimaryNav{display:none!important;position:relative!important;inset:auto!important;z-index:60!important;box-sizing:border-box!important;width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;height:auto!important;max-height:65dvh!important;margin:0 12px 12px!important;padding:12px!important;overflow-x:hidden!important;overflow-y:auto!important;flex-direction:row!important;gap:8px!important;border:1px solid #7ca7d0!important;border-radius:16px!important;background:#082a49!important;box-shadow:0 12px 28px #0006!important}
       body.mobile-nav-open #teacherPrimaryNav,body.mobile-nav-open.home-active #teacherPrimaryNav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
       #teacherPrimaryNav::before,#teacherPrimaryNav::after{display:none!important}
-      #teacherPrimaryNav .nav,#teacherPrimaryNav .nav:not(.active),.subpage-active #teacherPrimaryNav .nav{display:flex!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important;text-align:left!important;color:#fff!important;background:#174878!important;border:1px solid #527fa9!important;border-radius:10px!important;font-size:13px!important}
+      #teacherPrimaryNav .nav,#teacherPrimaryNav .nav:not(.active),.subpage-active #teacherPrimaryNav .nav{display:flex!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;white-space:normal!important;overflow-wrap: break-word!important;line-height:1.2!important;text-align:left!important;color:#fff!important;background:#174878!important;border:1px solid #527fa9!important;border-radius:10px!important;font-size:13px!important}
       #teacherPrimaryNav .nav.active{background:#d18213!important;color:#fff!important;border-color:#f5c778!important}
       #teacherPrimaryNav .nav span{display:inline!important;flex:0 0 auto!important;width:22px!important;margin-right:5px!important;color:inherit!important}
       #teacherPrimaryNav .cloud-toolbar{display:flex!important;grid-column:1/-1!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;justify-content:stretch!important}
@@ -119,7 +119,7 @@
       .topbar .brand-copy{flex:0 1 auto!important;width:auto!important;max-width:none!important;text-align:center!important}
       .topbar .brand-copy strong,.topbar .brand-copy strong span{font-size:clamp(16px,4vw,20px)!important;line-height:1.08!important;white-space:nowrap!important;overflow-wrap:normal!important;text-align:center!important}
       .topbar .brand-copy p{display:none!important}
-      .topbar .mobile-brand-subtitle{display:block!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:36em!important;margin:0 auto!important;padding:0 4px!important;color:#d6e3f3!important;font:400 clamp(11px,2.8vw,14px)/1.35 Arial,sans-serif!important;text-align:center!important;text-wrap:balance;overflow-wrap:anywhere}
+      .topbar .mobile-brand-subtitle{display:block!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:36em!important;margin:0 auto!important;padding:0 4px!important;color:#d6e3f3!important;font:400 clamp(11px,2.8vw,14px)/1.35 Arial,sans-serif!important;text-align:center!important;text-wrap:balance;overflow-wrap: break-word}
       body.mobile-nav-open #teacherPrimaryNav,body.mobile-nav-open.home-active #teacherPrimaryNav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     }
     @media(max-width:420px){.topbar #appBackButton span,.topbar #mobileExitButton span{display:none!important}.topbar #appBackButton,.topbar #mobileExitButton{width:44px!important;padding:6px!important}.topbar .brand-copy strong,.topbar .brand-copy strong span{font-size:clamp(15px,4.5vw,19px)!important}}
@@ -156,6 +156,7 @@
   <link rel="stylesheet" href="menus-groupes.css?v=20261203">
   <link rel="stylesheet" href="audience.css?v=20261207-par-site">
   <link rel="stylesheet" href="theme-atelier.css?v=20261208">
+  <link rel="stylesheet" href="regles-communes.css?v=20261208">
 </head>
 <body class="cloud-locked">
   <div id="cloudGate" role="dialog" aria-modal="true" aria-label="Connexion à LAtelierMelec">

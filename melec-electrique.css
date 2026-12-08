@@ -221,7 +221,7 @@ html body #homeView .home-access-card[onclick*="'suivi'"]{--c:76,201,140}
   html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-icon{width:30px!important;height:30px!important;min-width:30px!important;font-size:.9rem!important;grid-row:1}
   html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-copy{display:contents!important}
   html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-copy strong{grid-column:2;grid-row:1;font-size:.86rem!important;line-height:1.15!important}
-  html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-copy small{grid-column:1 / -1;grid-row:2;align-self:start;font-size:.74rem!important;-webkit-line-clamp:3}
+  html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-copy small{grid-column:1 / -1;grid-row:2;align-self:start;font-size:.75rem!important;-webkit-line-clamp:3}
   html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-intro{text-align:center!important}
 }
 @media (max-width:899px){

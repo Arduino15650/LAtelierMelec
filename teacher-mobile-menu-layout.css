@@ -20,7 +20,7 @@
   body.home-active .home-intro p {
     max-width: 100%;
     text-align: center !important;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-wrap: balance;
   }
   body:not(.home-active) > #mobileMenuToggle {

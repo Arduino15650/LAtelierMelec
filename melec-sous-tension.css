@@ -152,7 +152,7 @@ html body .topbar .brand-copy strong span{
 }
 html body .topbar .brand-copy p,
 html body .topbar .mobile-brand-subtitle{
-  font-family:var(--st-f-mono)!important;font-size:.68rem!important;letter-spacing:.06em;color:var(--st-muted)!important;
+  font-family:var(--st-f-mono)!important;font-size:.75rem!important;letter-spacing:.06em;color:var(--st-muted)!important;
 }
 html body .topbar .brand-logo{background:transparent!important;box-shadow:none!important;border:0!important}
 html body .topbar #appBackButton,
@@ -525,7 +525,7 @@ html body:not(#st-a):not(#st-b) .content .view :is(input,textarea)::placeholder{
 /* Bandeaux de sous-titres dans l'évaluation */
 html body:not(#st-a):not(#st-b) .content .view :is(.evaluation-group,.mastery-evaluation)>h4{
   background:transparent!important;color:var(--st-volt)!important;font-family:var(--st-f-mono)!important;
-  font-size:.72rem!important;letter-spacing:.1em;text-transform:uppercase;border-color:var(--st-wire)!important;
+  font-size:.75rem!important;letter-spacing:.1em;text-transform:uppercase;border-color:var(--st-wire)!important;
 }
 html body:not(#st-a):not(#st-b) .content .view .evaluation-scale-note{background:#061325!important;color:var(--st-muted)!important;border-color:var(--st-wire)!important}
 html body:not(#st-a):not(#st-b) .content .view .evaluation-scale-note strong{color:var(--st-volt)!important}
@@ -819,7 +819,7 @@ html body .mfa-qr{display:grid;place-items:center;margin:12px 0}
 html body .mfa-qr img{width:200px;height:200px;padding:10px;background:#fff;border-radius:6px}
 html body .mfa-secret{margin:8px 0 14px}
 html body .mfa-secret summary{cursor:pointer;color:var(--st-muted)}
-html body .mfa-secret code{display:block;margin-top:8px;padding:10px;border:1px dashed var(--st-wire);border-radius:4px;font-family:var(--st-f-mono);letter-spacing:.12em;word-break:break-all;color:var(--st-ink)}
+html body .mfa-secret code{display:block;margin-top:8px;padding:10px;border:1px dashed var(--st-wire);border-radius:4px;font-family:var(--st-f-mono);letter-spacing:.12em;word-break: normal;color:var(--st-ink)}
 html body .mfa-confirm{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
 html body .mfa-confirm label{flex:1 0 100%;font-weight:700}
 html body .mfa-confirm input,html body #cloudMfaCode{width:9.5em;font:600 1.4rem var(--st-f-mono)!important;letter-spacing:.3em;text-align:center}
@@ -860,7 +860,7 @@ html body:not(#st-a):not(#st-b) :is(.content .view,#studentDashboard,.cloud-card
 html body:not(#st-a):not(#st-b) :is(.content .view,#studentDashboard) :is(h2,.panel-title):not(:where(.st-doc,.student-pdf-mount,.teach-editable,.teach-preview-content,.lesson-block) *){font-family:var(--st-f-display)!important;font-size:var(--st-fs-h2)!important;font-weight:800!important;letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
 html body:not(#st-a):not(#st-b) :is(.content .view,#studentDashboard) h3:not(:where(.st-doc,.student-pdf-mount,.teach-editable,.teach-preview-content,.lesson-block) *){font-family:var(--st-f-body)!important;font-size:var(--st-fs-h3)!important;font-weight:700!important;line-height:1.3}
 html body:not(#st-a):not(#st-b) :is(.content .view,#studentDashboard,.cloud-card,#teacherPrimaryNav,.cloud-menu-panel,.mfa-dialog) :is(button,.button):not(.mx-cell):not([class*="level"]):not(:where(.st-doc,.student-pdf-mount,.teach-editor-toolbar) *){font-family:var(--st-f-body)!important;font-size:var(--st-fs-button)!important;font-weight:600!important}
-html body:not(#st-a):not(#st-b) :is(.content .view,#studentDashboard) th:not(:where(.st-doc,.student-pdf-mount,.teach-editable,.teach-preview-content) *){font-family:var(--st-f-mono)!important;font-size:11.5px!important}
+html body:not(#st-a):not(#st-b) :is(.content .view,#studentDashboard) th:not(:where(.st-doc,.student-pdf-mount,.teach-editable,.teach-preview-content) *){font-family:var(--st-f-mono)!important;font-size:12px!important}
 
 /* Champs : capsules sombres de même hauteur ; listes déroulantes au thème sombre */
 html body:not(#st-a):not(#st-b) :is(.content .view,#studentDashboard .student-pane,.cloud-card,.mfa-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea):not(:where(.st-doc,.student-pdf-mount,.student-pdf-page,.teach-editable,.teach-preview-content) *){
@@ -911,7 +911,7 @@ html body:not(#st-a):not(#st-b) #referentialView .referential-unit>.referential-
    Les cartes de texte ou de vidéo, qui ont un éditeur, ne changent pas. */
 html body:not(#st-a):not(#st-b) #teachingView .teach-block:has(>span):not(#st-z){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
 html body:not(#st-a):not(#st-b) #teachingView .teach-block:has(>span)>.teach-block-actions:not(#st-z){grid-column:2;grid-row:1;margin:0!important}
-html body:not(#st-a):not(#st-b) #teachingView .teach-block:has(>span)>span:not(#st-z){grid-column:1;grid-row:1;overflow-wrap:anywhere}
+html body:not(#st-a):not(#st-b) #teachingView .teach-block:has(>span)>span:not(#st-z){grid-column:1;grid-row:1;overflow-wrap: break-word}
 html body:not(#st-a):not(#st-b) #teachingView .teach-block:has(>span)>:not(span):not(.teach-block-actions):not(#st-z){grid-column:1/-1;margin-top:10px}
 
 /* Petits écrans : le titre « BAC PRO MELEC » de la barre haute tient toujours en entier. */

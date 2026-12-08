@@ -60,7 +60,7 @@ html body:not(#st-a):not(#st-b) .content #audienceView .aud-bulle strong{font:70
 #audienceView .aud-anneau path{stroke:#061325;stroke-width:2;transition:opacity .15s}
 #audienceView .aud-anneau path:hover{opacity:.8}
 #audienceView .aud-anneau .aud-anneau-total{fill:var(--st-ink,#e9f1fb);font:800 30px var(--st-f-display,sans-serif)}
-#audienceView .aud-anneau .aud-anneau-legende{font-size:11px}
+#audienceView .aud-anneau .aud-anneau-legende{font-size:12px}
 #audienceView .aud-parts{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #audienceView .aud-parts li{display:flex;align-items:center;gap:8px;font:.85rem var(--st-f-body,sans-serif)}
 #audienceView .aud-parts b{margin-left:auto;font-family:var(--st-f-body,sans-serif)}

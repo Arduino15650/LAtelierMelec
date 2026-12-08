@@ -7,9 +7,9 @@
 #studentsView .group-assignment p{margin:0 0 12px;line-height:1.45}
 #studentsView .group-select-tools{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
 #studentsView .student-groups-panel .group-member-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:8px!important;width:100%!important;max-width:none!important;margin:0!important;max-height:min(42dvh,380px);overflow-y:auto;overflow-x:hidden}
-#studentsView .student-groups-panel .group-member-row{display:flex!important;align-items:center!important;gap:10px;min-width:0;min-height:46px;padding:8px 10px;line-height:1.35;overflow-wrap:anywhere}
+#studentsView .student-groups-panel .group-member-row{display:flex!important;align-items:center!important;gap:10px;min-width:0;min-height:46px;padding:8px 10px;line-height:1.35;overflow-wrap: break-word}
 #studentsView .student-groups-panel .group-member-row input[type=checkbox]{display:block!important;appearance:auto!important;flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;margin:0!important;padding:0!important;accent-color:#1766a7}
-#studentsView .student-groups-panel .group-member-row span{min-width:0;overflow-wrap:anywhere}
+#studentsView .student-groups-panel .group-member-row span{min-width:0;overflow-wrap: break-word}
 #studentsView .group-member-row.already-linked{background:#edf0f5!important;color:#617082!important}
 #studentsView .group-assignment-actions{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin-top:13px}
 #studentsView .group-assignment-actions .field{flex:1 1 220px;min-width:0}
