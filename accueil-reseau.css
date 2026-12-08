@@ -1,0 +1,55 @@
+/* « Le réseau » : plan de lignes des compétences sur l'accueil (08/12/2026). Même rubrique que sur MELEC-Addict. */
+.reseau { width: min(1240px, 100% - 40px); margin: 28px auto 8px; border-radius: 18px; overflow: hidden; background: #f4f2ed; color: #14110f; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); font-family: "Archivo", system-ui, sans-serif; }
+.reseau * { box-sizing: border-box; }
+.reseau .rs-bande { height: 14px; background: repeating-linear-gradient(135deg, #111 0 18px, #ffd500 18px 36px); }
+.reseau .rs-corps { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; padding: 26px 30px 10px; }
+.reseau .rs-sur { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #3b352f; display: flex; align-items: center; gap: 8px; }
+.reseau h2 { margin: 0 0 14px; font-size: clamp(26px, 3vw, 38px); line-height: 1.05; font-weight: 900; color: #14110f; }
+.reseau h3 { margin: 0 0 12px; font-size: 21px; line-height: 1.25; font-weight: 800; color: #14110f; }
+
+.reseau .rs-grille { display: grid; grid-template-columns: 58px repeat(5, minmax(0, 1fr)); align-items: center; }
+.reseau .rs-ligne { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; height: 34px; }
+.reseau .rs-ligne > * { grid-row: 1; transition: opacity .2s; }
+.reseau .rs-fil { grid-column: 1 / -1; height: 8px; margin-left: 30px; border-radius: 4px; background: var(--c); z-index: 0; }
+.reseau .rs-capsule { justify-self: center; align-self: stretch; width: 26px; margin: 4px 0; border-radius: 13px; background: #fff; border: 3px solid #14110f; z-index: 1; transition: opacity .2s; }
+.reseau .rs-station { justify-self: center; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 4px solid var(--c); z-index: 2; display: inline-block; }
+.reseau .rs-station.pleine { background: var(--c); }
+.reseau .rs-ligne.estompe > *, .reseau .rs-capsule.estompe { opacity: .22; }
+
+html:not(#rs-a):not(#rs-b) body .reseau button { appearance: none; font: inherit; cursor: pointer; box-shadow: none !important; text-shadow: none !important; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-nom { grid-column: 1; justify-self: start; z-index: 2; min-width: 46px; height: 26px; padding: 0 8px; border-radius: 13px; border: 0 !important; background: var(--c) !important; color: #fff !important; font-size: 13px; font-weight: 800; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-nom:is(:hover, .on) { outline: 3px solid #14110f; outline-offset: 2px; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-tete { justify-self: center; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 8px; border: 2px solid transparent !important; background: transparent !important; color: #14110f !important; font-size: 15px; font-weight: 900; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-tete:hover { border-color: #14110f !important; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-tete.on { background: #ffd500 !important; border-color: #14110f !important; }
+
+.reseau .rs-legende { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 14px 0 0; font-size: 13px; color: #3b352f; }
+.reseau .rs-legende span { display: inline-flex; align-items: center; gap: 8px; }
+.reseau .rs-legende i { flex: none; }
+
+.reseau .rs-detail { min-width: 0; padding-top: 4px; }
+.reseau .rs-liste { list-style: none; margin: 10px 0 0; padding: 0; border-top: 2px solid #14110f; }
+.reseau .rs-liste li { border-bottom: 2px solid #14110f; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-liste button { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 11px 6px; border: 0 !important; border-radius: 0; background: transparent !important; color: #14110f !important; text-align: left; font-size: 15px; font-weight: 600; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-liste button:hover { background: #ffd500 !important; }
+.reseau .rs-liste b { font-weight: 900; }
+.reseau .rs-liste strong { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.reseau .rs-note, .reseau .rs-source { margin: 12px 0 0; font-size: 13px; color: #3b352f; }
+.reseau .rs-source { padding: 0 30px 20px; }
+.reseau .rs-sous { margin: 14px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #3b352f; }
+.reseau .rs-taches { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.4; color: #14110f; }
+.reseau .rs-taches li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; }
+.reseau .rs-taches b { font-weight: 800; }
+.reseau .rs-puce { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.reseau .rs-pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-pastilles button { min-width: 46px; height: 28px; padding: 0 10px; border: 0 !important; border-radius: 14px; color: #fff !important; font-size: 13px; font-weight: 800; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-pastilles button:hover { outline: 3px solid #14110f; outline-offset: 2px; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-retour { margin-top: 16px; padding: 9px 14px; border: 2px solid #14110f !important; border-radius: 10px; background: #fff !important; color: #14110f !important; font-size: 14px; font-weight: 700; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-retour:hover { background: #ffd500 !important; }
+
+@media (max-width: 860px) {
+  .reseau .rs-corps { grid-template-columns: 1fr; gap: 22px; padding: 20px 16px 6px; }
+  .reseau .rs-grille { grid-template-columns: 52px repeat(5, minmax(0, 1fr)); }
+  .reseau .rs-source { padding: 0 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .reseau * { transition: none !important; } }
