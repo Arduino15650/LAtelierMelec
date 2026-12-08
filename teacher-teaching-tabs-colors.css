@@ -20,7 +20,7 @@
   line-height: 1.25;
   text-align: center;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   box-shadow: 0 2px 5px #001b3640;
 }
 #teachingView .teach-tabs button[data-teach-tab="course"] { --tab-color: #9c570e; --tab-border: #f2bd70; }

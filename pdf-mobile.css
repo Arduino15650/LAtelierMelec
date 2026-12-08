@@ -47,9 +47,9 @@
   .student-pdf-form-tools{justify-content:flex-start;margin:4px 0;gap:4px}
   .student-pdf-form-tools button{min-height:30px;padding:3px 6px;font-size:.77rem}
   .student-pdf-color-label{font-size:.75rem}
-  .student-pdf-save-status{display:inline;margin-left:8px;font-size:.7rem}
+  .student-pdf-save-status{display:inline;margin-left:8px;font-size:.75rem}
   .student-tp-viewer section{min-width:0}
-  .student-tp-viewer section>button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+  .student-tp-viewer section>button{max-width:100%;white-space:normal;overflow-wrap: break-word;text-align:center}
   .teach-pdf-card{min-width:0}
 }
 /* Lecteur PDF : page entière, largeur, double page, plein écran. */

@@ -21,7 +21,7 @@
   min-width: 0;
   max-width: 100%;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-align: center;
   line-height: 1.25;
   border-width: 1.5px;
@@ -45,12 +45,12 @@
 #studentDashboard .portal-list details:nth-child(4n + 3) { background: #ece1fa !important; border-color: #b397db !important; }
 #studentDashboard .portal-list details:nth-child(4n) { background: #ffedcf !important; border-color: #dfa85a !important; }
 #studentDashboard .portal-list details,
-#studentDashboard .portal-list summary { color: #102f4f !important; overflow-wrap: anywhere; }
+#studentDashboard .portal-list summary { color: #102f4f !important; overflow-wrap: break-word; }
 #studentDashboard .student-tp-card:nth-child(4n + 1) { background: #d4efe7 !important; border-color: #75b99e !important; }
 #studentDashboard .student-tp-card:nth-child(4n + 2) { background: #e7def8 !important; border-color: #ad95d5 !important; }
 #studentDashboard .student-tp-card:nth-child(4n + 3) { background: #ffebd1 !important; border-color: #dba765 !important; }
 #studentDashboard .student-tp-card:nth-child(4n) { background: #d3e8fc !important; border-color: #83b2df !important; }
-#studentDashboard .student-tp-card :is(h2,h3,strong,summary,p) { color: #102f4f; overflow-wrap: anywhere; }
+#studentDashboard .student-tp-card :is(h2,h3,strong,summary,p) { color: #102f4f; overflow-wrap: break-word; }
 
 @media (max-width: 600px) {
   #studentContentTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }

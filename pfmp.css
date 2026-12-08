@@ -7,7 +7,7 @@
 .pfmp-search input{width:100%;box-sizing:border-box}
 .pfmp-count{margin:8px 0;font-size:.88rem;opacity:.85}
 .pfmp-company-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-html body .pfmp-company-list>button.pfmp-company{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;white-space:normal;min-height:0;padding:12px 14px;border-radius:9px;overflow-wrap:anywhere}
+html body .pfmp-company-list>button.pfmp-company{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;white-space:normal;min-height:0;padding:12px 14px;border-radius:9px;overflow-wrap: break-word}
 .pfmp-muted{opacity:.75;font-size:.86rem}
 .pfmp-chip{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:99px;font-size:.78rem;font-weight:700}
 html body .pfmp-chip.pfmp-taken{background:rgba(255,138,30,.2)!important;color:#ffb066!important}
@@ -17,7 +17,7 @@ html body .pfmp-chip.pfmp-free{background:rgba(63,224,138,.16)!important;color:#
 .pfmp-map{height:min(70vh,560px);min-height:320px;border-radius:10px;overflow:hidden}
 .pfmp-map .leaflet-container{font:inherit}
 .pfmp-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:4px 18px;margin:8px 0 14px}
-.pfmp-line{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid rgba(147,171,199,.18);overflow-wrap:anywhere}
+.pfmp-line{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid rgba(147,171,199,.18);overflow-wrap: break-word}
 .pfmp-line>span{opacity:.75;font-size:.86rem}
 .pfmp-title{align-items:center}
 .pfmp-title h2,.pfmp-title h3{margin:0;flex:1 1 auto}

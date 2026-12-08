@@ -75,7 +75,7 @@ html body .mg-tabs button.active,html body .mg-view-toggle button.active{backgro
 .mg-stock-status.low{color:#ffd23f}.mg-stock-status.out{color:#ff9a9d}
 .mg-stock-status:not(.low):not(.out):is(:empty,.archived){color:var(--st-muted)}
 html body .mg-icon-button{min-width:32px;min-height:32px;padding:0;border-radius:8px}
-.mg-item-title h3{margin:2px 0;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+.mg-item-title h3{margin:2px 0;font-size:1rem;line-height:1.25;overflow-wrap: break-word}
 .mg-item-title p{margin:0;font-size:.84rem;opacity:.82}
 .mg-item-title small{display:block;margin-top:3px;font-size:.8rem;opacity:.75}
 .mg-reference{font:600 .76rem var(--st-f-mono,ui-monospace,monospace);letter-spacing:.04em;color:var(--st-arc,#4fb3ff)}
@@ -99,7 +99,7 @@ html body .mg-icon-button{min-width:32px;min-height:32px;padding:0;border-radius
 .mg-table th,.mg-table td{padding:8px;text-align:left;vertical-align:middle;border-bottom:1px solid rgba(147,171,199,.16)}
 .mg-table td small{display:block;opacity:.72}
 .mg-table .n{text-align:right;font-variant-numeric:tabular-nums}
-.mg-author{font-size:.82rem;overflow-wrap:anywhere}
+.mg-author{font-size:.82rem;overflow-wrap: break-word}
 .mg-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.76rem;font-weight:700;white-space:nowrap}
 html body .mg-badge.green{background:rgba(63,224,138,.18)!important;color:#5fe8a0!important}
 html body .mg-badge.orange{background:rgba(255,138,30,.2)!important;color:#ffb066!important}
@@ -129,7 +129,7 @@ html body .mg-badge.blue{background:rgba(79,179,255,.2)!important;color:#8fd0ff!
 .mg-logo-preview{display:flex;align-items:center;gap:12px}
 .mg-logo-preview img{max-width:120px;max-height:80px;border-radius:6px;background:#fff;padding:4px}
 .mg-members{display:grid;gap:6px;margin-top:10px}
-.mg-member{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(147,171,199,.16);overflow-wrap:anywhere}
+.mg-member{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(147,171,199,.16);overflow-wrap: break-word}
 .mg-member small{display:block;opacity:.72}
 
 /* Inventaire élève */

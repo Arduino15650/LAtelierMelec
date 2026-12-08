@@ -96,7 +96,7 @@ html body .su-primary:disabled{opacity:.55;cursor:not-allowed}
 .su-competency h4{margin:2px 0}
 .su-master{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .su-master button{display:grid;gap:2px;min-height:52px;padding:6px;border:2px solid var(--level);border-radius:8px;background:transparent;color:inherit;text-align:center}
-.su-master button small{font-size:.7rem;opacity:.85}
+.su-master button small{font-size:.75rem;opacity:.85}
 html body .su-master button.sel,html body .su-choice button.sel{background:var(--level,#718096)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 .su-sub h5{margin:12px 0 6px;font-size:.86rem;opacity:.85}
 .su-choice{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(110,190,255,.12)}
@@ -148,7 +148,7 @@ html body .su-primary{min-height:40px;padding:8px 16px;line-height:1.2}
   #suiviView .su-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
   #suiviView .su-fields>.su-primary{grid-column:1/-1}
 }
-@media (max-width:560px){#suiviView .su-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}html body:not(#st-a):not(#st-b):not(#el-a) #suiviView .su-tabs button{font-size:.68rem!important;padding:3px 4px!important;letter-spacing:0!important}}
+@media (max-width:560px){#suiviView .su-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}html body:not(#st-a):not(#st-b):not(#el-a) #suiviView .su-tabs button{font-size:.75rem!important;padding:3px 4px!important;letter-spacing:0!important}}
 @media print{
   .su-tabs,.su-top,.su-actions,.su-exam-nav,.su-banner{display:none!important}
 }
@@ -168,9 +168,9 @@ html body .su-primary:disabled{opacity:.7}
 .su-task:last-child{border-bottom:0}
 .su-task-criteria,.su-task-common{padding-left:18px;border-left:3px solid rgba(243,162,27,.55)}
 .su-task-common{margin-top:6px}
-.su-task h6{margin:6px 0 2px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.su-task h6{margin:6px 0 2px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
 .su-task-note{display:grid;gap:4px;margin:8px 0 0 18px}
-.su-task-note span{font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+.su-task-note span{font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
 .su-task-note textarea{width:100%;min-height:46px;resize:vertical;padding:8px 10px;border-radius:9px;border:1px dashed rgba(255,255,255,.3);background:transparent;color:inherit;font:inherit;font-size:13.5px}
 @media print{.su-task-note textarea:placeholder-shown{display:none}}
 /* Maîtrise globale automatique (nouvelles évaluations) */
@@ -178,7 +178,7 @@ html body .su-primary:disabled{opacity:.7}
 .su-master-wrap .su-master{margin:0}
 .su-master button.su-auto{outline:2px dashed var(--level);outline-offset:2px}
 .su-master button.su-auto small::after{content:' · auto';font-weight:700}
-.su-auto-note{font-size:11px;opacity:.8}
+.su-auto-note{font-size:12px;opacity:.8}
 .su-master-wrap{grid-column:1/-1}
 .su-crit-note{display:block;margin:2px 0 8px}
 .su-crit-note input{width:100%;padding:6px 9px;border-radius:8px;border:1px dashed rgba(255,255,255,.3);background:transparent;color:inherit;font:inherit;font-size:13px}

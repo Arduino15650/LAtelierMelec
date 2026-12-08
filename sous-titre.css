@@ -7,5 +7,5 @@ html body:not(#st1):not(#st2):not(#st3):not(#st4):not(#st5):not(#st6) .topbar .m
 html body:not(#st1):not(#st2):not(#st3):not(#st4):not(#st5):not(#st6) .topbar .st-g{white-space:nowrap!important}
 @media (min-width:1200px){
   html body:not(#st1):not(#st2):not(#st3):not(#st4):not(#st5):not(#st6) .topbar .brand-copy{max-width:none!important}
-  html body:not(#st1):not(#st2):not(#st3):not(#st4):not(#st5):not(#st6) .topbar .brand-copy p{white-space:nowrap!important;font-size:clamp(11px,.95vw,15px)!important}
+  html body:not(#st1):not(#st2):not(#st3):not(#st4):not(#st5):not(#st6) .topbar .brand-copy p{white-space:nowrap!important;font-size:clamp(12px,.95vw,15px)!important}
 }
