@@ -1,0 +1,38 @@
+/* Thème « Atelier » (08/12/2026) — espace enseignant.
+   Fond vert profond à la place du bleu marine, bande jaune et noire en haut de page,
+   courant qui circule sous chaque titre de page, éclair sur les boutons au survol.
+   Chargé en dernier dans enseignant.html. N'affiche, ne masque et ne déplace aucun contrôle. */
+:root{--st-night:#06302b;--st-panel:#0a3531;--st-panel-2:#0f4c46;--st-wire:#1f6a61}
+html:not(#th-a):not(#th-b){background-color:#06302b!important}
+html body:not(.portal-page):not(#th-a):not(#th-b){
+  background-color:#0b3b36!important;
+  background-image:linear-gradient(rgba(127,240,216,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(127,240,216,.09) 1px,transparent 1px),linear-gradient(rgba(7,52,47,.88),rgba(5,38,34,.95)),url("background-melec-tools.webp")!important;
+}
+html body:not(#th-a):not(#th-b) .topbar{
+  background:rgba(5,34,31,.93)!important;
+  border-top:6px solid #ffd500!important;
+  border-image:repeating-linear-gradient(135deg,#111 0 14px,#ffd500 14px 28px) 6 0 0 0!important;
+}
+
+/* Titres de page : une barre de cuivre parcourue par le courant */
+html body:not(#th-a):not(#th-b) :is(.page-head,.teach-head){position:relative;padding-bottom:14px!important}
+html body:not(#th-a):not(#th-b) :is(.page-head,.teach-head)::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:3px;
+  background:linear-gradient(90deg,transparent 0 40%,#fff3b0 48%,#fff 50%,#fff3b0 52%,transparent 60% 100%) 0 0/260px 100% repeat-x,linear-gradient(#d08a4a,#9c5a22);
+  box-shadow:0 0 8px rgba(255,179,0,.6);animation:th-courant 1.8s linear infinite;
+}
+@keyframes th-courant{to{background-position:260px 0,0 0}}
+
+/* Boutons : un éclair les traverse au survol */
+html body:not(#th-a):not(#th-b) .button:not(:disabled){position:relative;overflow:hidden}
+html body:not(#th-a):not(#th-b) .button:not(:disabled)::before{content:"";position:absolute;top:0;bottom:0;left:-45%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);pointer-events:none}
+html body:not(#th-a):not(#th-b) .button:not(:disabled):is(:hover,:focus-visible)::before{animation:th-eclair .55s ease-out}
+@keyframes th-eclair{to{left:125%}}
+
+@media (prefers-reduced-motion:reduce){
+  html body:not(#th-a):not(#th-b) :is(.page-head,.teach-head)::after,
+  html body:not(#th-a):not(#th-b) .button::before{animation:none!important}
+}
+@media print{
+  html body:not(#th-a):not(#th-b) :is(.page-head,.teach-head)::after{display:none}
+}
