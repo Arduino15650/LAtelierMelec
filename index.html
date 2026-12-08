@@ -407,6 +407,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <link rel="stylesheet" href="accueil-atelier.css?v=20261208">
 <link rel="stylesheet" href="accueil-reseau.css?v=20261208">
 <link rel="stylesheet" href="regles-communes.css?v=20261208">
+  <link rel="stylesheet" href="disjoncteurs.css?v=20261208">
 
 </head>
 <body>
@@ -432,16 +433,25 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
     <div class="hero-copy">
       <p class="eyebrow">Bac Pro MELEC · Métiers de l’électricité</p>
       <h1 id="h-title"><span class="l1">L’Atelier</span><span class="l2"><span class="tw">MEL</span><span class="tr">EC</span><svg class="bolt" viewBox="0 0 32 46" aria-hidden="true"><path d="M20 1 4 26h10l-3 19 17-27H17l3-17z"/></svg></span></h1>
-      <div class="entries">
-        <a class="entry teacher" href="./enseignant.html">
-          <span class="ic"><svg viewBox="0 0 32 38" aria-hidden="true"><path fill="#ff8a1e" d="M18 1 5 21h9l-2 16 15-23h-9l3-13z"/></svg></span>
-          <span><strong>Espace enseignant</strong><small>Activités, évaluations, contenus et suivi</small></span><span class="arr" aria-hidden="true">→</span>
-        </a>
-        <a class="entry" href="./eleve.html">
-          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4fb3ff" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
-          <span><strong>Espace élève</strong><small>Cours, TD, TP et résultats de ma classe</small></span><span class="arr" aria-hidden="true">→</span>
-        </a>
-      </div>
+      <nav class="entries dj-zone" aria-label="Accès aux espaces">
+        <div class="dj-rangee dj-n2">
+          <span class="dj-rail" aria-hidden="true"></span>
+          <a class="dj-porte dj-orange" href="./enseignant.html">
+            <span class="dj-repere" aria-hidden="true">Q1</span>
+            <span class="dj-fenetre" aria-hidden="true"><span></span></span>
+            <b>Espace enseignant</b>
+            <span class="dj-sous">Activités, évaluations, contenus et suivi</span>
+            <span class="dj-etat" aria-hidden="true"><i></i><span class="dj-hors">Hors tension</span><span class="dj-sous-tension">Sous tension</span></span>
+          </a>
+          <a class="dj-porte dj-bleu" href="./eleve.html">
+            <span class="dj-repere" aria-hidden="true">Q2</span>
+            <span class="dj-fenetre" aria-hidden="true"><span></span></span>
+            <b>Espace élève</b>
+            <span class="dj-sous">Cours, TD, TP et résultats de ma classe</span>
+            <span class="dj-etat" aria-hidden="true"><i></i><span class="dj-hors">Hors tension</span><span class="dj-sous-tension">Sous tension</span></span>
+          </a>
+        </div>
+      </nav>
     </div>
     <div class="board">
       <div class="rail-plate">
