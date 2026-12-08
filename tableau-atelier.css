@@ -38,7 +38,7 @@
 .tableau-atelier .ta-en-cours .ta-etat i { background: var(--ta-n1); }
 .tableau-atelier .ta-a-evaluer .ta-etat i { background: var(--ta-n0); }
 .tableau-atelier .ta-terminee .ta-etat i { background: var(--ta-n3); }
-.tableau-atelier .ta-nom { width: 100%; font-size: 11.5px; line-height: 1.25; color: var(--ta-gris); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.tableau-atelier .ta-nom { width: 100%; font-size: 12px; line-height: 1.25; color: var(--ta-gris); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .tableau-atelier .ta-afficheur { padding-inline: 12px; justify-items: stretch; }
 .tableau-atelier .ta-afficheur .ta-repere { justify-self: center; }
 .tableau-atelier .ta-lcd { background: #c8dcae; border: 2px solid #9cb382; border-radius: 8px; padding: 8px 12px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .15); color: #1c2a12; }
@@ -114,7 +114,7 @@
   .tableau-atelier .ta-rangee::before { top: 105px; transform: none; }
   .tableau-atelier .ta-disjoncteurs { gap: 6px; }
   .tableau-atelier .ta-disjoncteur { padding-inline: 3px; }
-  .tableau-atelier .ta-etat { font-size: 11px; white-space: normal; text-align: center; }
+  .tableau-atelier .ta-etat { font-size: 12px; white-space: normal; text-align: center; }
   .tableau-atelier .ta-cadrans { grid-template-columns: 1fr 1fr; }
   /* Parcours vertical : une étape par ligne */
   .tableau-atelier .ta-parcours { grid-auto-flow: row; grid-auto-columns: auto; gap: 12px; padding: 18px; background-image: none; }

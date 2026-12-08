@@ -241,5 +241,12 @@ html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-c
 html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-copy strong{
   grid-column:2;grid-row:1;font-size:clamp(.86rem,1.15vw,1.12rem)!important;line-height:1.15!important}
 html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-copy small{
-  grid-column:1 / -1;grid-row:2;align-self:start;margin:0!important;font-size:clamp(.74rem,.85vw,.9rem)!important;line-height:1.3!important;
+  grid-column:1 / -1;grid-row:2;align-self:start;margin:0!important;font-size:clamp(12.5px,.85vw,.9rem)!important;line-height:1.3!important;
   display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Petits téléphones : titres des capsules entiers (« Référentiel », « SUIVI&PFMP » ne se coupent plus à 320 px). */
+@media (max-width:380px){
+  html body:not(#el-a):not(#el-b):not(#el-c) .content #homeView .home-access .home-access-card[onclick]{column-gap:6px!important;padding:10px 8px!important}
+  html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-icon{width:26px!important;height:26px!important;font-size:.8rem!important}
+  html body:not(#el-a):not(#el-b):not(#el-c) #homeView .home-access .home-access-card[onclick] .home-access-copy strong{font-size:.8rem!important}
+}
