@@ -5,7 +5,6 @@
 :root{--night:#0b3b36;--panel:#0a3531;--panel-2:#0f4c46;--wire:#1f6a61;--muted:#a9d2ca;--b1:#9ad6ff;--b2:#ffb777}
 html body:not(#aa-a):not(#aa-b){background-color:#0b3b36;background-image:linear-gradient(rgba(127,240,216,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(127,240,216,.09) 1px,transparent 1px),linear-gradient(180deg,rgba(7,52,47,.88),rgba(5,38,34,.95)),url('background-melec-tools.webp')}
 html body:not(#aa-a):not(#aa-b) :is(.sheet,.figures,.mx-wrap,.insp,.cform,.bo-wrap){background:rgba(6,40,36,.7)!important}
-html body:not(#aa-a):not(#aa-b) .site-link{background:linear-gradient(140deg,rgba(var(--acc),.26),rgba(var(--acc),.06) 60%,rgba(6,40,36,.6))}
 html body:not(#aa-a):not(#aa-b) header.top{border-top:14px solid #ffd500;border-image:repeating-linear-gradient(135deg,#111 0 18px,#ffd500 18px 36px) 14 0 0 0}
 
 /* Le courant sous la présentation */

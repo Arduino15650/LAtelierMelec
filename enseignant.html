@@ -160,6 +160,7 @@
   <link rel="stylesheet" href="theme-atelier.css?v=20261208">
   <link rel="stylesheet" href="regles-communes.css?v=20261208">
   <link rel="stylesheet" href="tableau-atelier.css?v=20261208">
+  <link rel="stylesheet" href="pied-melec.css?v=20261208">
 </head>
 <body class="cloud-locked">
   <div id="cloudGate" role="dialog" aria-modal="true" aria-label="Connexion à LAtelierMelec">
@@ -287,13 +288,15 @@
       <div id="audienceView" class="view hidden teaching-space"></div>
     </section>
   </main>
-  <footer class="smf-foot">
-    <nav class="smf-links" aria-label="Autres sites MELEC">
-      <a class="smf-link" href="https://www.melec-addict.fr">Aller à MELEC-Addict <span aria-hidden="true">›</span></a>
-      <a class="smf-link smf-blue" href="https://www.habil-melec.fr">Aller à Habil-MELEC <span aria-hidden="true">›</span></a>
-      <a class="smf-link smf-green" href="https://carnet.habil-melec.fr">Aller au Carnet de compétences <span aria-hidden="true">›</span></a>
+  <footer class="smf-foot pied-melec">
+    <nav class="pm-sites" aria-label="Autres sites">
+      <p class="pm-titre">Autres sites</p>
+      <a class="pm-site" href="https://www.melec-addict.fr">MELEC-Addict <span aria-hidden="true">›</span></a>
+      <a class="pm-site" href="https://carnet.habil-melec.fr">Carnet de compétences <span aria-hidden="true">›</span></a>
+      <a class="pm-site" href="https://www.habil-melec.fr">Habil‑MELEC <span aria-hidden="true">›</span></a>
+      <a class="pm-site" href="https://scimathtech.melec-addict.fr">SciMathTech <span aria-hidden="true">›</span></a>
     </nav>
-    <span>Référentiel : arrêté du 1er mars 2024</span>
+    <p class="pm-discret"><span class="pm-note">Référentiel : arrêté du 1er mars 2024</span></p>
     <p class="site-droits"><span class="droits-tete">© 2026 L’Atelier MELEC. Tous droits réservés.</span> Toute copie, reproduction ou diffusion des activités, grilles d’évaluation et outils de cet espace sans autorisation écrite préalable est interdite, sauf exceptions prévues par la loi. <a class="droits-lien" href="mentions-legales.html">Mentions légales</a></p>
   </footer>
   <div id="toast" class="toast"></div>
