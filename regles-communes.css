@@ -7,7 +7,7 @@ html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(button, a, [role="tab"
   box-shadow: 0 0 0 2px rgba(255, 213, 0, .35) !important;
 }
 html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(button, a, [role="tab"]):is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="true"], .active, .on, .selected, .is-active, [data-state="active"]):not([role="switch"]):not(.aud-leg):not(.mdp-voir):not(.aud-leg):not(.mdp-voir) :is(span, b, strong, small, em, i, svg) {
-  color: #14110f !important; -webkit-text-fill-color: #14110f !important; stroke: currentColor;
+  color: #14110f !important; -webkit-text-fill-color: #14110f !important; stroke: currentColor; background-color: transparent !important; border-color: currentColor !important;
 }
 /* Pas de mot coupé au milieu : retour à la ligne entre les mots, jamais dedans. */
 html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(h1, h2, h3, h4, h5, p, li, b, strong, span, a, button, label, th, td, summary, dt, dd) { word-break: normal !important; hyphens: manual !important; }
