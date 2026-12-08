@@ -11,3 +11,8 @@ html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(button, a, [role="tab"
 }
 /* Pas de mot coupé au milieu : retour à la ligne entre les mots, jamais dedans. */
 html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(h1, h2, h3, h4, h5, p, li, b, strong, span, a, button, label, th, td, summary, dt, dd) { word-break: normal !important; hyphens: manual !important; }
+
+/* Droits réservés : ligne discrète sous les liens du bas de page (copie le style du pied de page). */
+.site-droits{flex-basis:100%;margin:0;font:.75rem/1.5 'Archivo',system-ui,sans-serif;color:#93abc7;text-wrap:pretty}
+.site-droits .droits-tete{display:inline-block}
+.site-droits .droits-lien{display:inline-block;margin-left:6px;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}

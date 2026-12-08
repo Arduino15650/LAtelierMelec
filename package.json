@@ -4,6 +4,7 @@
   "private": true,
   "description": "L’Atelier MELEC — plateforme pédagogique Bac Pro MELEC (site statique GitHub Pages + Supabase).",
   "license": "UNLICENSED",
+  "author": "L’Atelier MELEC",
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build.mjs"
