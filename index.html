@@ -346,7 +346,7 @@ table.mx{border-collapse:separate;border-spacing:0;width:100%;font-size:.8rem}
 .hero h1 .l1{font-size:clamp(1.8rem,4.2vw,3.2rem)}
 .hero h1 .l2{font-size:clamp(4.2rem,12vw,9.5rem)}
 .entries{margin-top:22px}
-.breaker{height:200px}.breaker .brand-l{top:10px}.breaker .rating{top:25px}.breaker .io.i{top:47px}.breaker .slot{top:62px;height:76px}.breaker .io.o{top:140px}.breaker .window{bottom:32px;height:10px}.breaker .spec{bottom:8px;white-space:nowrap;font-size:.75rem;letter-spacing:0}
+.breaker{height:200px}.breaker .brand-l{top:10px}.breaker .rating{top:25px}.breaker .io.i{top:47px}.breaker .slot{top:62px;height:76px}.breaker .io.o{top:140px}.breaker .window{bottom:32px;height:10px}.breaker .spec{bottom:8px;white-space:nowrap;font-size:.75rem;letter-spacing:-.05em}
 section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 .sec-head{display:flex;align-items:baseline;gap:16px 20px;flex-wrap:wrap;margin-bottom:clamp(18px,2.4vw,28px)}
 .sec-head .rep{padding-top:6px;min-width:96px}
@@ -389,6 +389,16 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+/* Téléphone (08/12/2026) : cartes de chiffres resserrées, chiffre à gauche suivi du libellé ; unités sans arrondi qui rogne le texte. */
+@media (max-width:560px){
+.figures{display:grid;grid-template-columns:1fr 1fr}
+.figures div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--wire)}
+.figures div:nth-child(odd){border-right:1px solid var(--wire)}
+.figures div:nth-last-child(-n+2){border-bottom:0}
+.figures b{font-size:1.6rem;min-width:1.4em}
+.figures span{letter-spacing:.03em;line-height:1.2}
+.act-pill{border-radius:16px}
+}
 </style>
 <link rel="stylesheet" href="accueil-electrique.css?v=20261014-1">
 <link rel="stylesheet" href="cartes-chiffres.css?v=20261128b">
@@ -405,9 +415,9 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
       <span><b>L’Atelier MELEC</b><small>Bac Pro MELEC</small></span>
     </a>
     <nav class="nav" aria-label="Sections">
-      <a href="#evaluer"><span>Q1</span>Évaluer</a>
-      <a href="#referentiel"><span>Q2</span>Référentiel</a>
-      <a href="#contact"><span>Q3</span>Contact</a>
+      <a href="#evaluer">Évaluer</a>
+      <a href="#referentiel">Référentiel</a>
+      <a href="#contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -458,7 +468,6 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <section class="row-sec" id="evaluer" aria-labelledby="t2">
   <div class="wrap">
     <div class="sec-head">
-      <div class="rep">Q1<small>Évaluation</small></div>
       <div>
         <h2 id="t2">Évaluer par compétences, <em>la note suit</em></h2>
       </div>
@@ -508,7 +517,6 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <section class="row-sec" id="referentiel" aria-labelledby="t4">
   <div class="wrap">
     <div class="sec-head">
-      <div class="rep">Q2<small>Référentiel</small></div>
       <div>
         <h2 id="t4">Le référentiel 2024, <em>câblé dans l’outil</em></h2>
       </div>
@@ -544,7 +552,6 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <section class="row-sec" id="contact" aria-labelledby="contactTitle">
   <div class="wrap contact-grid">
     <div class="sec-head">
-      <div class="rep">Q3<small>Contact</small></div>
       <div>
         <h2 id="contactTitle">Une question ? <em>Écrivez à l’enseignant</em></h2>
       </div>
@@ -771,5 +778,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v='+version,{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));
 }
 </script>
+<script src="coupures.js?v=20261208"></script>
 </body>
 </html>
