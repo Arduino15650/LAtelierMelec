@@ -20,6 +20,7 @@
     const target=document.querySelector('#homeView');
     if(!target)return;
     target.innerHTML=`<section class="home-screen"><div class="home-hero"><div class="home-intro"><span class="home-kicker">Espace pédagogique</span><h1>BAC PRO MELEC</h1><p>Créer, suivre et évaluer les activités en atelier.</p></div><div class="home-values" aria-hidden="true"><span>Savoir-faire</span><span>Sécurité</span><span>Autonomie</span><span>Réussite</span></div></div><nav class="home-access" aria-label="Accès principaux">${homeItems.map(item=>`<button class="home-access-card" type="button" onclick="show('${item.view}')"><span class="home-access-icon">${item.icon}</span><span class="home-access-copy"><strong>${item.title}</strong><small>${item.text}</small></span><span class="home-access-arrow" aria-hidden="true">›</span></button>`).join('')}</nav></section>`;
+    window.renderTableauAtelier?.(target.querySelector('.home-screen'));
   }
 
   const applicationShow=window.show;
