@@ -499,7 +499,7 @@ html body:not(#st-a):not(#st-b) .content .view .evaluation-level :is(strong,span
 html body:not(#st-a):not(#st-b) .content .view .evaluation-level:hover:not(:disabled){border-color:var(--st-muted)!important;color:var(--st-ink)!important}
 html body:not(#st-a):not(#st-b) .content .view .evaluation-level.selected{color:#fff!important;border-color:transparent!important}
 html body:not(#st-a):not(#st-b) .content .view .evaluation-level.level-ne.selected{background:#5c6879!important}
-html body:not(#st-a):not(#st-b) .content .view .evaluation-level.level-n1.selected{background:#e43d30!important}
+html body:not(#st-a):not(#st-b) .content .view .evaluation-level.level-n1.selected{background:#c9302c!important}
 html body:not(#st-a):not(#st-b) .content .view .evaluation-level.level-n2.selected{background:#f39c35!important;color:#1a0d00!important}
 html body:not(#st-a):not(#st-b) .content .view .evaluation-level.level-n4.selected{background:#24713a!important}
 html body:not(#st-a):not(#st-b) .content .view .automatic-score strong{color:var(--st-volt)!important;font-family:var(--st-f-mono)!important}

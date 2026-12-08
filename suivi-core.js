@@ -10,7 +10,7 @@
   'use strict';
 
   const levels = [
-    { code: 'N1', title: 'Non maîtrisé', factor: 0, color: '#e43d30' },
+    { code: 'N1', title: 'Non maîtrisé', factor: 0, color: '#c9302c' },
     { code: 'N2', title: 'Insuffisamment maîtrisé', factor: 1 / 3, color: '#f39c35' },
     { code: 'N3', title: 'Maîtrisé', factor: 2 / 3, color: '#9bc53d' },
     { code: 'N4', title: 'Très bien maîtrisé', factor: 1, color: '#24713a' }
