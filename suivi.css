@@ -8,7 +8,7 @@ html body:not(#st-a):not(#st-b) .content #suiviView{
 }
 .su-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}
 .su-top h2{margin:0}
-.su-kicker,.su-heading em{display:block;margin:0;font:600 .74rem var(--st-f-mono,ui-monospace,monospace);letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:var(--st-volt,#ff8a1e)}
+.su-kicker,.su-heading em{display:block;margin:0;font:600 .75rem var(--st-f-mono,ui-monospace,monospace);letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:var(--st-volt,#ff8a1e)}
 .su-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid rgba(110,190,255,.22)}
 .su-tabs button{min-height:36px;padding:6px 12px;border-radius:99px;font-weight:700}
 html body .su-tabs button.active,html body .su-primary{background:var(--st-volt,#ff8a1e)!important;border-color:var(--st-volt,#ff8a1e)!important;color:var(--st-volt-ink,#1a0d00)!important;-webkit-text-fill-color:var(--st-volt-ink,#1a0d00)!important}
