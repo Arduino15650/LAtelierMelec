@@ -105,3 +105,8 @@ html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e) body.portal-page #st
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body .pied-melec { background: #1b1b1b !important; background-image: none !important; }
 
 @media (prefers-reduced-motion: reduce) { html body.portal-page #studentDashboard * { transition: none !important; } }
+
+/* Peigne fin 09/12 : onglets de l'espace élève sur petit téléphone, aucun mot coupé (« CCF certificatif »). */
+@media (max-width: 380px) {
+  html:not(#pt-a):not(#pt-b):not(#pt-c):not(#pt-d):not(#pt-e):not(#pt-f):not(#pt-g) body.portal-page :is(#studentContentTabs, .portal-tabs) button { font-size: 13.5px !important; padding-inline: 6px !important; overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; }
+}

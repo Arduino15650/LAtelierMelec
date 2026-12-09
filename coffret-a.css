@@ -71,3 +71,9 @@ html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body #tea
   background: #ffd500 !important; border-color: #1d1d1f !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; box-shadow: 0 3px 0 #1d1d1f !important;
 }
 html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e) body #teacherPrimaryNav :is(.nav, .nav-group-btn):focus-visible { outline: 3px solid #ffd500 !important; outline-offset: 3px; }
+
+/* Peigne fin 09/12 : sur téléphone étroit, une carte d'accès par ligne, titres et textes jamais coupés dans un mot. */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell #homeView .home-access-card :is(strong, small, span, b) { overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; }
+@media (max-width: 460px) {
+  html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell #homeView .home-access { grid-template-columns: minmax(0, 1fr) !important; }
+}

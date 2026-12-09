@@ -6,7 +6,7 @@
     {view:'activity-list',icon:'☷',title:'Liste des activités',text:'Retrouver les activités classées par niveau.'},
     {view:'students',icon:'♙',title:'Élèves',text:'Gérer les classes et le suivi des élèves.'},
     {view:'results',icon:'▥',title:'Résultats',text:'Notes et moyennes par élève.'},
-    {view:'ccf',icon:'◉',title:'Récap des CCF',text:'Situations de CCF et compétences évaluées.'},
+    {view:'ccf',icon:'◉',title:'Récap des CCF',text:'Compétences évaluées en situation de CCF.'},
     {view:'referential',icon:'◎',title:'Référentiel',text:'Compétences, tâches et connaissances.'},
     {view:'teaching',icon:'▣',title:'TP en atelier',text:'Publier les TP et les associer aux élèves.'},
     {view:'access',icon:'✉',title:'Accès élèves',text:'Inscriptions, comptes, alertes et messages.'},

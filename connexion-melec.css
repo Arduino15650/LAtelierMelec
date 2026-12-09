@@ -176,3 +176,6 @@ html.eleve-connexion body:not(#cx-a):not(#cx-b) #studentContactPanel #contactSta
 .portal-label-note { opacity: .7; font-weight: 400; }
 .portal-code-input { letter-spacing: .12em; text-transform: uppercase; }
 .portal-code-input::placeholder { text-transform: none; letter-spacing: .04em; }
+/* Bas de page de la connexion élève : fond plein, texte clair (lisible au-dessus de l'accueil flouté). */
+html.eleve-connexion body:not(#cx-a):not(#cx-b) .pied-melec { position: relative; z-index: 1; background: #050f1e !important; color: #dbe6f3 !important; }
+html.eleve-connexion body:not(#cx-a):not(#cx-b) .pied-melec :is(p, span, a, small, .pm-note) { color: #dbe6f3 !important; }

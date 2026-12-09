@@ -16,3 +16,15 @@ html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(h1, h2, h3, h4, h5, p,
 .site-droits{flex-basis:100%;margin:0;font:.75rem/1.5 'Archivo',system-ui,sans-serif;color:#93abc7;text-wrap:pretty}
 .site-droits .droits-tete{display:inline-block}
 .site-droits .droits-lien{display:inline-block;margin-left:6px;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+
+/* Retours à la ligne maîtrisés (09/12/2026) : titres équilibrés, phrases sans mot seul en dernière ligne
+   (complété par coupures.js qui garde ensemble les deux derniers mots de chaque texte). */
+:is(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
+:is(p, li, dd, dt, figcaption, blockquote, label, td, th, summary, legend) { text-wrap: pretty; }
+:is(h1, h2, h3, h4, h5, h6, p, li, dd, dt, figcaption, blockquote, label, td, th, summary, legend, button, a) { hyphens: manual; }
+
+/* Peigne fin 09/12 : un bouton indisponible reste lisible (contraste ≥ 4,5) ; on le signale par
+   un contour en pointillés et le curseur interdit, jamais par la transparence du texte. */
+html body:not(#ds-a):not(#ds-b):not(#ds-c):not(#ds-d):not(#ds-e):not(#ds-f):not(#ds-g):not(#ds-h) :is(button, .btn, .button, a[role="button"]):is(:disabled, [aria-disabled="true"]) { opacity: 1 !important; filter: none !important; cursor: not-allowed; border-style: dashed !important; }
+/* Peigne fin 09/12 : sous-titre de l'accueil enseignant lisible sur le fond à circuits (contraste ≥ 4,5) */
+html body:not(#ds-a):not(#ds-b):not(#ds-c):not(#ds-d):not(#ds-e):not(#ds-f) .home-screen .home-intro > p { color: #d6e2f0 !important; -webkit-text-fill-color: #d6e2f0 !important; }
