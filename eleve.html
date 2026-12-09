@@ -71,15 +71,15 @@
   <link rel="stylesheet" href="magasin.css?v=20261208-lisible">
   <link rel="stylesheet" href="melec-electrique.css?v=20261208-lisible">
   <link rel="stylesheet" href="melec-interactions.css?v=20261016-pastilles">
-  <link rel="stylesheet" href="connexion-melec.css?v=20261207-code">
+  <link rel="stylesheet" href="connexion-melec.css?v=20261209">
   <link rel="stylesheet" href="affichage-ecrans.css?v=20261124-2">
   <script src="melec-circuit.js?v=20261014-veille" defer></script>
   <script src="audience.js?v=20261207-lieux" defer></script>
   <link rel="stylesheet" href="sites-melec.css?v=20261124">
   <link rel="stylesheet" href="cartes-chiffres.css?v=20261128b">
-  <link rel="stylesheet" href="regles-communes.css?v=20261208">
+  <link rel="stylesheet" href="regles-communes.css?v=20261209c">
   <link rel="stylesheet" href="pied-melec.css?v=20261208">
-  <link rel="stylesheet" href="eleve-b.css?v=20261208">
+  <link rel="stylesheet" href="eleve-b.css?v=20261209">
 </head>
 <body class="portal-page">
   <div class="portal-shell">
@@ -88,7 +88,7 @@
       <section id="studentAuth" class="portal-panel portal-auth" aria-labelledby="studentAuthTitle">
         <a class="cx-fermer" href="./index.html" aria-label="Fermer et revenir à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
         <div class="cx-head"><span class="cx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><p class="cx-kicker">Espace élève</p><h2 id="studentAuthTitle">Se connecter</h2></div>
-        <div class="portal-tabs auth-tabs"><button id="studentLoginTab" class="active" type="button">Se connecter</button><button id="studentSignupTab" type="button">Inscription</button><button id="studentContactTab" type="button">Contacter l’enseignant</button></div>
+        <div class="portal-tabs auth-tabs"><button id="studentLoginTab" class="active" type="button">Se connecter</button><button id="studentSignupTab" type="button">Inscription</button><button id="studentContactTab" type="button" title="Contacter l’enseignant">Contact</button></div>
         <form id="studentLoginForm" class="portal-form">
           <label>Adresse e-mail<input name="email" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></label>
           <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
@@ -174,7 +174,7 @@ var o=new MutationObserver(sync);o.observe(auth,{attributes:true,attributeFilter
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js?v=154',{updateViaCache:'none'}).catch(console.error));
     }
   </script>
-<script src="coupures.js?v=20261208"></script>
+<script src="coupures.js?v=20261209j"></script>
 </body>
 </html>
 

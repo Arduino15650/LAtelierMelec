@@ -398,7 +398,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <link rel="stylesheet" href="cartes-chiffres.css?v=20261128b">
 <link rel="stylesheet" href="accueil-atelier.css?v=20261208">
 <link rel="stylesheet" href="accueil-reseau.css?v=20261208">
-<link rel="stylesheet" href="regles-communes.css?v=20261208">
+<link rel="stylesheet" href="regles-communes.css?v=20261209c">
   <link rel="stylesheet" href="disjoncteurs.css?v=20261208">
   <link rel="stylesheet" href="pied-melec.css?v=20261208">
 
@@ -707,7 +707,7 @@ function computeNote(){
   let s=0,w=0,n=0;crits.forEach(c=>{if(c.v==='ne')return;s+=(+c.v/3)*c.w;w+=c.w;n++});
   const note=w?20*s/w:null;
   $('#noteVal').textContent=note===null?'—':fr(note);
-  $('#evalCount').textContent=n+' / '+crits.length+' compétences évaluées';
+  $('#evalCount').textContent=n+'\u00a0/\u00a0'+crits.length+' compétences\u00a0évaluées';
   $('#evalSum').textContent='Σ poids = '+w;
   const deg=note===null?0:note/20*180;
   $('#needle').style.transition=reduce?'none':'transform .7s cubic-bezier(.3,1.5,.5,1)';
@@ -786,6 +786,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v='+version,{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.error));
 }
 </script>
-<script src="coupures.js?v=20261208"></script>
+<script src="coupures.js?v=20261209j"></script>
 </body>
 </html>
