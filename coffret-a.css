@@ -125,3 +125,11 @@ html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main
 html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level:not(.selected):not(:disabled):hover { border-color: #1d1d1f !important; background: #fff8d6 !important; }
 html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level:disabled:not(.selected) { background: #f1eee6 !important; }
 html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .criterion-note input { border: 1.5px dashed #6b675c !important; }
+/* Niveau choisi : sa couleur propre (demande du 10/12/2026) — NE gris, N1 rouge, N2 orange, N3 vert, N4 vert foncé. */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.selected { border: 2px solid #1d1d1f !important; box-shadow: 0 3px 0 #1d1d1f !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.selected :is(strong, span) { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-ne.selected { background: #5c6879 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n1.selected { background: #b52a26 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n2.selected { background: #f39c35 !important; color: #1a0d00 !important; -webkit-text-fill-color: #1a0d00 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n3.selected { background: #4d7a16 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n4.selected { background: #1d5e30 !important; }
