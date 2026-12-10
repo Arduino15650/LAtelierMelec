@@ -663,8 +663,6 @@ img,svg{max-width:100%}
 .sector-options .criterion{font:650 12px/1.4 Inter,Segoe UI,Arial,sans-serif;overflow-wrap: break-word}
 
 /* Libellé du générateur sans observateur JavaScript permanent. */
-button[onclick^="printActivity"]{font-size:0!important;white-space:nowrap!important}
-button[onclick^="printActivity"]:after{content:'Générer le PDF';font-size:12px!important;line-height:1!important;white-space:nowrap!important}
 .activity-entry-body .activity-actions-menu .button{
   align-items:center!important;
   justify-content:center!important;
@@ -676,7 +674,6 @@ button[onclick^="printActivity"]:after{content:'Générer le PDF';font-size:12px
 }
 @media(max-width:600px){
   .activity-entry-body .activity-actions-menu .button{font-size:12px;padding-inline:5px}
-  .activity-entry-body .activity-actions-menu button[onclick^="printActivity"]:after{font-size:12px!important}
 }
 
 /* Liste des classes et élèves adaptée aux petits écrans. */

@@ -66,6 +66,22 @@ async function main() {
         html = html.replace(group[0], tag);
       }
     }
+    // Scripts chargés à l'ouverture d'un menu (window.MELEC_LAZY) : un fichier assemblé par groupe.
+    const lazy = html.match(/window\.MELEC_LAZY=(\{.*?\});/);
+    if (lazy) {
+      const groups = JSON.parse(lazy[1]);
+      let index = 10;
+      for (const [group, sources] of Object.entries(groups)) {
+        const files = sources.map(localPath);
+        for (const file of files) if (!existsSync(join(root, file))) throw new Error(`${page} appelle ${file}, introuvable`);
+        const code = await bundle(files, 'js');
+        const file = `${name}-${++index}.${fingerprint(code)}.js`;
+        writeFileSync(join(out, file), code);
+        created.push({page, file, sources: files.length});
+        groups[group] = [file];
+      }
+      html = html.replace(lazy[0], `window.MELEC_LAZY=${JSON.stringify(groups)};`);
+    }
     writeFileSync(join(out, page), html);
   }
   // Le cache hors ligne change de nom à chaque publication qui modifie un fichier assemblé.

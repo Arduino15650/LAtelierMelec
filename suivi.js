@@ -189,7 +189,7 @@
   const tabs = el('nav', { class: 'su-tabs', 'aria-label': 'Rubriques du suivi' });
   const main = el('div', { class: 'su-main' });
   const annuaire = document.getElementById('pfmpView');
-  fill(root, el('header', { class: 'su-top' }, el('div', {}, el('p', { class: 'su-kicker', text: 'Suivi & certification' }), el('h2', { text: 'SUIVI&PFMP' }))), tabs, banner, main);
+  fill(root, el('header', { class: 'su-top' }, el('div', {}, el('p', { class: 'su-kicker', text: 'Suivi & certification' }), el('h2', { text: 'SUIVI&PFMP' })), tabs), banner, main);
   if (annuaire) { annuaire.classList.remove('view'); annuaire.classList.add('hidden'); root.append(annuaire); }
   // Historique des pages de SUIVI&PFMP pour le bouton « Retour » commun (retour.js).
   // Chaque changement de page (rubrique ou lien) l'alimente.

@@ -3,7 +3,7 @@
 
   const homeItems=[
     {view:'activities',icon:'▦',title:'Activités',text:'Créer et évaluer les activités en atelier.'},
-    {view:'activity-list',icon:'☷',title:'Liste des activités',text:'Retrouver les activités classées par niveau.'},
+    {view:'activity-list',icon:'☷',title:'Réutiliser une activité',text:'Reprendre une activité pour une autre classe.'},
     {view:'students',icon:'♙',title:'Élèves',text:'Gérer les classes et le suivi des élèves.'},
     {view:'results',icon:'▥',title:'Résultats',text:'Notes et moyennes par élève.'},
     {view:'ccf',icon:'◉',title:'Récap des CCF',text:'Compétences évaluées en situation de CCF.'},
@@ -19,7 +19,7 @@
   function renderHome(){
     const target=document.querySelector('#homeView');
     if(!target)return;
-    target.innerHTML=`<section class="home-screen"><div class="home-hero"><div class="home-intro"><span class="home-kicker">Espace pédagogique</span><h1>BAC PRO MELEC</h1><p>Créer, suivre et évaluer les activités en atelier.</p></div><div class="home-values" aria-hidden="true"><span>Savoir-faire</span><span>Sécurité</span><span>Autonomie</span><span>Réussite</span></div></div><nav class="home-access" aria-label="Accès principaux">${homeItems.map(item=>`<button class="home-access-card" type="button" onclick="show('${item.view}')"><span class="home-access-icon">${item.icon}</span><span class="home-access-copy"><strong>${item.title}</strong><small>${item.text}</small></span><span class="home-access-arrow" aria-hidden="true">›</span></button>`).join('')}</nav></section>`;
+    target.innerHTML=`<section class="home-screen"><div class="home-hero"><div class="home-intro"><span class="home-kicker">Espace pédagogique</span><h1>BAC PRO MELEC</h1><p>Créer, suivre et évaluer les activités en atelier.</p></div><div class="home-values" aria-hidden="true"><span>Savoir-faire</span><span>Sécurité</span><span>Autonomie</span><span>Réussite</span></div></div></section>`;
     window.renderTableauAtelier?.(target.querySelector('.home-screen'));
   }
 

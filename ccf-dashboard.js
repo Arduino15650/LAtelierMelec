@@ -94,10 +94,10 @@
       if(!editButton)return;
       const match=editButton.getAttribute('onclick').match(/editActivity\('([^']+)'\)/);
       if(!match)return;
-      const button=document.createElement('button');
-      button.type='button';button.className='button small assign-students-button';
-      button.textContent='Associer des élèves';
-      button.onclick=()=>{
+      // Un seul bouton « Modifier » : il ouvre l'activité avec le groupe de la carte déjà choisi
+      // (l'ancien bouton « Associer des élèves » faisait la même chose).
+      editButton.removeAttribute('onclick');
+      editButton.onclick=()=>{
         editActivity(match[1]);
         const groupSelect=document.querySelector('#activityGroup');
         const groupId=card.dataset.activityGroupId||'';
@@ -105,10 +105,7 @@
           groupSelect.value=groupId;
           groupSelect.dispatchEvent(new Event('change',{bubbles:true}));
         }
-        document.querySelector('.workplace-student-dropdown')?.setAttribute('open','');
-        document.querySelector('.workplace-students')?.scrollIntoView({block:'center'});
       };
-      editButton.before(button);
     });
   };
   window.renderActivities=renderActivities;

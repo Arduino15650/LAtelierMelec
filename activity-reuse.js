@@ -66,7 +66,7 @@
     const current=instance();
     const valid=new Set(students.filter(student=>choice.modifyCompetencies||!current?.evaluationLocks?.[student.id]).map(student=>student.id));
     choice.studentIds=new Set([...choice.studentIds].filter(id=>valid.has(id)));
-    view.innerHTML='<div class="page-head"><div><h1>Liste des activités</h1><p>Réutilisez une activité existante pour une classe, un groupe et les élèves de votre choix.</p></div></div>'+
+    view.innerHTML='<div class="page-head"><div><h1>Réutiliser une activité</h1><p>Réutilisez une activité existante pour une classe, un groupe et les élèves de votre choix.</p></div></div>'+
       '<section class="panel activity-reuse-panel"><div class="activity-reuse-fields">'+
       '<div class="field"><label for="reuseActivity">1. Activité créée</label><select id="reuseActivity"><option value="">Choisir une activité…</option>'+
       available.map(item=>'<option value="'+esc(item.id)+'"'+(choice.familyId===item.id?' selected':'')+'>'+esc(labels.get(item.id))+'</option>').join('')+'</select></div>'+

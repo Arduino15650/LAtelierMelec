@@ -529,13 +529,15 @@
       keepFocus(root, () => fill(root,
         el('div', { class: 'teach-head mg-head' },
           el('div', {}, el('span', { class: 'mg-eyebrow', text: 'Gestion du matériel électrique' }), el('h1', { text: 'Accès équipe' }), el('p', { text: 'Votre magasin. En temps réel. Un inventaire organisé : chaque entrée et sortie enregistrée.' })),
-          el('div', { class: 'mg-head-actions' }, connection,
+          el('div', { class: 'mg-head-actions' },
+            // Les deux rubriques sont sur la ligne du titre, à côté des actions (une ligne de moins).
+            el('div', { class: 'teach-tabs mg-sections', role: 'tablist' },
+              el('button', { type: 'button', class: section === 'store' ? 'active' : '', text: 'Magasin', onclick: () => { section = 'store'; render(); } }),
+              el('button', { type: 'button', class: section === 'counts' ? 'active' : '', onclick: async () => { section = 'counts'; try { await loadCounts(); } catch (error) { say(error.message, true); } render(); } },
+                'Inventaires des élèves', waiting ? el('span', { class: 'mg-count-badge', text: String(waiting) }) : null)),
+            connection,
             el('button', { type: 'button', class: 'subtle', disabled: !online || null, text: '⤒ Ajouter des articles (Excel)', onclick: importExcel }),
             el('button', { type: 'button', class: 'mg-primary', disabled: !online || null, text: '＋ Nouvel article', onclick: () => articleForm({ ...BLANK }) }))),
-        el('div', { class: 'teach-tabs mg-sections', role: 'tablist' },
-          el('button', { type: 'button', class: section === 'store' ? 'active' : '', text: 'Magasin', onclick: () => { section = 'store'; render(); } }),
-          el('button', { type: 'button', class: section === 'counts' ? 'active' : '', onclick: async () => { section = 'counts'; try { await loadCounts(); } catch (error) { say(error.message, true); } render(); } },
-            'Inventaires des élèves', waiting ? el('span', { class: 'mg-count-badge', text: String(waiting) }) : null)),
         el('div', { class: 'teach-card mg-card' }, section === 'store' ? renderStore() : renderCounts()),
         status));
     }
