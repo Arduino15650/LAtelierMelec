@@ -140,8 +140,9 @@ html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-pane button.ot-palette
 html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-font-sample strong,html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-font-sample span{color:#1d2530!important;background:none!important}
 .ot-font-sample strong{font-size:1.25rem}
 .ot-font-sample span{font-size:.95rem}
-/* Mes outils ouvert : l'espace élève s'élargit sur les grands écrans (éditeur et aperçu côte à côte). */
-html body .portal-shell:has(#studentToolsPane:not([hidden])){width:min(1680px,100%)!important;max-width:none!important}
+/* Mes outils ouvert : seule la rubrique s'élargit sur les grands écrans (éditeur et aperçu côte à côte) ;
+   l'en-tête et les onglets gardent la même largeur que dans les autres rubriques (revue du 10/12/2026). */
+@media (min-width:1200px){html body #studentDashboard #studentToolsPane:not([hidden]){box-sizing:border-box!important;width:min(1600px,calc(100vw - 48px))!important;max-width:none!important;margin-left:calc((100% - min(1600px,calc(100vw - 48px))) / 2)!important;margin-right:0!important}}
 
 /* Galerie de modèles : pagination */
 html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem; margin: .8rem 0; }

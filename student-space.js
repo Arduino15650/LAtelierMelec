@@ -133,15 +133,9 @@
     target.textContent = text;
     target.classList.toggle('error', error);
   }
-  // Contrôle anti-robot affiché uniquement sur le formulaire visible.
-  function mountCaptcha() {
-    if (!window.MelecCaptcha || authPane.hidden || document.documentElement.classList.contains('student-resuming')) return;
-    [$('studentLoginForm'), $('studentSignupForm')].forEach(form => { if (!form.hidden) window.MelecCaptcha.mount(form); });
-  }
   // Messages de connexion en français clair (Supabase et Safari répondent en anglais).
-  const captchaMessage = error => {
+  const authMessage = error => {
     const text = String(error && error.message || ''), code = String(error && error.code || '');
-    if (/captcha/i.test(code + text)) return 'Le contrôle anti-robot a expiré. Validez-le à nouveau.';
     if (/invalid_credentials|invalid login credentials/i.test(code + text)) return 'E-mail ou mot de passe incorrect. Mot de passe perdu : cliquez sur « Mot de passe oublié ? ». Sur iPhone, vérifiez que Safari n’a pas rempli automatiquement un autre compte (par exemple un compte enseignant) et que l’e-mail ne contient ni majuscule ni espace en trop.';
     if (/email_not_confirmed|email not confirmed/i.test(code + text)) return 'Adresse e-mail pas encore confirmée : ouvrez le lien reçu par e-mail (pensez aux courriers indésirables), puis reconnectez-vous.';
     if (/load failed|failed to fetch|networkerror|network request failed/i.test(text)) return 'Le serveur n’a pas pu être joint depuis cet appareil. Vérifiez la connexion Internet ; sur iPhone, désactivez un éventuel bloqueur de contenu ou le « Relais privé iCloud » pour ce site, puis réessayez.';
@@ -157,7 +151,6 @@
     $('studentAuthTitle').textContent = tab === 'signup' ? 'Créer un compte élève' : tab === 'contact' ? 'Besoin d’aide ?' : 'Se connecter';
     showContact(tab === 'contact');
     message(authStatus, '');
-    mountCaptcha();
   }
   $('studentLoginTab').onclick = () => switchTab('login');
   $('studentSignupTab').onclick = () => switchTab('signup');
@@ -169,14 +162,12 @@
     button.disabled = true;
     message(authStatus, 'Connexion…');
     try {
-      const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(form, () => message(authStatus, 'Vérification anti-robot en cours… Si la case « Vérifiez que vous êtes humain » apparaît, cochez-la : l’envoi partira tout seul.')) : '';
-      message(authStatus, 'Connexion…');
       // Adresse mise en minuscules et ponctuation du téléphone corrigée par api.signIn (toutes les connexions).
-      await api.signIn(form.elements.email.value, form.elements.password.value, captchaToken);
+      await api.signIn(form.elements.email.value, form.elements.password.value);
       form.elements.password.value = '';
       await openDashboard();
-    } catch (error) { message(authStatus, captchaMessage(error), true); }
-    finally { button.disabled = false; window.MelecCaptcha?.reset(form); }
+    } catch (error) { message(authStatus, authMessage(error), true); }
+    finally { button.disabled = false; }
   };
   // Mot de passe oublié : l'élève reçoit lui-même le lien, sans attendre l'enseignant.
   let recoverAt = 0;
@@ -196,7 +187,7 @@
     } catch (error) {
       message(authStatus, /rate|429|too many|trop/i.test(String(error.code || '') + error.message)
         ? 'Trop de courriels demandés en peu de temps. Réessayez dans quelques minutes ou utilisez « Contacter l’enseignant ».'
-        : captchaMessage(error), true);
+        : authMessage(error), true);
     } finally { button.disabled = false; }
   };
   $('studentSignupForm').onsubmit = async event => {
@@ -206,16 +197,14 @@
     button.disabled = true;
     message(authStatus, 'Création du compte…');
     try {
-      const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(form, () => message(authStatus, 'Vérification anti-robot en cours… Si la case « Vérifiez que vous êtes humain » apparaît, cochez-la : l’envoi partira tout seul.')) : '';
-      message(authStatus, 'Création du compte…');
       await api.signUp({ lastName: form.elements.lastName.value.trim(), firstName: form.elements.firstName.value.trim(),
         className: form.elements.className.value.trim(), email: form.elements.email.value.trim(),
         signupCode: (form.elements.signupCode?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''),
-        password: form.elements.password.value, captchaToken });
+        password: form.elements.password.value });
       form.reset();
       message(authStatus, 'Vérifiez votre boîte e-mail et ouvrez le lien de confirmation (pensez aux courriers indésirables). Avec votre code d’inscription, votre accès s’ouvre aussitôt ; sinon, l’enseignant validera votre demande.');
-    } catch (error) { message(authStatus, captchaMessage(error), true); }
-    finally { button.disabled = false; window.MelecCaptcha?.reset(form); }
+    } catch (error) { message(authStatus, authMessage(error), true); }
+    finally { button.disabled = false; }
   };
   async function openDashboard() {
     const user = { id: await api.userId() };
@@ -539,7 +528,7 @@
       } catch (error) {
         message(authStatus, /weak|short|same_password|different/i.test(String(error.code || '') + error.message)
           ? 'Mot de passe refusé : choisissez-en un autre, plus long et différent de l’ancien.'
-          : api.sessionRejected(error) ? 'Le lien a expiré. Demandez à l’enseignant de renvoyer le courriel.' : captchaMessage(error), true);
+          : api.sessionRejected(error) ? 'Le lien a expiré. Demandez à l’enseignant de renvoyer le courriel.' : authMessage(error), true);
       } finally { button.disabled = false; }
     };
     return;
@@ -555,7 +544,6 @@
       message(authStatus, 'Votre session a expiré. Reconnectez-vous.', true);
     } else if (sessionStorage.getItem('melec-cloud-session-v1'))
       message(authStatus, 'Le serveur ne répond pas correctement : ' + error.message + ' Votre session est conservée ; actualisez pour réessayer.', true);
-    mountCaptcha();
   });
 })();
 

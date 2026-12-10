@@ -126,7 +126,7 @@
     window.show = name => baseShow(allowed.has(name) ? name : home);
     window.resetToHome = () => window.show(home);
     unlock();
-    status(store && suivi ? 'Équipe magasin · Suivi PFMP' : store ? 'Équipe magasin' : 'Suivi PFMP');
+    status(store && suivi ? 'Équipe magasin · SUIVI&PFMP' : store ? 'Équipe magasin' : 'SUIVI&PFMP');
     window.show(home);
     return true;
   }
@@ -297,11 +297,6 @@
     }
   };
 
-  // Contrôle anti-robot affiché uniquement quand le formulaire de connexion est visible.
-  function mountLoginCaptcha() {
-    if (window.MelecCaptcha && !byId('cloudLoginPane').hidden && !document.documentElement.classList.contains('cloud-resuming'))
-      window.MelecCaptcha.mount(byId('cloudLoginForm'));
-  }
   byId('cloudLoginForm').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -309,20 +304,17 @@
     button.disabled = true;
     gateMessage('Connexion…');
     try {
-      const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(form, () => gateMessage('Vérification anti-robot en cours… Si la case « Vérifiez que vous êtes humain » apparaît, cochez-la : la connexion partira toute seule.')) : '';
-      gateMessage('Connexion…');
-      const value = await window.MelecPortal.signIn(byId('cloudEmail').value.trim(), byId('cloudPassword').value, captchaToken);
+      const value = await window.MelecPortal.signIn(byId('cloudEmail').value.trim(), byId('cloudPassword').value);
       byId('cloudPassword').value = '';
       saveSession(value);
       await begin();
     } catch (error) {
-      gateMessage(/captcha/i.test(error.code || error.message) ? 'Le contrôle anti-robot a expiré. Validez-le à nouveau.' : error.message, 'error');
+      gateMessage(error.message, 'error');
     }
-    finally { button.disabled = false; window.MelecCaptcha?.reset(form); }
+    finally { button.disabled = false; }
   });
   // Inscription d'un collègue de l'équipe magasin (adresse autorisée par l'administrateur).
   const teamSignup = byId('teamSignup'), teamForm = byId('teamSignupForm');
-  teamSignup?.addEventListener('toggle', () => { if (teamSignup.open && window.MelecCaptcha) window.MelecCaptcha.mount(teamForm); });
   teamForm?.addEventListener('submit', async event => {
     event.preventDefault();
     const button = teamForm.querySelector('button[type=submit]');
@@ -330,15 +322,14 @@
     button.disabled = true;
     gateMessage('Création du compte…');
     try {
-      const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(teamForm, () => gateMessage('Vérification anti-robot en cours… Cochez la case si elle apparaît.')) : '';
       await window.MelecPortal.signUp({ accountType: 'team', email: byId('teamEmail').value.trim(), password: byId('teamPassword').value,
-        lastName: byId('teamLastName').value.trim(), firstName: byId('teamFirstName').value.trim(), captchaToken });
+        lastName: byId('teamLastName').value.trim(), firstName: byId('teamFirstName').value.trim() });
       teamForm.reset();
       teamSignup.open = false;
       gateMessage('Compte créé. Confirmez votre adresse depuis l’e-mail reçu, puis connectez-vous ci-dessus : l’Authenticator vous sera demandé.', 'success');
     } catch (error) {
-      gateMessage(/captcha/i.test(error.code || error.message) ? 'Le contrôle anti-robot a expiré. Validez-le à nouveau.' : error.message, 'error');
-    } finally { button.disabled = false; window.MelecCaptcha?.reset(teamForm); }
+      gateMessage(error.message, 'error');
+    } finally { button.disabled = false; }
   });
   byId('cloudImportFile').addEventListener('click', async () => {
     const file = byId('cloudBackupFile').files[0];
@@ -394,7 +385,6 @@
       clearSession(); window.MelecPortal.forget();
       byId('cloudLoginPane').hidden = false;
       retryButton.hidden = true;
-      mountLoginCaptcha();
       gateMessage('La session a réellement expiré. Reconnectez-vous ; vos brouillons locaux sont conservés.', 'error');
       return;
     }
@@ -416,5 +406,4 @@
       begin().catch(handleResumeError);
     }
   } catch { clearSession(); document.documentElement.classList.remove('cloud-resuming'); }
-  mountLoginCaptcha();
 })();

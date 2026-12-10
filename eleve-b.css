@@ -102,7 +102,7 @@ html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e) body.portal-page #st
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e) body.portal-page #studentDashboard .student-pane th { background: #fff1cc !important; font-weight: 800 !important; }
 
 /* ---------- Bas de page : encre pleine ---------- */
-html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body .pied-melec { background: #1b1b1b !important; background-image: none !important; }
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body .pied-melec { background: transparent !important; background-image: none !important; border: 0 !important; }
 
 @media (prefers-reduced-motion: reduce) { html body.portal-page #studentDashboard * { transition: none !important; } }
 
@@ -117,3 +117,24 @@ html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboar
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page #studentDashboard .student-pane .student-pdf-text-layer :is(span, br) {
   color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important;
 }
+
+/* ---------- Revue du 10/12/2026 ---------- */
+/* En-tête : « Accueil du site » n'est plus collé au bord droit ; le logo devient un badge arrondi. */
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page .portal-header { padding-right: 190px !important; }
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page .portal-header .portal-top-link { right: 22px !important; top: 50% !important; transform: translateY(-50%) !important; }
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body.portal-page .portal-header > img { margin: 8px 0 8px 10px !important; border-radius: 14px !important; }
+@media (max-width: 600px) {
+  html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page .portal-header { flex-wrap: wrap !important; padding-right: 0 !important; }
+  html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page .portal-header .portal-top-link { position: static !important; transform: none !important; display: block !important; flex-basis: 100% !important; text-align: right !important; padding: 0 12px 8px !important; }
+}
+/* Carte du TP en cours : plus d'arc électrique bleu et orange de l'ancien thème sur le contour. */
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e) body.portal-page #studentDashboard .student-tp-card::after { display: none !important; }
+/* Inventaire du magasin : un seul cadre pour la recherche (la loupe est dans le champ). */
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page #studentDashboard .mg-search { position: relative !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page #studentDashboard .mg-search > span { position: absolute !important; left: 14px !important; top: 50% !important; transform: translateY(-50%) !important; pointer-events: none !important; font-size: 1.1rem !important; }
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page #studentDashboard .mg-search > input { width: 100% !important; box-sizing: border-box !important; padding-left: 38px !important; }
+/* Mes outils : fiche d'un CV ou d'une lettre en carte blanche (plus de fond bleu nuit), textes des encadrés sur toute la largeur. */
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page #studentDashboard #studentToolsPane .ot-doc {
+  background: #fff !important; background-image: none !important; border: 2px solid var(--eb-encre) !important; border-left-width: 6px !important; border-radius: 14px !important; box-shadow: none !important;
+}
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page #studentDashboard #studentToolsPane :is(.ot-guide, .ot-doc, .ot-empty) :is(p, li, span, small) { text-wrap: wrap !important; }

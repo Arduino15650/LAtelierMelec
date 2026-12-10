@@ -60,7 +60,8 @@
         var frag = document.createDocumentFragment();
         morceaux.forEach(function (m, i) {
           var s = document.createElement('span');
-          s.className = 'seg';
+          // un élément long (une phrase) se coupe normalement : seul le « · » reste collé à son premier mot
+          s.className = m.length > 28 ? 'seg seg-long' : 'seg';
           s.setAttribute('data-coupures', '');
           s.textContent = (i > 0 ? '·\u00a0' : '') + insecables(m);
           frag.appendChild(s);
@@ -78,7 +79,7 @@
     ajuster(nouveaux);
   }
   var style = document.createElement('style');
-  style.textContent = '.seg{display:inline-block;max-width:100%;text-indent:0}';
+  style.textContent = '.seg{display:inline-block;max-width:100%;text-indent:0}.seg.seg-long{display:inline}';
   document.head.appendChild(style);
   var aTraiter = new Set(), attente = null;
   function plusTard(cible) {
