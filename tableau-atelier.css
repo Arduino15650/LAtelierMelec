@@ -10,65 +10,70 @@
 .tableau-atelier :is(h2, h3, p, ol, ul, li) { margin: 0; color: inherit; text-transform: none; letter-spacing: 0; }
 .tableau-atelier .ta-coffret, .tableau-atelier .ta-vide {
   background: var(--ta-creme); border: 2px solid var(--ta-encre); border-radius: 22px; padding: 22px 26px 26px;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, .35); display: grid; gap: 16px; align-content: start; min-width: 0;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .35); display: grid; gap: 16px; align-content: start; align-self: start; min-width: 0;
 }
 .tableau-atelier .ta-surtitre { font: 700 12px/1.3 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ta-gris); }
 
-/* Rangée de disjoncteurs posée sur un rail */
-.tableau-atelier .ta-rangee { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 230px); gap: 10px; padding: 6px 0; }
-.tableau-atelier .ta-rangee::before { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 26px; transform: translateY(-50%); border-radius: 5px; background: linear-gradient(#e6e6e6, #a9a9a9 45%, #d7d7d7); }
-.tableau-atelier .ta-disjoncteurs { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.tableau-atelier .ta-disjoncteur, .tableau-atelier .ta-afficheur {
-  position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 12px 6px 10px;
-  background: linear-gradient(#fbfaf6, #ecebe5); border: 1px solid #c9c5b8; border-radius: 6px; box-shadow: 0 3px 0 #bdb8aa; color: var(--ta-encre);
+/* Compteurs posés sur un rail : afficheur de saisie, À évaluer, En cours, Terminées */
+.tableau-atelier .ta-compteurs { position: relative; display: grid; grid-template-columns: minmax(200px, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 10px; padding: 6px 0; }
+.tableau-atelier .ta-compteurs::before { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 26px; transform: translateY(-50%); border-radius: 5px; background: linear-gradient(#e6e6e6, #a9a9a9 45%, #d7d7d7); }
+.tableau-atelier :is(.ta-afficheur, .ta-compteur, .ta-ligne) {
+  position: relative; background: linear-gradient(#fbfaf6, #ecebe5); border: 1px solid #c9c5b8; border-radius: 6px; box-shadow: 0 3px 0 #bdb8aa; color: var(--ta-encre);
 }
-.tableau-atelier .ta-disjoncteur { cursor: pointer; font: inherit; min-width: 0; }
-.tableau-atelier .ta-disjoncteur:hover { transform: translateY(-2px); }
-.tableau-atelier .ta-disjoncteur:focus-visible { outline: 3px solid #ffd500; outline-offset: 2px; }
-.tableau-atelier .ta-repere { padding: 2px 8px; border: 1.5px solid var(--ta-encre); border-radius: 4px; background: #fff; font: 700 13px "JetBrains Mono", ui-monospace, monospace; }
-.tableau-atelier .ta-levier { width: 34px; height: 82px; padding: 4px; border-radius: 6px; background: var(--ta-piste); display: flex; flex-direction: column; justify-content: flex-start; }
-.tableau-atelier .ta-levier span { height: 32px; border-radius: 4px; background: #a3a3a3; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .25); }
-.tableau-atelier .ta-a-evaluer .ta-levier, .tableau-atelier .ta-brouillon .ta-levier { justify-content: flex-end; }
-.tableau-atelier .ta-en-cours .ta-levier span { background: var(--ta-n1); }
-.tableau-atelier .ta-a-evaluer .ta-levier span { background: var(--ta-n0); }
-.tableau-atelier .ta-terminee .ta-levier span { background: var(--ta-n3); }
-.tableau-atelier .ta-compte { font: 600 14px "JetBrains Mono", ui-monospace, monospace; }
-.tableau-atelier .ta-etat { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.tableau-atelier .ta-etat i { width: 8px; height: 8px; border-radius: 50%; background: #9a9a9a; }
-.tableau-atelier .ta-en-cours .ta-etat i { background: var(--ta-n1); }
-.tableau-atelier .ta-a-evaluer .ta-etat i { background: var(--ta-n0); }
-.tableau-atelier .ta-terminee .ta-etat i { background: var(--ta-n3); }
-.tableau-atelier .ta-nom { width: 100%; font-size: 12px; line-height: 1.25; color: var(--ta-gris); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.tableau-atelier .ta-afficheur { padding-inline: 12px; justify-items: stretch; }
-.tableau-atelier .ta-afficheur .ta-repere { justify-self: center; }
+.tableau-atelier .ta-afficheur { display: grid; gap: 8px; padding: 12px; justify-items: stretch; }
+.tableau-atelier .ta-compteur { display: grid; place-content: center; justify-items: center; gap: 6px; padding: 12px 6px; }
+.tableau-atelier .ta-compteur b { font: 800 40px/1 "Archivo", sans-serif; }
+.tableau-atelier .ta-repere { justify-self: center; padding: 2px 8px; border: 1.5px solid var(--ta-encre); border-radius: 4px; background: #fff; font: 700 13px "JetBrains Mono", ui-monospace, monospace; }
 .tableau-atelier .ta-lcd { background: #c8dcae; border: 2px solid #9cb382; border-radius: 8px; padding: 8px 12px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .15); color: #1c2a12; }
 .tableau-atelier .ta-lcd b { display: block; font: 700 44px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: -.03em; }
 .tableau-atelier .ta-lcd b small { font-size: 18px; }
 .tableau-atelier .ta-lcd span { display: block; margin-top: 4px; font: 600 12px "JetBrains Mono", ui-monospace, monospace; }
-.tableau-atelier .ta-test { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; }
-.tableau-atelier .ta-test span { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ta-encre); border-radius: 50%; background: #ffd500; font-weight: 800; font-size: 12px; }
+.tableau-atelier .ta-etat, .tableau-atelier .ta-compteur span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.tableau-atelier :is(.ta-etat, .ta-compteur span) i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #9a9a9a; }
+.tableau-atelier .ta-a-evaluer :is(.ta-etat, span) i { background: var(--ta-n0); }
+.tableau-atelier .ta-en-cours :is(.ta-etat, span) i { background: var(--ta-n1); }
+.tableau-atelier .ta-terminee span i { background: var(--ta-n3); }
 
-/* Parcours de la classe */
-.tableau-atelier .ta-parcours {
-  list-style: none; padding: 26px 18px 20px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px;
-  background: #c9eed6; border: 2px solid var(--ta-encre); border-radius: 16px; box-shadow: 0 6px 0 var(--ta-encre);
-  background-image: radial-gradient(circle, var(--ta-encre) 2px, transparent 2.5px); background-size: 12px 6px; background-repeat: repeat-x; background-position: 0 54px;
-  background-color: #c9eed6;
+/* Activités à reprendre : une ligne par activité, levier, avancement et bouton Évaluer */
+.tableau-atelier .ta-lignes { list-style: none; padding: 0; display: grid; gap: 10px; }
+.tableau-atelier .ta-ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 8px; }
+.tableau-atelier .ta-levier { width: 26px; height: 58px; padding: 4px; border-radius: 6px; background: var(--ta-piste); display: flex; flex-direction: column; justify-content: flex-start; }
+.tableau-atelier .ta-levier span { height: 22px; border-radius: 4px; background: #a3a3a3; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .25); }
+.tableau-atelier .ta-a-evaluer .ta-levier { justify-content: flex-end; }
+.tableau-atelier .ta-a-evaluer .ta-levier span { background: var(--ta-n0); }
+.tableau-atelier .ta-en-cours .ta-levier span { background: var(--ta-n1); }
+.tableau-atelier .ta-ligne-txt { display: grid; gap: 5px; min-width: 0; }
+.tableau-atelier .ta-ligne-txt b { font-size: 16px; line-height: 1.25; overflow-wrap: break-word; }
+.tableau-atelier .ta-jauge { display: block; height: 8px; border-radius: 4px; background: #d9d4c4; overflow: hidden; }
+.tableau-atelier .ta-jauge span { display: block; height: 100%; background: var(--ta-n1); }
+.tableau-atelier .ta-evaluer {
+  min-height: 44px; padding: 0 18px; border: 2px solid var(--ta-encre); border-radius: 10px; cursor: pointer;
+  background: #ffd500; color: var(--ta-encre); font: 800 15px "Archivo", sans-serif; box-shadow: 0 3px 0 var(--ta-encre); white-space: nowrap;
 }
-.tableau-atelier .ta-etape button { display: grid; justify-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
-.tableau-atelier .ta-etape button:focus-visible { outline: 3px solid var(--ta-encre); outline-offset: 4px; border-radius: 8px; }
-.tableau-atelier .ta-puce {
-  display: grid; place-items: center; width: 54px; height: 54px; border: 3px solid var(--ta-encre); border-radius: 50%;
-  background: #fff; box-shadow: 0 4px 0 var(--ta-encre); font: 800 20px "Archivo", sans-serif;
-}
-.tableau-atelier .ta-faite .ta-puce { background: var(--ta-n3); color: #fff; }
-.tableau-atelier .ta-courante .ta-puce { width: 68px; height: 68px; margin-top: -7px; background: #ffd500; font-size: 26px; }
-.tableau-atelier .ta-a-venir .ta-puce { background: #e7e1d1; color: var(--ta-gris); }
-.tableau-atelier .ta-libelle { font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.tableau-atelier .ta-evaluer:hover { background: #ffe14d; }
+.tableau-atelier :is(.ta-evaluer, .ta-toutes):focus-visible { outline: 3px solid var(--ta-encre); outline-offset: 3px; }
+.tableau-atelier .ta-ajour { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.tableau-atelier .ta-ajour span { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ta-encre); border-radius: 50%; background: var(--ta-n3); color: #fff; }
+.tableau-atelier .ta-toutes { justify-self: end; padding: 2px 0; border: 0; border-bottom: 2px solid #ffd500; background: none; cursor: pointer; font: 700 14px "Archivo", sans-serif; color: var(--ta-encre); }
+
+/* Barre des niveaux de maîtrise : mêmes couleurs que la grille d'évaluation (N1 rouge, N2 orange, N3 vert, N4 vert foncé).
+   Dans chaque segment, le niveau et son nombre sont centrés l'un au-dessus de l'autre. */
+.tableau-atelier .ta-barre { display: flex; min-height: 58px; border: 2px solid var(--ta-encre); border-radius: 10px; overflow: hidden; box-shadow: 0 4px 0 var(--ta-encre); }
+.tableau-atelier .ta-barre span { flex: 1 1 0; min-width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; text-align: center; color: #fff; }
+.tableau-atelier .ta-barre span + span { border-left: 2px solid var(--ta-encre); }
+.tableau-atelier .ta-barre b { font: 700 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; }
+.tableau-atelier .ta-barre strong { font: 800 20px/1 "Archivo", sans-serif; }
+.tableau-atelier :is(.ta-barre span, .ta-legende i).ta-n0, .tableau-atelier .ta-legende .ta-n0 i { background: #b52a26; }
+.tableau-atelier :is(.ta-barre span, .ta-legende i).ta-n1, .tableau-atelier .ta-legende .ta-n1 i { background: #f39c35; }
+.tableau-atelier :is(.ta-barre span, .ta-legende i).ta-n2, .tableau-atelier .ta-legende .ta-n2 i { background: #4d7a16; }
+.tableau-atelier :is(.ta-barre span, .ta-legende i).ta-n3, .tableau-atelier .ta-legende .ta-n3 i { background: #1d5e30; }
+.tableau-atelier .ta-legende { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; font-weight: 600; }
+.tableau-atelier .ta-legende span { display: inline-flex; align-items: center; gap: 6px; }
+.tableau-atelier .ta-legende i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--ta-encre); }
 
 /* Colonne claire */
 .tableau-atelier .ta-cote {
-  position: relative; display: grid; gap: 14px; align-content: start; padding: 28px 22px 22px; overflow: hidden;
+  position: relative; display: grid; gap: 14px; align-content: start; align-self: start; padding: 28px 22px 22px; overflow: hidden;
   background: var(--ta-blanc); border-radius: 6px; box-shadow: 0 6px 0 rgba(0, 0, 0, .35);
 }
 .tableau-atelier .ta-cote::before { content: ""; position: absolute; inset: 0 0 auto; height: 12px; background: repeating-linear-gradient(135deg, #111 0 14px, #ffd500 14px 28px); }
@@ -87,13 +92,6 @@
 .tableau-atelier .ta-grad { stroke: var(--ta-encre); stroke-width: 2.5; }
 .tableau-atelier .ta-aiguille { stroke: var(--ta-encre); stroke-width: 5; stroke-linecap: round; }
 .tableau-atelier .ta-axe { fill: var(--ta-encre); }
-.tableau-atelier .ta-niveaux { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
-.tableau-atelier .ta-niveaux li { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.2; }
-.tableau-atelier .ta-niveaux b { display: block; font-size: 14px; }
-.tableau-atelier .ta-pastille { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--ta-encre); border-radius: 50%; font: 800 19px "Archivo", sans-serif; color: #fff; background: var(--ta-n0); }
-.tableau-atelier .ta-n1 .ta-pastille { background: #ffd500; color: var(--ta-encre); border-radius: 8px; }
-.tableau-atelier .ta-n2 .ta-pastille { background: var(--ta-n2); }
-.tableau-atelier .ta-n3 .ta-pastille { background: var(--ta-n3); border-radius: 8px; }
 .tableau-atelier .ta-nouvelle {
   margin-top: 6px; min-height: 50px; padding: 0 22px; border: 0; border-radius: 10px; cursor: pointer;
   background: #ff7a1a; color: var(--ta-encre); font: 800 16px "Archivo", sans-serif; box-shadow: 0 4px 0 #b44c00;
@@ -110,58 +108,29 @@
 @media (max-width: 760px) {
   .tableau-atelier { margin-inline: 10px; gap: 16px; }
   .tableau-atelier .ta-coffret { padding: 18px 14px 20px; border-radius: 16px; }
-  .tableau-atelier .ta-rangee { grid-template-columns: 1fr; }
-  .tableau-atelier .ta-rangee::before { top: 105px; transform: none; }
-  .tableau-atelier .ta-disjoncteurs { gap: 6px; }
-  .tableau-atelier .ta-disjoncteur { padding-inline: 3px; }
-  .tableau-atelier .ta-etat { font-size: 12px; white-space: normal; text-align: center; }
+  .tableau-atelier .ta-compteurs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tableau-atelier .ta-compteurs::before { top: auto; bottom: 30px; transform: none; }
+  .tableau-atelier .ta-afficheur { grid-column: 1 / -1; }
+  .tableau-atelier .ta-compteur b { font-size: 32px; }
+  .tableau-atelier .ta-compteur span { font-size: 12px; text-align: center; }
+  .tableau-atelier .ta-ligne { grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; padding: 12px; }
+  .tableau-atelier .ta-evaluer { grid-column: 1 / -1; }
   .tableau-atelier .ta-cadrans { grid-template-columns: 1fr 1fr; }
-  /* Parcours vertical : une étape par ligne */
-  .tableau-atelier .ta-parcours { grid-auto-flow: row; grid-auto-columns: auto; gap: 12px; padding: 18px; background-image: none; }
-  .tableau-atelier .ta-etape button { grid-template-columns: 70px 1fr; justify-items: start; align-items: center; text-align: left; }
-  .tableau-atelier .ta-etape .ta-puce { justify-self: center; }
-  .tableau-atelier .ta-libelle { text-align: left; font-size: 14px; }
-  .tableau-atelier .ta-courante .ta-puce { margin-top: 0; }
-}
-@media (max-width: 420px) {
-  .tableau-atelier .ta-disjoncteurs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tableau-atelier .ta-niveaux { grid-template-columns: 1fr; }
+  .tableau-atelier .ta-barre span { min-width: 44px; }
 }
 @media print { .tableau-atelier { display: none; } }
 
 /* Le thème sombre de l'espace colore et transforme les titres et les textes en gras :
    on rétablit l'encre de la maquette à l'intérieur du tableau de bord. */
-html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier :is(h2, h3, b, small, span, p, li, button) { color: inherit !important; text-shadow: none !important; -webkit-text-fill-color: currentColor !important; background-clip: border-box !important; }
+html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier :is(h2, h3, b, strong, small, span, p, li, button) { color: inherit !important; text-shadow: none !important; -webkit-text-fill-color: currentColor !important; background-clip: border-box !important; }
 html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier :is(h2, h3) { text-transform: none !important; letter-spacing: 0 !important; font-family: "Archivo", system-ui, sans-serif !important; background-image: none !important; }
-html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier .ta-cote, html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier .ta-coffret { color: var(--ta-encre) !important; }
+html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier :is(.ta-cote, .ta-coffret, .ta-toutes, .ta-evaluer) { color: var(--ta-encre) !important; }
 html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier .ta-lcd { color: #1c2a12 !important; }
-html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier :is(.ta-nom, .ta-comp small, .ta-surtitre) { color: var(--ta-gris) !important; }
-html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier :is(.ta-faite .ta-puce, .ta-pastille) { color: #fff !important; }
-html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier .ta-n1 .ta-pastille, html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier .ta-courante .ta-puce { color: var(--ta-encre) !important; }
-html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier .ta-a-venir .ta-puce { color: var(--ta-gris) !important; }
+html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier :is(.ta-comp small, .ta-surtitre) { color: var(--ta-gris) !important; }
+html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier :is(.ta-barre span, .ta-ajour span) { color: #fff !important; }
+html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier .ta-barre span.ta-n1 { color: #1a0d00 !important; }
 .tableau-atelier .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Titres d'activités lisibles en entier (10/12/2026).
-   Parcours : le bouton de chaque étape (sans classe) prenait le style « pilule blanche » de coffret-a.css :
-   titre enfermé dans une bulle trop étroite, débordant sur la voisine et caché par la coche. On rend au bouton
-   sa forme nue : la pastille ronde porte la coche, le titre s'écrit en entier dessous, retour à la ligne entre les mots.
-   Disjoncteurs Q1 à Q5 : le nom de l'activité n'est plus coupé par « … ». */
-html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-etape > button {
-  display: grid !important; justify-items: center !important; align-content: start !important; gap: 10px !important; width: 100% !important; height: auto !important; min-height: 0 !important;
-  padding: 0 2px !important; border: 0 !important; border-radius: 8px !important; background: none !important; box-shadow: none !important; font-weight: 400 !important;
-}
-html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-libelle { display: block !important; max-width: 100% !important; font-size: 12.5px !important; line-height: 1.25 !important; overflow-wrap: break-word !important; word-break: normal !important; hyphens: manual !important; }
-html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-parcours { gap: 12px !important; align-items: start !important; }
-html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-nom { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; overflow-wrap: break-word !important; word-break: normal !important; color: #3b3a36 !important; -webkit-text-fill-color: #3b3a36 !important; }
-@media (max-width: 760px) {
-  html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-etape > button { grid-template-columns: 70px 1fr !important; justify-items: start !important; align-items: center !important; text-align: left !important; }
-  html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-libelle { font-size: 14px !important; }
-}
-html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-disjoncteur, .ta-etape > button) { grid-template-columns: minmax(0, 1fr) !important; min-width: 0 !important; }
-html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-nom, .ta-libelle) { min-width: 0 !important; text-wrap: balance; }
-@media (max-width: 760px) { html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-etape > button { grid-template-columns: 70px minmax(0, 1fr) !important; } }
-@media (min-width: 761px) {
-  html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-disjoncteurs { gap: 6px !important; }
-  html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-disjoncteur { padding-inline: 3px !important; }
-  html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-nom { font-size: 11.5px !important; letter-spacing: -.01em !important; }
-}
+/* coffret-a.css donne aux boutons de l'espace une forme de pilule blanche : les boutons du tableau de bord gardent la leur. */
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-evaluer { background: #ffd500 !important; border: 2px solid #1d1d1f !important; border-radius: 10px !important; box-shadow: 0 3px 0 #1d1d1f !important; min-height: 44px !important; padding: 0 18px !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-toutes { background: none !important; border: 0 !important; border-bottom: 2px solid #ffd500 !important; border-radius: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 2px 0 !important; }
