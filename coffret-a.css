@@ -133,3 +133,23 @@ html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main
 html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n2.selected { background: #f39c35 !important; color: #1a0d00 !important; -webkit-text-fill-color: #1a0d00 !important; }
 html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n3.selected { background: #4d7a16 !important; }
 html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n4.selected { background: #1d5e30 !important; }
+
+/* Doublons retirés (10/12/2026) : une seule ligne d'actions par activité.
+   « Évaluer › » reste le bouton principal, les autres actions deviennent de petits boutons discrets. */
+html body:not(#da-a):not(#da-b):not(#da-c) #activitiesView .online-activity-actions{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+html body:not(#da-a):not(#da-b):not(#da-c) #activitiesView .online-activity-actions .button{width:auto!important;min-height:36px!important;padding:6px 14px!important;font-size:13px!important}
+html body:not(#da-a):not(#da-b):not(#da-c) #activitiesView .online-activity-actions .button.primary{margin-left:auto!important;min-height:44px!important;padding:8px 26px!important;font-size:15px!important}
+html body:not(#da-a):not(#da-b):not(#da-c) #activitiesView .online-activity-actions .button.danger{color:#b52a26!important}
+@media(max-width:620px){html body:not(#da-a):not(#da-b):not(#da-c) #activitiesView .online-activity-actions .button.primary{flex-basis:100%!important;margin-left:0!important}}
+/* Accueil : le titre de l'espace ne répète plus en géant celui de l'en-tête. */
+html body:not(#da-a):not(#da-b):not(#da-c) #homeView .home-intro h1{font-size:clamp(28px,3.2vw,40px)!important;line-height:1.05!important;margin:4px 0 6px!important}
+/* Titre et choix sur une seule ligne (10/12/2026) : TP en atelier / Devis / CV / Accès élèves,
+   SUIVI&PFMP et Accès équipe gagnent une à deux lignes en haut de page. */
+html body:not(#da-a):not(#da-b):not(#da-c) .teach-head.teach-head-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:12px 20px!important}
+html body:not(#da-a):not(#da-b):not(#da-c) .teach-class-inline{display:flex!important;align-items:center!important;gap:10px!important;margin:0!important;padding:8px 12px!important;border-radius:14px!important;background:#f4f1ea!important;box-shadow:0 6px 18px #0005!important}
+html body:not(#da-a):not(#da-b):not(#da-c) .teach-class-inline label{margin:0!important;color:#1d1d1f!important;-webkit-text-fill-color:#1d1d1f!important;font-weight:700!important}
+html body:not(#da-a):not(#da-b):not(#da-c) .teach-class-inline select{min-width:200px!important;margin:0!important}
+html body:not(#da-a):not(#da-b):not(#da-c) #suiviView .su-top{flex-wrap:wrap!important;align-items:flex-end!important}
+html body:not(#da-a):not(#da-b):not(#da-c) #suiviView .su-top .su-tabs{display:flex!important;flex-wrap:wrap!important;margin:0!important;padding:0!important;border:0!important}
+html body:not(#da-a):not(#da-b):not(#da-c) .mg-head-actions .mg-sections{margin:0 8px 0 0!important}
+@media(max-width:700px){html body:not(#da-a):not(#da-b):not(#da-c) .teach-class-inline{width:100%!important}html body:not(#da-a):not(#da-b):not(#da-c) .teach-class-inline select{flex:1!important;min-width:0!important}}

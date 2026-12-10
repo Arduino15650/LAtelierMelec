@@ -84,11 +84,13 @@
     return students.find(other => other.user_id !== profile.user_id && other.approved_at && !other.blocked_at
       && (rosterIds.includes(String(other.roster_student_id)) || normalized(other.last_name + other.first_name) === normalized(profile.last_name + profile.first_name))) || null;
   }
-  function pageHeading() {
-    if (ACCESS_TABS.includes(tab)) return '<div class="teach-head"><div><h1>Accès élèves</h1><p>Valider les inscriptions, gérer les comptes, les alertes et les messages.</p></div></div>';
-    return tab === 'quotes'
-      ? '<div class="teach-head"><div><h1>Devis des élèves</h1><p>Consulter et gérer les devis des élèves par classe.</p></div></div>'
-      : '<div class="teach-head"><div><h1>TP en atelier</h1><p>Créer et publier des travaux pratiques par classe.</p></div></div>';
+  // Titre de la page et choix de la classe sur la même ligne (gain de place).
+  function pageHeading(classPicker = '') {
+    const [title, text] = ACCESS_TABS.includes(tab) ? ['Accès élèves', 'Valider les inscriptions, gérer les comptes, les alertes et les messages.']
+      : tab === 'quotes' ? ['Devis des élèves', 'Consulter et gérer les devis des élèves par classe.']
+      : tab === 'careers' ? ['CV et lettres', 'Relire les CV et lettres de motivation des élèves.']
+      : ['TP en atelier', 'Créer et publier des travaux pratiques par classe.'];
+    return `<div class="teach-head teach-head-row"><div><h1>${title}</h1><p>${text}</p></div>${classPicker}</div>`;
   }
   async function load(background = false) {
     if (loadInFlight) return loadInFlight;
@@ -161,9 +163,9 @@
   }
   function render() {
     if (!root.classList.contains('hidden')) document.querySelectorAll('.nav[data-view="teaching"], .nav[data-view="quotes"], .nav[data-view="careers"], .nav[data-view="access"]').forEach(node => node.classList.toggle('active', node.dataset.view === (tab === 'quotes' || tab === 'careers' ? tab : ACCESS_TABS.includes(tab) ? 'access' : 'teaching')));
-    root.innerHTML = pageHeading() + `
-      <div class="teach-card"><div class="teach-row"><label for="teachClass">Classe</label><select id="teachClass"><option value="">Choisir une classe</option>${classes.map(c => `<option value="${c.id}" ${c.id === classId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
-      <div class="teach-tabs" role="tablist">${(ACCESS_TABS.includes(tab) ? [['students','Demandes et comptes'],['alerts','Alertes'],['messages','Messages'],['cleanup','Nettoyage']] : [['tp','Travaux pratiques'],['quotes','Devis élèves'],['careers','CV et lettres']]).map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>
+    // Les onglets TP / Devis / CV ne sont plus répétés ici : le menu « Atelier » du haut y mène déjà.
+    root.innerHTML = pageHeading(`<div class="teach-row teach-class-inline"><label for="teachClass">Classe</label><select id="teachClass"><option value="">Choisir une classe</option>${classes.map(c => `<option value="${c.id}" ${c.id === classId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>`) + `
+      ${ACCESS_TABS.includes(tab) ? `<div class="teach-tabs" role="tablist">${[['students','Demandes et comptes'],['alerts','Alertes'],['messages','Messages'],['cleanup','Nettoyage']].map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>` : ''}
       <div id="teachBody"></div><p id="teachStatus" class="teach-status" role="status"></p>`;
     root.querySelector('#teachClass').onchange = e => { classId = e.target.value; requestClassId = classId; selectedChapterId = ''; selectedItemId = ''; selectedTpId = ''; editing = null; loadClass().catch(err => status(err.message, true)); };
     root.querySelectorAll('[data-teach-tab]').forEach(button => button.onclick = () => {
@@ -180,10 +182,19 @@
     else if (tab === 'students') renderStudents();
     else if (tab === 'alerts') renderAlerts();
     else if (tab === 'messages') renderMessages();
-    else if (tab === 'quotes') window.MelecDevis?.renderTeacher(root.querySelector('#teachBody'), {classId, classes, status});
-    else if (tab === 'careers') window.MelecOutils?.renderTeacher(root.querySelector('#teachBody'), {classId, classes, status});
+    else if (tab === 'quotes') renderLazy('devis', () => window.MelecDevis.renderTeacher(root.querySelector('#teachBody'), {classId, classes, status}));
+    else if (tab === 'careers') renderLazy('outils', () => window.MelecOutils.renderTeacher(root.querySelector('#teachBody'), {classId, classes, status}));
     else if (tab === 'tp') renderTp();
     else { tab = 'tp'; renderTp(); }
+  }
+  // Devis élèves et CV et lettres : leur code n'est téléchargé qu'à la première ouverture.
+  function renderLazy(name, draw) {
+    const ready = name === 'devis' ? window.MelecDevis : window.MelecOutils;
+    if (ready || typeof window.melecLoad !== 'function') { draw(); return; }
+    const wanted = tab;
+    const body = root.querySelector('#teachBody');
+    if (body) body.innerHTML = '<p class="teach-help">Chargement…</p>';
+    window.melecLoad(name).then(() => { if (tab === wanted) draw(); }, err => status(err.message, true));
   }
   function tpIsActive(assignment) {
     if (assignment.validated_at) return false;

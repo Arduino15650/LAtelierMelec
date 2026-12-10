@@ -239,7 +239,7 @@
       <button class="nav nav-home" data-view="home"><span>⌂</span> Accueil</button>
       <div class="nav-group" data-group="evaluer"><button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="navEvaluer"><span>▦</span> Évaluer <i aria-hidden="true">▾</i></button><div class="nav-group-panel" id="navEvaluer">
         <button class="nav active" data-view="activities"><span>▦</span> Activités</button>
-        <button class="nav" data-view="activity-list"><span>☷</span> Liste des activités</button>
+        <button class="nav" data-view="activity-list"><span>☷</span> Réutiliser une activité</button>
         <button class="nav" data-view="ccf"><span>◉</span> Récap des CCF</button>
         <button class="nav" data-view="referential"><span>◎</span> Référentiel</button>
       </div></div>
@@ -302,6 +302,11 @@
     <p class="site-droits"><span class="droits-tete">© 2026 L’Atelier MELEC. Tous droits réservés.</span> Toute copie, reproduction ou diffusion des activités, grilles d’évaluation et outils de cet espace sans autorisation écrite préalable est interdite, sauf exceptions prévues par la loi. <a class="droits-lien" href="mentions-legales.html">Mentions légales</a></p>
   </footer>
   <div id="toast" class="toast"></div>
+  <script>/* Code chargé seulement à l'ouverture du menu concerné (Devis élèves, CV et lettres, Audience) :
+     l'espace enseignant s'ouvre plus vite. À la publication, chaque groupe devient un seul fichier assemblé. */
+  window.MELEC_LAZY={"devis":["devis.js?v=20261123-legrand"],"outils":["outils-rendu.js?v=20261124-4","outils-pdf.js?v=20261124-4","outils.js?v=20261207-acces"],"audience":["audience-tableau.js?v=20261207-par-site"]};
+  (function(){var pending={};window.melecLoad=function(name){if(pending[name])return pending[name];var files=window.MELEC_LAZY[name]||[];pending[name]=files.reduce(function(chain,src){return chain.then(function(){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=function(){delete pending[name];reject(new Error('Chargement impossible, vérifiez la connexion.'))};document.body.appendChild(s)})})},Promise.resolve());return pending[name]};
+  document.addEventListener('DOMContentLoaded',function(){var view=document.getElementById('audienceView');if(!view)return;var watch=function(){if(!view.classList.contains('hidden'))window.melecLoad('audience').catch(function(){})};new MutationObserver(watch).observe(view,{attributes:true,attributeFilter:['class']});watch()})})();</script>
   <script src="referential.js?v=20261012-bo"></script>
   <script src="notation.js"></script>
   <script src="app.js?v=20261016-domaines2"></script>
@@ -320,15 +325,10 @@
   <script src="pdf-compress.js?v=20261013-1"></script>
   <script src="menus-groupes.js?v=20261207-un-seul-menu"></script>
   <script src="teaching-space.js?v=20261207-code"></script>
-  <script src="devis.js?v=20261123-legrand"></script>
-  <script src="outils-rendu.js?v=20261124-4"></script>
-  <script src="outils-pdf.js?v=20261124-4"></script>
-  <script src="outils.js?v=20261207-acces"></script>
   <script src="pfmp.js?v=20261015-charge"></script>
   <script src="suivi-core.js?v=20261015-suivi"></script>
   <script src="suivi.js?v=20261016-partout"></script>
   <script src="magasin.js?v=20261123-focus"></script>
-  <script src="audience-tableau.js?v=20261207-par-site"></script>
   <script src="pdf-generator-v2.js?v=20260911-1"></script>
   <script src="melec-mfa.js?v=20261013-obligatoire1"></script>
   <script src="cloud-sync.js?v=20261207-purge"></script>

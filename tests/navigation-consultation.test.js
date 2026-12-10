@@ -40,7 +40,7 @@ test('passer des TP aux devis puis revenir aux TP actualise le titre principal',
     renderTp:()=>{}, renderStudents:()=>{}, renderAlerts:()=>{}, renderMessages:()=>{},
     window:{MelecDevis:{renderTeacher:()=>{}}}};
   vm.runInNewContext(
-    source.slice(source.indexOf('  function pageHeading()'), source.indexOf('  async function load(')) +
+    source.slice(source.indexOf('  function pageHeading('), source.indexOf('  async function load(')) +
     source.slice(source.indexOf('  function render()'), source.indexOf('  function tpIsActive(')), context);
   context.render();
   assert.match(root.innerHTML, /<h1>TP en atelier<\/h1>/);

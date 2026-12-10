@@ -24,8 +24,15 @@ test('assemblage des pages', { skip: !esbuildPresent && 'esbuild non installé (
       assert.ok(fichiers.length < locaux(source).length || page === 'index.html', 'les fichiers sont regroupés');
       assert.doesNotMatch(assemble, /<(?:link rel="stylesheet" href|script src)="(?!https?:)[^"]*\?v=/, 'plus de numéro de version manuel sur les scripts et styles');
       // Le reste de la page est inchangé : seules les balises de chargement locales diffèrent.
-      const sansChargements = html => html.replace(/<link rel="stylesheet" href="(?!https?:)[^"]+">|<script src="(?!https?:)[^"]+"( defer)?><\/script>/g, '').replace(/\s+/g, ' ');
+      const sansChargements = html => html.replace(/<link rel="stylesheet" href="(?!https?:)[^"]+">|<script src="(?!https?:)[^"]+"( defer)?><\/script>/g, '').replace(/window\.MELEC_LAZY=\{.*?\};/, 'window.MELEC_LAZY={};').replace(/\s+/g, ' ');
       assert.equal(sansChargements(assemble), sansChargements(source));
+      // Scripts chargés à l'ouverture d'un menu : chaque groupe devient un fichier assemblé présent dans dist.
+      const lazy = assemble.match(/window\.MELEC_LAZY=(\{.*?\});/);
+      if (lazy) for (const fichiers of Object.values(JSON.parse(lazy[1]))) {
+        assert.equal(fichiers.length, 1);
+        assert.match(fichiers[0], /-\d+\.[0-9a-f]{10}\.js$/);
+        assert.ok(fs.existsSync(path.join(dist, fichiers[0])), `${fichiers[0]} absent de dist`);
+      }
     });
   }
 

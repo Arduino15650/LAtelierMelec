@@ -341,5 +341,7 @@
     if (visible && !ouvert) { if (Date.now() - lu > 300000) { cache.clear(); lu = Date.now(); } charger(false); }
     ouvert = visible;
   }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  // Code chargé à l'ouverture du menu : la vue est déjà visible, on lit les chiffres tout de suite.
+  if (!root.classList.contains('hidden')) { ouvert = true; lu = Date.now(); charger(false); }
   window.MelecAudience = { periodes, semaine, lisse, classementLieux, SITES };
 })();
