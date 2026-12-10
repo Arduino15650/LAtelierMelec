@@ -138,3 +138,4 @@ html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.port
   background: #fff !important; background-image: none !important; border: 2px solid var(--eb-encre) !important; border-left-width: 6px !important; border-radius: 14px !important; box-shadow: none !important;
 }
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page #studentDashboard #studentToolsPane :is(.ot-guide, .ot-doc, .ot-empty) :is(p, li, span, small) { text-wrap: wrap !important; }
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page .portal-header > .app-back-button { margin: 0 4px 0 18px !important; align-self: center !important; flex: 0 0 auto !important; }

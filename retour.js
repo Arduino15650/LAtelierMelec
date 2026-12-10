@@ -32,7 +32,8 @@
       try { step.undo(); } finally { restoring = false; }
       window.scrollTo({ top: 0 });
     },
-    get size() { return stack.length; }
+    get size() { return stack.length; },
+    get pile() { return stack.map(s => s.origin); }
   };
   window.MelecRetour = api;
   if (!teacher && !student) return; // Accueil du site : aucune page précédente, pas de bouton.
@@ -63,6 +64,22 @@
     sync();
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   sync();
+
+  // Onglets internes (SUIVI&PFMP, Magasin, onglets de l'espace élève…) : passer d'un onglet à l'autre
+  // est aussi une étape ; « Retour » rouvre l'onglet précédent au lieu de quitter la page.
+  // SUIVI&PFMP (.su-tabs) gère déjà ses propres étapes.
+  const TAB_GROUPS = '.teach-tabs, .portal-tabs, [role="tablist"]:not(.su-tabs)';
+  const isActive = b => b.classList.contains('active') || b.getAttribute('aria-selected') === 'true' || (b.hasAttribute('aria-current') && b.getAttribute('aria-current') !== 'false');
+  const tabKey = b => 'onglet:' + (b.id || b.textContent.trim());
+  document.addEventListener('click', event => {
+    const tab = event.target.closest?.('button, a[href^="#"], [role="tab"]');
+    const group = tab?.closest(TAB_GROUPS);
+    if (!group || tab.closest('.su-tabs') || tab.hasAttribute('aria-expanded') || tab.id === 'appBackButton') return;
+    if (api.arrived(tabKey(tab))) return;
+    const previous = [...group.querySelectorAll('button, a[href^="#"], [role="tab"]')].find(b => b !== tab && isActive(b) && !b.hasAttribute('aria-expanded'));
+    if (!previous || isActive(tab)) return;
+    api.push(tabKey(previous), () => { if (previous.isConnected) previous.click(); });
+  }, true);
 
   if (teacher) {
     // Chaque changement de page (capsule, menu, lien interne) mémorise la page quittée, accueil enseignant compris.
