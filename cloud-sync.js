@@ -59,7 +59,7 @@
     if (!data || typeof data !== 'object' || Array.isArray(data) ||
         (data.activities !== undefined && !Array.isArray(data.activities)) ||
         (data.students !== undefined && !Array.isArray(data.students))) {
-      throw new Error('Le fichier ne contient pas une sauvegarde LAtelierMelec valide.');
+      throw new Error('Le fichier ne contient pas une sauvegarde L’Atelier MELEC valide.');
     }
     return data;
   }
