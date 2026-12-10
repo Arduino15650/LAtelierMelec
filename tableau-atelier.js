@@ -1,6 +1,7 @@
 // Tableau de bord de l'accueil enseignant au format « maquette A » (08/12/2026).
-// Rangée de disjoncteurs (une activité récente par disjoncteur), afficheur de saisie,
-// parcours de la classe, cadrans des compétences les plus évaluées et niveaux de maîtrise.
+// Présentation « À évaluer d'abord » (10/12/2026) : afficheur de saisie et compteurs par état,
+// seules les activités à reprendre sont listées (les terminées sont repliées), barre des niveaux de maîtrise,
+// cadrans des compétences les plus évaluées.
 // Lit uniquement les données déjà chargées (state, MELEC, scoreResult) : rien n'est enregistré ici.
 (function(){
   'use strict';
@@ -64,36 +65,29 @@
     const acces=zone.querySelector('.home-access');
     zone.insertBefore(section,acces||null);
     if(!activities.length){
-      section.innerHTML=`<div class="ta-vide"><p class="ta-surtitre">Rangée des activités en atelier</p><h2>Aucune activité pour l’instant</h2><p>Créez une première activité : elle apparaîtra ici comme un disjoncteur, avec l’avancement de sa saisie.</p><button type="button" class="ta-nouvelle" onclick="newActivity()">+ Nouvelle activité</button></div>`;
+      section.innerHTML=`<div class="ta-vide"><p class="ta-surtitre">Rangée des activités en atelier</p><h2>Aucune activité pour l’instant</h2><p>Créez une première activité : elle apparaîtra ici avec l’avancement de sa saisie.</p><button type="button" class="ta-nouvelle" onclick="newActivity()">+ Nouvelle activité</button></div>`;
       return;
     }
-    const recentes=[...activities].sort((x,y)=>date(y).localeCompare(date(x))).slice(0,5);
+    const recentes=[...activities].sort((x,y)=>date(y).localeCompare(date(x)));
     const bilans=new Map(activities.map(a=>[a.id,bilan(a,students)]));
-    const saisies=recentes.reduce((s,a)=>s+bilans.get(a.id).saisies,0),total=recentes.reduce((s,a)=>s+bilans.get(a.id).total,0);
+    // Afficheur : avancement de la saisie sur les 5 activités les plus récentes.
+    const cinq=recentes.slice(0,5);
+    const saisies=cinq.reduce((s,a)=>s+bilans.get(a.id).saisies,0),total=cinq.reduce((s,a)=>s+bilans.get(a.id).total,0);
     const pctSaisie=total?saisies/total*100:0;
-    const aJour=recentes.every(a=>['terminee','brouillon'].includes(bilans.get(a.id).etat));
-    const disjoncteurs=recentes.map((a,i)=>{
-      const b=bilans.get(a.id);
-      return `<button type="button" class="ta-disjoncteur ta-${b.etat}" onclick="grade('${echapper(a.id)}')" title="${echapper(a.title||'Activité sans titre')} : évaluer">
-        <span class="ta-repere">Q${i+1}</span>
+    const classes=[...new Set(cinq.map(a=>a.className).filter(Boolean))];
+    const parEtat=e=>recentes.filter(a=>bilans.get(a.id).etat===e);
+    const aEvaluer=parEtat('a-evaluer'),enCours=parEtat('en-cours'),terminees=parEtat('terminee');
+    // Seules les activités qui demandent une saisie restent visibles (3 au plus, en cours d'abord) ; les terminées sont repliées.
+    const aReprendre=[...enCours,...aEvaluer].slice(0,3);
+    const lignes=aReprendre.map(a=>{
+      const b=bilans.get(a.id),pct=b.total?Math.round(b.saisies/b.total*100):0;
+      return `<li class="ta-ligne ta-${b.etat}">
         <span class="ta-levier" aria-hidden="true"><span></span></span>
-        <span class="ta-compte">${b.evalues}/${b.pupils}</span>
-        <span class="ta-etat"><i aria-hidden="true"></i>${ETATS[b.etat]}</span>
-        <span class="ta-nom">${titre(a.title||'Activité sans titre')}</span>
-      </button>`;
+        <span class="ta-ligne-txt"><b>${titre(a.title||'Activité sans titre')}</b><span class="ta-etat"><i aria-hidden="true"></i>${ETATS[b.etat]} · ${b.evalues}/${b.pupils} élèves${a.className?` · ${echapper(a.className)}`:''}</span><span class="ta-jauge" aria-hidden="true"><span style="width:${pct}%"></span></span></span>
+        <button type="button" class="ta-evaluer" onclick="grade('${echapper(a.id)}')" aria-label="Évaluer ${echapper(a.title||'l’activité')}">Évaluer ›</button>
+      </li>`;
     }).join('');
-    const classes=[...new Set(recentes.map(a=>a.className).filter(Boolean))];
-
-    // Parcours : activités de la classe la plus récente, dans l'ordre des dates.
-    const classe=recentes[0].className||'';
-    const parcours=activities.filter(a=>(a.className||'')===classe).sort((x,y)=>date(x).localeCompare(date(y))).slice(-6);
-    const courante=parcours.findIndex(a=>bilans.get(a.id).etat!=='terminee');
-    const etapes=parcours.map((a,i)=>{
-      const fait=bilans.get(a.id).etat==='terminee';
-      const etat=fait?'faite':i===courante?'courante':'a-venir';
-      const signe=fait?'✓':i===courante?'⚡':String(i+1);
-      return `<li class="ta-etape ta-${etat}"><button type="button" onclick="grade('${echapper(a.id)}')"><span class="ta-puce" aria-hidden="true">${signe}</span><span class="ta-libelle">${titre(a.title||'Activité sans titre')}</span><span class="sr-only"> · ${fait?'terminée':i===courante?'en cours':'à venir'}</span></button></li>`;
-    }).join('');
+    const compteur=(liste,etat,libelle)=>`<div class="ta-compteur ta-${etat}"><b>${liste.length}</b><span><i aria-hidden="true"></i>${libelle}</span></div>`;
 
     // Compétences les plus évaluées et niveaux attribués, toutes activités confondues.
     const parComp={},niveaux=[0,0,0,0];
@@ -112,25 +106,28 @@
     const comps=Object.entries(parComp).sort((x,y)=>y[1].n-x[1].n).slice(0,4).sort((x,y)=>x[0].localeCompare(y[0],'fr',{numeric:true}));
     const libelleComp=id=>{const c=(window.MELEC?.competencies||[]).find(x=>x.id===id);return c?String(c.label||'').split(/\s+/)[0].replace(/[,;:]$/,''):''};
     const cadrans=comps.length?comps.map(([id,v])=>{const pct=Math.round(v.somme/v.n*100);return `<div class="ta-comp">${cadran(pct)}<b>${echapper(id)}&nbsp;·&nbsp;${pct}&nbsp;%</b><small>${echapper(libelleComp(id))}</small></div>`}).join(''):'<p class="ta-rien">Les cadrans apparaîtront après les premières évaluations.</p>';
+    // Barre des niveaux : chaque segment porte son niveau et son nombre, centrés l'un au-dessus de l'autre.
+    const totalNiveaux=niveaux.reduce((s,n)=>s+n,0);
+    const niveauxHtml=totalNiveaux?`<div class="ta-barre" role="img" aria-label="${NIVEAUX.map((n,i)=>`${n.code} ${n.libelle} : ${niveaux[i]}`).join(', ')}">${NIVEAUX.map((n,i)=>niveaux[i]?`<span class="ta-n${i}" style="flex-grow:${niveaux[i]}"><b>${n.code}</b><strong>${niveaux[i]}</strong></span>`:'').join('')}</div>
+      <p class="ta-legende">${NIVEAUX.map((n,i)=>`<span class="ta-n${i}"><i aria-hidden="true"></i>${n.code} ${n.libelle} · ${Math.round(niveaux[i]/totalNiveaux*100)}&nbsp;%</span>`).join('')}</p>`:'<p class="ta-rien">Les niveaux apparaîtront après les premières évaluations.</p>';
 
     section.innerHTML=`<div class="ta-coffret">
-      <p class="ta-surtitre">Rangée · activités en atelier</p>
-      <div class="ta-rangee">
-        <div class="ta-disjoncteurs">${disjoncteurs}</div>
+      <div class="ta-compteurs">
         <div class="ta-afficheur">
           <span class="ta-repere">Saisie</span>
           <div class="ta-lcd" role="status"><b>${pctSaisie.toFixed(1).replace('.',',')}<small>&nbsp;%</small></b><span>${saisies}&nbsp;/&nbsp;${total} · ${echapper(classes.length===1?classes[0]:classes.length+' classes')}</span></div>
-          <p class="ta-test"><span aria-hidden="true">T</span>${aJour?'Test : tout est à jour':'Test : saisies en attente'}</p>
         </div>
+        ${compteur(aEvaluer,'a-evaluer','À évaluer')}${compteur(enCours,'en-cours','En cours')}${compteur(terminees,'terminee','Terminées')}
       </div>
-      <p class="ta-surtitre">Parcours de la classe${classe?` · ${echapper(classe)}`:''}</p>
-      <ol class="ta-parcours">${etapes}</ol>
+      <p class="ta-surtitre">À reprendre maintenant</p>
+      ${lignes?`<ul class="ta-lignes">${lignes}</ul>`:'<p class="ta-ajour"><span aria-hidden="true">✓</span>Tout est à jour : aucune saisie en attente.</p>'}
+      <button type="button" class="ta-toutes" onclick="show('activities')">${terminees.length?`✓ ${terminees.length} activité${terminees.length>1?'s':''} terminée${terminees.length>1?'s':''} · `:''}tout afficher ›</button>
+      <p class="ta-surtitre">Niveaux de maîtrise · toutes activités</p>
+      ${niveauxHtml}
     </div>
     <aside class="ta-cote" aria-label="Compétences évaluées">
       <h2>Compétences évaluées</h2>
       <div class="ta-cadrans">${cadrans}</div>
-      <h3>Niveaux de maîtrise</h3>
-      <ul class="ta-niveaux">${NIVEAUX.map((n,i)=>`<li class="ta-n${i}"><span class="ta-pastille">${niveaux[i]}</span><span><b>${n.code}</b>${n.libelle}</span></li>`).join('')}</ul>
       <button type="button" class="ta-nouvelle" onclick="newActivity()">+ Nouvelle activité</button>
     </aside>`;
   }
