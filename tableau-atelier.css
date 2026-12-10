@@ -134,3 +134,23 @@ html body:not(#ta-a):not(#ta-b):not(#ta-c) .tableau-atelier .ta-barre span.ta-n1
 /* coffret-a.css donne aux boutons de l'espace une forme de pilule blanche : les boutons du tableau de bord gardent la leur. */
 html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-evaluer { background: #ffd500 !important; border: 2px solid #1d1d1f !important; border-radius: 10px !important; box-shadow: 0 3px 0 #1d1d1f !important; min-height: 44px !important; padding: 0 18px !important; }
 html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-toutes { background: none !important; border: 0 !important; border-bottom: 2px solid #ffd500 !important; border-radius: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 2px 0 !important; }
+
+/* Typographie harmonisée (10/12/2026) : une seule police (Archivo) et quatre tailles seulement.
+   13 px : petites mentions (état, légende, repères, intitulés de section) · 15 px : texte courant et boutons
+   20 px : titre de colonne et nombres de la barre · 32 px : grands chiffres (afficheur et compteurs).
+   Seuls les chiffres de l'afficheur gardent la police d'écran à cristaux liquides. */
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-surtitre, .ta-repere, .ta-etat, .ta-compteur span, .ta-legende, .ta-comp small, .ta-lcd span, .ta-barre b) {
+  font-family: "Archivo", system-ui, sans-serif !important; font-size: 13px !important; line-height: 1.3 !important;
+}
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-surtitre, .ta-repere, .ta-barre b) { font-weight: 700 !important; letter-spacing: .08em !important; text-transform: uppercase !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-etat, .ta-compteur span, .ta-legende, .ta-comp small, .ta-lcd span) { font-weight: 600 !important; letter-spacing: 0 !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-ligne-txt b, .ta-evaluer, .ta-toutes, .ta-nouvelle, .ta-comp b, .ta-ajour) {
+  font-family: "Archivo", system-ui, sans-serif !important; font-size: 15px !important; line-height: 1.3 !important; font-weight: 700 !important;
+}
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-evaluer, .ta-nouvelle) { font-weight: 800 !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-cote h2, .ta-barre strong) { font-family: "Archivo", system-ui, sans-serif !important; font-size: 20px !important; line-height: 1.2 !important; font-weight: 800 !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier :is(.ta-compteur b, .ta-lcd b) { font-size: 32px !important; line-height: 1 !important; font-weight: 800 !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-compteur b { font-family: "Archivo", system-ui, sans-serif !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-lcd b { font-family: "JetBrains Mono", ui-monospace, monospace !important; font-weight: 700 !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-lcd b small { font-size: 15px !important; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-barre { min-height: 56px !important; }
