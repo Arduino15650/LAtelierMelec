@@ -167,3 +167,6 @@ html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-reference
   html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-grid>.knowledge-card{padding:5px 11px 5px 5px!important;gap:7px}
   html body:not(#ia-a):not(#ia-b):not(#ia-c) #referentialView .knowledge-grid>.knowledge-card::before{width:20px;height:20px;font-size:.75rem}
 }
+
+/* Bouton « ← Retour » : toujours au-dessus du logo (sinon un clic tombait sur le logo, qui ramène à l'accueil). */
+html body .app-back-button { z-index: 30 !important; }

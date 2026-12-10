@@ -26,7 +26,7 @@ function monter() {
   const button = { removeAttribute() {}, setAttribute() {}, addEventListener() {} };
   const context = {
     location, history,
-    document: { body: { classList }, getElementById: id => id === 'appBackButton' ? button : (vues.has(id) ? {} : null), querySelector: () => null },
+    document: { body: { classList }, getElementById: id => id === 'appBackButton' ? button : (vues.has(id) ? {} : null), querySelector: () => null, addEventListener(t, f) { (listeners['doc:' + t] ||= []).push(f); } },
     MutationObserver: class { observe() {} },
     scrollTo() {},
     addEventListener(t, f) { (listeners[t] ||= []).push(f); }
@@ -36,7 +36,7 @@ function monter() {
   context.show = name => { affiche.push(name); history.replaceState(null, '', location.pathname + (name === 'home' ? '' : '#' + name)); };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'retour.js'), 'utf8'), context);
-  return { context, history, affiche, entrees: () => entrees.length };
+  return { context, history, affiche, entrees: () => entrees.length, cliquer: cible => (listeners['doc:click'] || []).forEach(f => f({ target: cible })) };
 }
 
 test('chaque rubrique ouverte crée une entrée et le retour navigateur la réaffiche', () => {
@@ -93,4 +93,33 @@ test('retour navigateur depuis l’accueil vers une rubrique : le bouton « Reto
   history.back();
   assert.strictEqual(context.location.hash, '#students');
   assert.strictEqual(context.MelecRetour.size, 1);
+});
+
+// Onglets internes (Magasin, espace élève…) : « Retour » rouvre l'onglet précédent.
+function onglets(noms) {
+  const groupe = { boutons: [] };
+  for (const nom of noms) {
+    const attrs = {};
+    const b = {
+      id: nom, textContent: nom, classList: { contains: c => c === 'active' && groupe.actif === b },
+      getAttribute: a => attrs[a] ?? null, hasAttribute: a => a in attrs, isConnected: true,
+      closest: sel => sel.includes('teach-tabs') ? groupe : (sel.includes('su-tabs') ? null : b),
+      click: null
+    };
+    groupe.boutons.push(b);
+  }
+  groupe.querySelectorAll = () => groupe.boutons;
+  groupe.actif = groupe.boutons[0];
+  return groupe;
+}
+
+test('changer d’onglet crée une étape ; « Retour » rouvre l’onglet précédent', () => {
+  const { context, cliquer } = monter();
+  const g = onglets(['Magasin', 'Inventaires']);
+  for (const b of g.boutons) b.click = () => { cliquer(b); g.actif = b; };
+  g.boutons[1].click();
+  assert.strictEqual(context.MelecRetour.size, 1);
+  context.MelecRetour.back();
+  assert.strictEqual(g.actif.id, 'Magasin');
+  assert.strictEqual(context.MelecRetour.size, 0);
 });
