@@ -6,7 +6,7 @@
 /* ---------- Fond : crème dès que l'élève est connecté (la page de connexion garde son fond) ---------- */
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])),
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body { background: #fff1cc !important; background-image: none !important; }
-html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body :is(canvas, .melec-circuit, .student-dashboard-bg, .fond-circuit) { display: none !important; }
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body :is(canvas.melec-circuit, .melec-circuit, .student-dashboard-bg, .fond-circuit) { display: none !important; }
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body :is(.portal-shell, main)::before,
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboard:not([hidden])) body :is(.portal-shell, main)::after { display: none !important; }
 html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e) body.portal-page #studentDashboard {
@@ -109,4 +109,11 @@ html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):has(#studentDashboar
 /* Peigne fin 09/12 : onglets de l'espace élève sur petit téléphone, aucun mot coupé (« CCF certificatif »). */
 @media (max-width: 380px) {
   html:not(#pt-a):not(#pt-b):not(#pt-c):not(#pt-d):not(#pt-e):not(#pt-f):not(#pt-g) body.portal-page :is(#studentContentTabs, .portal-tabs) button { font-size: 13.5px !important; padding-inline: 6px !important; overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; }
+}
+
+/* ---------- Document du TP (lecteur PDF) : la page dessinée reste visible ----------
+   Le fond animé est le seul canevas masqué (ci-dessus). La couche de texte du PDF sert à sélectionner
+   le texte : elle reste transparente, sinon le texte apparaît en double, décalé, par-dessus la page. */
+html:not(#eb-a):not(#eb-b):not(#eb-c):not(#eb-d):not(#eb-e):not(#eb-f) body.portal-page #studentDashboard .student-pane .student-pdf-text-layer :is(span, br) {
+  color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important;
 }
