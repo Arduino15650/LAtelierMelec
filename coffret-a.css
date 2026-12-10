@@ -77,3 +77,59 @@ html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main
 @media (max-width: 460px) {
   html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell #homeView .home-access { grid-template-columns: minmax(0, 1fr) !important; }
 }
+
+/* ---------- Évaluation d'un élève (10/12/2026) : tout le contenu en coffret clair, texte encre lisible ----------
+   Les blocs internes (en-tête, note automatique, maîtrise, tâches, critères, niveaux NE à N4) gardaient le fond
+   sombre de melec-sous-tension.css alors que le texte du coffret passe en encre : texte noir sur bleu nuit.
+   Ici : fonds clairs, contours d'encre, niveau choisi toujours en jaune (règle commune). */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-student-head {
+  background: #dcece4 !important; background-image: none !important; border-bottom: 2px solid #1d1d1f !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-kicker { color: #9a3d00 !important; -webkit-text-fill-color: #9a3d00 !important; font-weight: 800 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-student-head p { color: #3b3a36 !important; -webkit-text-fill-color: #3b3a36 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .automatic-score {
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: 0 4px 0 rgba(0, 0, 0, .3) !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .automatic-score > span { color: #3b3a36 !important; -webkit-text-fill-color: #3b3a36 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .automatic-score > strong,
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .automatic-score > strong small { color: #0b5a3c !important; -webkit-text-fill-color: #0b5a3c !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-scale-note {
+  background: #fff4b8 !important; background-image: none !important; border-bottom: 2px solid #1d1d1f !important; font-size: 13px !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competencies { background: transparent !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency {
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: 0 4px 0 rgba(0, 0, 0, .25) !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency > header { background: #efe6d2 !important; border-bottom: 2px solid #1d1d1f !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency :is(.mastery-evaluation, .evaluation-group, .evaluation-criterion, .evaluation-task-block, .task-criteria, .task-common) {
+  background: #fffdf7 !important; background-image: none !important; border-color: #d4cfc1 !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency .mastery-evaluation { background: #f6f1e4 !important; border-bottom: 1px solid #d4cfc1 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency :is(.evaluation-group, .mastery-evaluation) > h4 {
+  background: transparent !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; font-weight: 800 !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency .evaluation-group > h4 { background: #ece7da !important; border-bottom: 1px solid #d4cfc1 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency :is(.task-criteria, .task-common) { border-left: 3px solid #e08a1e !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency :is(.task-criteria, .task-common) h5 { opacity: 1 !important; color: #3b3a36 !important; -webkit-text-fill-color: #3b3a36 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency .task-evaluation-row p b { color: #9a3d00 !important; -webkit-text-fill-color: #9a3d00 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency :is(.mastery-auto-note, .eval-task-score) { opacity: 1 !important; color: #4a463e !important; -webkit-text-fill-color: #4a463e !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-competency .eval-coef {
+  background: #fff !important; border: 1.5px solid #1d1d1f !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; font-family: inherit !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+/* Niveaux NE à N4 non choisis : pastille blanche à contour d'encre, texte encre. Le niveau choisi reste jaune. */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level:not(.selected) {
+  background: #fff !important; background-image: none !important; border: 2px solid #6b675c !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; box-shadow: none !important;
+}
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level:not(.selected) :is(strong, span) { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level:not(.selected) span { color: #4a463e !important; -webkit-text-fill-color: #4a463e !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level:not(.selected):not(:disabled):hover { border-color: #1d1d1f !important; background: #fff8d6 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level:disabled:not(.selected) { background: #f1eee6 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .criterion-note input { border: 1.5px dashed #6b675c !important; }
+/* Niveau choisi : sa couleur propre (demande du 10/12/2026) — NE gris, N1 rouge, N2 orange, N3 vert, N4 vert foncé. */
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.selected { border: 2px solid #1d1d1f !important; box-shadow: 0 3px 0 #1d1d1f !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.selected :is(strong, span) { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-ne.selected { background: #5c6879 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n1.selected { background: #b52a26 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n2.selected { background: #f39c35 !important; color: #1a0d00 !important; -webkit-text-fill-color: #1a0d00 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n3.selected { background: #4d7a16 !important; }
+html:not(#ca-a):not(#ca-b):not(#ca-c):not(#ca-d):not(#ca-e):not(#ca-f) body main.shell .view .evaluation-student .evaluation-level.level-n4.selected { background: #1d5e30 !important; }

@@ -12,6 +12,8 @@
     {code:'N4',libelle:'Bien maîtrisé',facteur:1}
   ];
   const echapper=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  // Titre affiché : retour à la ligne permis après « / », « + » et « - » (ex. « télérupteur/minuterie »), jamais au milieu d'un mot.
+  const titre=v=>echapper(v).replace(/([/+-])(?=\S)/g,'$1<wbr>');
   // Même lecture des niveaux que la grille d'évaluation (codes N1…N4, anciennes valeurs 0…4).
   function niveau(v){
     if(['N1','N2','N3','N4'].includes(v))return Number(v[1])-1;
@@ -77,7 +79,7 @@
         <span class="ta-levier" aria-hidden="true"><span></span></span>
         <span class="ta-compte">${b.evalues}/${b.pupils}</span>
         <span class="ta-etat"><i aria-hidden="true"></i>${ETATS[b.etat]}</span>
-        <span class="ta-nom">${echapper(a.title||'Activité sans titre')}</span>
+        <span class="ta-nom">${titre(a.title||'Activité sans titre')}</span>
       </button>`;
     }).join('');
     const classes=[...new Set(recentes.map(a=>a.className).filter(Boolean))];
@@ -90,7 +92,7 @@
       const fait=bilans.get(a.id).etat==='terminee';
       const etat=fait?'faite':i===courante?'courante':'a-venir';
       const signe=fait?'✓':i===courante?'⚡':String(i+1);
-      return `<li class="ta-etape ta-${etat}"><button type="button" onclick="grade('${echapper(a.id)}')"><span class="ta-puce" aria-hidden="true">${signe}</span><span class="ta-libelle">${echapper(a.title||'Activité sans titre')}</span><span class="sr-only"> · ${fait?'terminée':i===courante?'en cours':'à venir'}</span></button></li>`;
+      return `<li class="ta-etape ta-${etat}"><button type="button" onclick="grade('${echapper(a.id)}')"><span class="ta-puce" aria-hidden="true">${signe}</span><span class="ta-libelle">${titre(a.title||'Activité sans titre')}</span><span class="sr-only"> · ${fait?'terminée':i===courante?'en cours':'à venir'}</span></button></li>`;
     }).join('');
 
     // Compétences les plus évaluées et niveaux attribués, toutes activités confondues.
