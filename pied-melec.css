@@ -22,8 +22,8 @@ html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-lien:is(:hover, :focu
 @media print { .pied-melec .pm-sites, .pied-melec .pm-discret { display: none !important; } }
 html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-note { font-size: 14px !important; font-weight: 600 !important; color: inherit !important; }
 
-/* 10/12/2026 : la bande noire « Autres sites » est retirée de tous les espaces ; il reste une ligne discrète
-   (référentiel, droits, Mentions légales) posée sur le fond de la page, sans bandeau. */
+/* 10/12/2026 : plus de bande noire en bas des espaces ; les liens vers les autres sites restent, en une ligne discrète
+   au-dessus de la ligne des droits (référentiel, Mentions légales), posées sur le fond de la page. */
 html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d):not(#pm-e) body .pied-melec {
   background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important;
   align-items: center !important; text-align: center !important; gap: 6px !important; border-top: 0 !important; margin-top: 8px !important; padding-top: 10px !important; padding-bottom: 18px !important;
@@ -32,3 +32,7 @@ html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d) body .pied-melec::before, html:
 html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d) body .pied-melec .pm-discret { justify-content: center !important; }
 /* Espace élève (fond crème) : ligne du bas en encre pour rester lisible. */
 html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d):has(#studentDashboard:not([hidden])) body .pied-melec :is(p, span, a) { color: #3d3a33 !important; -webkit-text-fill-color: #3d3a33 !important; }
+/* Liens vers les autres sites : pastilles sur fond transparent, sans carte noire. */
+html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d):not(#pm-e) body .pied-melec .pm-autres { display: flex; flex-wrap: wrap; align-items: center; justify-content: center !important; gap: 10px; width: 100%; margin: 0 0 4px; padding: 0; }
+html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d):not(#pm-e) body .pied-melec .pm-autres .pm-site { min-height: 40px; font-size: 14px !important; }
+@media print { .pied-melec .pm-autres { display: none !important; } }
