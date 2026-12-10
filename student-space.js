@@ -169,7 +169,7 @@
     button.disabled = true;
     message(authStatus, 'Connexion…');
     try {
-      const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(form, () => message(authStatus, 'Vérification anti-robot en cours… Si la case « Vérifiez que vous êtes humain » apparaît, cochez-la : l’envoi partira toute seule.')) : '';
+      const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(form, () => message(authStatus, 'Vérification anti-robot en cours… Si la case « Vérifiez que vous êtes humain » apparaît, cochez-la : l’envoi partira tout seul.')) : '';
       message(authStatus, 'Connexion…');
       // Adresse mise en minuscules et ponctuation du téléphone corrigée par api.signIn (toutes les connexions).
       await api.signIn(form.elements.email.value, form.elements.password.value, captchaToken);
@@ -206,7 +206,7 @@
     button.disabled = true;
     message(authStatus, 'Création du compte…');
     try {
-      const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(form, () => message(authStatus, 'Vérification anti-robot en cours… Si la case « Vérifiez que vous êtes humain » apparaît, cochez-la : l’envoi partira toute seule.')) : '';
+      const captchaToken = window.MelecCaptcha ? await window.MelecCaptcha.waitToken(form, () => message(authStatus, 'Vérification anti-robot en cours… Si la case « Vérifiez que vous êtes humain » apparaît, cochez-la : l’envoi partira tout seul.')) : '';
       message(authStatus, 'Création du compte…');
       await api.signUp({ lastName: form.elements.lastName.value.trim(), firstName: form.elements.firstName.value.trim(),
         className: form.elements.className.value.trim(), email: form.elements.email.value.trim(),

@@ -1,0 +1,109 @@
+/* Habillage des contenus pédagogiques et cartes Audience en couleurs (revue du 10/12/2026).
+   Chargée après coffret-a.css : le contenu des TP (élèves associés, réponses, aperçu du document)
+   prend le format des coffrets crème à contour d'encre, comme le reste de l'espace enseignant.
+   Onglet Audience : cartes teintées de la couleur de chaque site, textes lisibles partout.
+   N'affiche, ne masque et ne déplace aucun contrôle. */
+
+/* ====================== TP en atelier : contenu des cartes de TP ====================== */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-tp-card > details {
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important;
+  box-shadow: none !important; color: #1d1d1f !important; padding: 10px 14px !important; margin-top: 12px !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-tp-card > details > summary {
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; font-weight: 800 !important; border-bottom-color: #d8d3c4 !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-tp-card :is(.teach-tp-student, .teach-tp-response-list > *) {
+  background: #fff !important; background-image: none !important; border: 1.5px solid #c9c5b8 !important; border-radius: 12px !important; box-shadow: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-tp-card .teach-tp-student > label {
+  background: transparent !important; background-image: none !important; border: 0 !important; border-radius: 8px !important; box-shadow: none !important;
+}
+/* Élève associé : surligné en jaune (règle commune « élément choisi en jaune ») */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-tp-card .teach-tp-student > label:has(input:checked) {
+  background: #ffd500 !important; padding: 2px 8px !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-tp-card :is(details, .teach-tp-student) :is(span, small, p, div, label, b, strong, em, li, td, th) {
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; text-shadow: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-tp-card :is(details, .teach-tp-student) :is(.teach-help, .teach-tp-time > span:first-child, small) {
+  color: #5d5a52 !important; -webkit-text-fill-color: #5d5a52 !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-tp-card button.warn {
+  background: #b52a26 !important; border: 2px solid #1d1d1f !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border-radius: 999px !important;
+}
+
+/* ====================== Aperçu d'un TP (document PDF) ====================== */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview {
+  background: #f3f1ea !important; background-image: none !important; border: 3px solid #1d1d1f !important; border-radius: 22px !important;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .35), 0 0 0 100vmax rgba(4, 22, 20, .72) !important; color: #1d1d1f !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview .teach-preview-actions {
+  background: #1d1d1f !important; background-image: none !important; border: 0 !important; border-radius: 14px !important; box-shadow: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview .teach-preview-actions strong {
+  color: #fff !important; -webkit-text-fill-color: #fff !important; font-weight: 800 !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview :is(.teach-pdf-card, .student-pdf-panel) {
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: none !important; color: #1d1d1f !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview .student-pdf-panel { border-width: 1.5px !important; border-color: #c9c5b8 !important; background: #e9e6dc !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview :is(.teach-pdf-card > *:not(.student-pdf-mount):not(.student-pdf-panel), .student-pdf-zoom output) {
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important;
+}
+/* Boutons de l'aperçu : pilules blanches à contour d'encre, bouton actif en jaune, « Fermer » en noir */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview :is(.student-pdf-controls, .teach-pdf-card, .student-pdf-form-actions) button {
+  min-height: 34px !important; padding: 5px 12px !important; background: #fff !important; background-image: none !important; border: 2px solid #1d1d1f !important;
+  border-radius: 999px !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; font-weight: 800 !important; box-shadow: 0 3px 0 #1d1d1f !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview :is(.student-pdf-controls, .student-pdf-form-actions) button:is([aria-pressed="true"], .active) {
+  background: #ffd500 !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview .student-pdf-controls button:disabled { opacity: .45 !important; box-shadow: none !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body .teach-preview .teach-preview-actions button {
+  background: #ffd500 !important; background-image: none !important; border: 2px solid #fff !important; border-radius: 999px !important;
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; font-weight: 800 !important; box-shadow: none !important;
+}
+
+/* ====================== Audience : cartes en couleurs ====================== */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-carte {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--aud) 42%, #fff), color-mix(in srgb, var(--aud) 20%, #fff)) !important;
+  border: 2px solid #1d1d1f !important; border-top: 8px solid var(--aud) !important; border-radius: 16px !important; box-shadow: 0 4px 0 rgba(0, 0, 0, .3) !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-carte.aud-total {
+  background: linear-gradient(160deg, #fffdf7, #ece8dc) !important; border-top-color: #1d1d1f !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-carte :is(.aud-nom, small, small *, strong, .aud-chiffre) {
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; text-shadow: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-carte .aud-nom { font-weight: 800 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-carte .aud-nom i { border: 1.5px solid #1d1d1f; box-shadow: none !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-tend { border: 1.5px solid #1d1d1f !important; font-weight: 800 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-tend.aud-hausse { background: #c9f2d9 !important; color: #0d5a2c !important; -webkit-text-fill-color: #0d5a2c !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-tend.aud-baisse { background: #ffd6d4 !important; color: #8a1714 !important; -webkit-text-fill-color: #8a1714 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-tend.aud-neutre { background: #ece8dc !important; color: #3d3a33 !important; -webkit-text-fill-color: #3d3a33 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-carte svg path[fill]:not([fill="none"]) { opacity: .55; }
+
+/* Choix du site et de la période : pastilles teintées, contour d'encre, choix en jaune */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(button.aud-focus, button.aud-periode, button.aud-actualiser, button.aud-lieu-vue) {
+  background: color-mix(in srgb, var(--aud, #fff) 30%, #fff) !important; background-image: none !important; border: 2px solid #1d1d1f !important;
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; font-weight: 800 !important; box-shadow: 0 3px 0 #1d1d1f !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(button.aud-periode, button.aud-actualiser, button.aud-lieu-vue) { background: #fff !important; border-radius: 999px !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(button.aud-focus, button.aud-periode, button.aud-lieu-vue).actif { background: #ffd500 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView button.aud-focus i { border: 1.5px solid #1d1d1f; box-shadow: none !important; }
+
+/* Graphiques : panneaux sombres d'écran de mesure, textes clairs lisibles */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) {
+  background: #0b1a2e !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: 0 4px 0 rgba(0, 0, 0, .3) !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site, .aud-bulle) :is(h2, h3, h4, p, li, span, small, b, strong, em, div, td, th, label, a, summary) {
+  color: #e9f1fb !important; -webkit-text-fill-color: #e9f1fb !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) :is(.aud-titre small, .aud-note, .aud-guide, .aud-vide, .aud-axe, small) {
+  color: #b7c6d8 !important; -webkit-text-fill-color: #b7c6d8 !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) button.aud-leg {
+  color: #e9f1fb !important; -webkit-text-fill-color: #e9f1fb !important; background: color-mix(in srgb, var(--aud) 22%, #0b1a2e) !important;
+  border: 1.5px solid var(--aud) !important; box-shadow: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) button.aud-leg.aud-off { opacity: .5; }
