@@ -92,18 +92,110 @@ html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #aud
 html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(button.aud-focus, button.aud-periode, button.aud-lieu-vue).actif { background: #ffd500 !important; }
 html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView button.aud-focus i { border: 1.5px solid #1d1d1f; box-shadow: none !important; }
 
-/* Graphiques : panneaux sombres d'écran de mesure, textes clairs lisibles */
+/* Graphiques : coffrets clairs comme le reste de l'espace (revue du 10/12/2026), textes d'encre */
 html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) {
-  background: #0b1a2e !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: 0 4px 0 rgba(0, 0, 0, .3) !important;
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: 0 4px 0 rgba(0, 0, 0, .3) !important;
 }
 html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site, .aud-bulle) :is(h2, h3, h4, p, li, span, small, b, strong, em, div, td, th, label, a, summary) {
-  color: #e9f1fb !important; -webkit-text-fill-color: #e9f1fb !important;
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; text-shadow: none !important;
 }
 html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) :is(.aud-titre small, .aud-note, .aud-guide, .aud-vide, .aud-axe, small) {
-  color: #b7c6d8 !important; -webkit-text-fill-color: #b7c6d8 !important;
+  color: #5d5a52 !important; -webkit-text-fill-color: #5d5a52 !important;
 }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView .aud-bulle { background: #fff !important; border: 2px solid #1d1d1f !important; box-shadow: 0 4px 0 rgba(0, 0, 0, .25) !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) svg text { fill: #3d3a33 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) svg text.aud-anneau-total { fill: #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) svg line { stroke: #d8d3c4 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-jauge div, .aud-lieu-barre) { background: #e9e5d8 !important; }
 html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) button.aud-leg {
-  color: #e9f1fb !important; -webkit-text-fill-color: #e9f1fb !important; background: color-mix(in srgb, var(--aud) 22%, #0b1a2e) !important;
-  border: 1.5px solid var(--aud) !important; box-shadow: none !important;
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; background: color-mix(in srgb, var(--aud) 22%, #fff) !important;
+  border: 1.5px solid #1d1d1f !important; box-shadow: none !important;
 }
 html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #audienceView :is(.aud-bloc, .aud-site) button.aud-leg.aud-off { opacity: .5; }
+
+/* =====================================================================================
+   Revue du 10/12/2026 : tous les contenus pédagogiques au même thème que le reste de l'espace
+   (coffret crème #f3f1ea à contour d'encre, cartes intérieures claires, textes d'encre).
+   ===================================================================================== */
+
+/* ---------- Activités en atelier : classes, groupes et cartes d'activité ---------- */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-class-group {
+  background: #f3f1ea !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 22px !important;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .35) !important; backdrop-filter: none !important; color: #1d1d1f !important; overflow: hidden;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-class-group > summary { background: transparent !important; background-image: none !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-class-group[open] > summary { background: #ffd500 !important; border-bottom: 2px solid #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-group-fold { background: transparent !important; border-color: #c9c5b8 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-group-fold > summary { background: transparent !important; background-image: none !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-card {
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .25) !important; backdrop-filter: none !important; overflow: hidden;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-card > summary { background: transparent !important; background-image: none !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-card[open] > summary { background: #fff3c4 !important; border-bottom: 1.5px solid #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView .activity-entry-body { background: #fff !important; background-image: none !important; border-color: #c9c5b8 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView :is(details.activity-class-group, .stat) :is(h2, h3, h4, p, li, span:not(.chip), b, strong, small, em, div, summary, label, time) {
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; text-shadow: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-class-group :is(.meta, .activity-date, small) { color: #5d5a52 !important; -webkit-text-fill-color: #5d5a52 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-card .online-activity-actions { border-color: #c9c5b8 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView details.activity-card summary :is(.badge, .pill, [class*="count"], [class*="evalu"]) { background: #fff !important; border-color: #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #activitiesView .stat {
+  background: #f3f1ea !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+
+/* ---------- SUIVI&PFMP : tableau de bord, épreuves, niveaux, tableaux, menus des rubriques ---------- */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView :is(.su-kpis article, .su-exam-cards > *, .su-levels article) {
+  background: #fffdf7 !important; background-image: none !important; border-left: 2px solid #1d1d1f !important; border-right: 2px solid #1d1d1f !important; border-bottom: 2px solid #1d1d1f !important;
+  border-radius: 16px !important; box-shadow: 0 4px 0 rgba(0, 0, 0, .3) !important; backdrop-filter: none !important; color: #1d1d1f !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView :is(.su-kpis article, .su-exam-cards > *) { border-top: 2px solid #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView :is(.su-kpis article, .su-exam-cards > *, .su-levels article, .su-note:not(.su-card)) :is(h3, h4, p, span, small, b, strong, em, div, li) {
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; text-shadow: none !important; opacity: 1 !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-exam-cards header span { color: #b35c00 !important; -webkit-text-fill-color: #b35c00 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-levels header span { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-levels article:is(:nth-child(2), :nth-child(3)) header span { color: #1a0d00 !important; -webkit-text-fill-color: #1a0d00 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-note:not(.su-card) {
+  background: #f3f1ea !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-table th { background: #e9e5d8 !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; border-color: #c9c5b8 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-table td { background: #fff !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; border-color: #e2ddcf !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-table td * { color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView details.su-multi { background: #fff !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 10px !important; color: #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView details.su-multi :is(summary, label, span) { color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView label.su-check { background: transparent !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; }
+/* Rubriques : pastilles blanches à contour d'encre, la rubrique ouverte en jaune (comme le menu du haut) */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-tabs :is(button.su-group-btn, > button) {
+  background: #fff !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 999px !important;
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; box-shadow: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-tabs :is(.su-group.has-active > button.su-group-btn, > button.active) { background: #ffd500 !important; box-shadow: 0 3px 0 #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-group-panel { background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 14px !important; box-shadow: 0 6px 0 rgba(0, 0, 0, .3) !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-group-panel button { background: #fff !important; border: 1.5px solid #1d1d1f !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; box-shadow: none !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #suiviView .su-group-panel button.active { background: #ffd500 !important; }
+
+/* ---------- Magasin (accès équipe et inventaires) : zone « Explorer » claire, un seul cadre de recherche ---------- */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #magasinView .mg-filter-panel {
+  background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 16px !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #magasinView .mg-filter-panel :is(span, b, small, label, strong) { color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; opacity: 1 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #magasinView .mg-filter-heading small { color: #5d5a52 !important; -webkit-text-fill-color: #5d5a52 !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #magasinView .mg-search { position: relative !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #magasinView .mg-search > span { position: absolute !important; left: 14px !important; top: 50% !important; transform: translateY(-50%) !important; pointer-events: none !important; z-index: 1; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #magasinView .mg-search > input { width: 100% !important; box-sizing: border-box !important; padding-left: 36px !important; border: 2px solid #1d1d1f !important; background: #fff !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #magasinView .mg-chip { background: #ffd500 !important; border: 1.5px solid #1d1d1f !important; border-radius: 999px !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #magasinView .mg-text-button { background: #fff !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 999px !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f !important; }
+
+/* ---------- Titres de pages, sous-titres, formulaires (revue du 10/12/2026) ---------- */
+/* Le dégradé du titre suit le texte lui-même : même rendu pour un titre court ou long. */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body main.shell :is(.page-head, .teach-head) h1 { width: fit-content !important; max-width: 100% !important; }
+/* Le câble décoratif sous le titre ne touche plus la dernière ligne du sous-titre. */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body main.shell .view .page-head { padding-bottom: 16px !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body main.shell .teach-head p { color: #e9f1fb !important; -webkit-text-fill-color: #e9f1fb !important; opacity: 1 !important; }
+/* TP en atelier : « Afficher » ne colle plus à sa liste ; le titre d'un TP en cours de modification prend toute la largeur. */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView label[for="tpFilter"] { display: inline-flex !important; align-items: center !important; gap: 10px !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView .teach-editor label:has(#itemTitle) { display: grid !important; gap: 6px !important; }
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body #teachingView #itemTitle { width: 100% !important; box-sizing: border-box !important; }
+/* Mes outils / CV et lettres côté enseignant : fiche d'un document en carte claire. */
+html:not(#hc-a):not(#hc-b):not(#hc-c):not(#hc-d):not(#hc-e):not(#hc-f) body main.shell .ot-doc { background: #fffdf7 !important; background-image: none !important; border: 2px solid #1d1d1f !important; border-radius: 14px !important; color: #1d1d1f !important; }

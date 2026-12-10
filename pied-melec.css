@@ -21,3 +21,14 @@ html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-lien:is(:hover, :focu
 @media (prefers-reduced-motion: reduce) { html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-site { transition: none; } }
 @media print { .pied-melec .pm-sites, .pied-melec .pm-discret { display: none !important; } }
 html:not(#pm-a):not(#pm-b):not(#pm-c) body .pied-melec .pm-note { font-size: 14px !important; font-weight: 600 !important; color: inherit !important; }
+
+/* 10/12/2026 : la bande noire « Autres sites » est retirée de tous les espaces ; il reste une ligne discrète
+   (référentiel, droits, Mentions légales) posée sur le fond de la page, sans bandeau. */
+html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d):not(#pm-e) body .pied-melec {
+  background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important;
+  align-items: center !important; text-align: center !important; gap: 6px !important; border-top: 0 !important; margin-top: 8px !important; padding-top: 10px !important; padding-bottom: 18px !important;
+}
+html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d) body .pied-melec::before, html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d) body .pied-melec::after { display: none !important; }
+html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d) body .pied-melec .pm-discret { justify-content: center !important; }
+/* Espace élève (fond crème) : ligne du bas en encre pour rester lisible. */
+html:not(#pm-a):not(#pm-b):not(#pm-c):not(#pm-d):has(#studentDashboard:not([hidden])) body .pied-melec :is(p, span, a) { color: #3d3a33 !important; -webkit-text-fill-color: #3d3a33 !important; }

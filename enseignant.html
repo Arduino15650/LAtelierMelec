@@ -160,9 +160,9 @@
   <link rel="stylesheet" href="theme-atelier.css?v=20261208">
   <link rel="stylesheet" href="regles-communes.css?v=20261210-pastilles">
   <link rel="stylesheet" href="tableau-atelier.css?v=20261210-typo">
-  <link rel="stylesheet" href="pied-melec.css?v=20261208">
+  <link rel="stylesheet" href="pied-melec.css?v=20261210-sans-bande">
   <link rel="stylesheet" href="coffret-a.css?v=20261210-niveaux">
-  <link rel="stylesheet" href="habillage-contenus.css?v=20261210">
+  <link rel="stylesheet" href="habillage-contenus.css?v=20261210-revue">
 </head>
 <body class="cloud-locked">
   <div id="cloudGate" role="dialog" aria-modal="true" aria-label="Connexion à LAtelierMelec">
@@ -230,9 +230,9 @@
   </dialog>
   <header class="topbar">
     <button id="appBackButton" class="app-back-button" type="button" aria-label="Revenir à la page précédente" onclick="appBack()" hidden>← <span>Retour</span></button>
-    <div class="brand" role="button" tabindex="0" aria-label="Revenir à l'accueil" onclick="resetToHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();resetToHome()}"><span class="brand-logo"><img src="logo-melec-192.webp" alt="Logo BAC PRO MELEC : habitat, tertiaire et industrie"></span><div class="brand-copy"><strong><span>BAC PRO</span> MELEC</strong><span class="space-badge" aria-hidden="true"></span><p><span class="st-g">Baccalauréat professionnel</span> <span class="st-g">Métiers de l'électricité</span> <span class="st-g">et de ses environnements connectés</span></p></div></div>
+    <div class="brand" role="button" tabindex="0" aria-label="Revenir à l'accueil" onclick="resetToHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();resetToHome()}"><span class="brand-logo"><img src="logo-melec-192.webp" alt="Logo BAC PRO MELEC : habitat, tertiaire et industrie"></span><div class="brand-copy"><strong><span>BAC PRO</span> MELEC</strong><span class="space-badge" aria-hidden="true"></span><p><span class="st-g">Baccalauréat professionnel</span> <span class="st-g">Métiers de l’électricité</span> <span class="st-g">et de ses environnements connectés</span></p></div></div>
     <button id="mobileExitButton" type="button" aria-label="Quitter l’espace enseignant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 7l5 5-5 5M19 12H8"/></svg><span>Quitter</span></button>
-    <p class="mobile-brand-subtitle"><span class="st-g">Baccalauréat professionnel</span> <span class="st-g">Métiers de l'électricité</span> <span class="st-g">et de ses environnements connectés</span></p>
+    <p class="mobile-brand-subtitle"><span class="st-g">Baccalauréat professionnel</span> <span class="st-g">Métiers de l’électricité</span> <span class="st-g">et de ses environnements connectés</span></p>
   </header>
     <button id="mobileMenuToggle" type="button" aria-controls="teacherPrimaryNav" aria-expanded="false">☰ Menu</button>
     <nav id="teacherPrimaryNav" class="header-nav quick-nav" aria-label="Navigation principale">
@@ -253,7 +253,7 @@
         <button class="nav" data-view="quotes"><span>€</span> Devis élèves</button>
         <button class="nav" data-view="careers"><span>✎</span> CV et lettres</button>
       </div></div>
-      <button class="nav nav-pfmp" data-view="suivi"><span>⌖</span> PFMP</button>
+      <button class="nav nav-pfmp" data-view="suivi"><span>⌖</span> SUIVI&amp;PFMP</button>
       <div class="nav-group" data-group="etablissement"><button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="navEtablissement"><span>⚙</span> Établissement <i aria-hidden="true">▾</i></button><div class="nav-group-panel" id="navEtablissement">
         <button class="nav" data-view="magasin"><span>⚡</span> Accès équipe (magasin)</button>
         <button class="nav" data-view="admin" hidden><span>🔒</span> Administration</button>
@@ -291,13 +291,6 @@
     </section>
   </main>
   <footer class="smf-foot pied-melec">
-    <nav class="pm-sites" aria-label="Autres sites">
-      <p class="pm-titre">Autres sites</p>
-      <a class="pm-site" href="https://www.melec-addict.fr">MELEC-Addict <span aria-hidden="true">›</span></a>
-      <a class="pm-site" href="https://carnet.habil-melec.fr">Carnet de compétences <span aria-hidden="true">›</span></a>
-      <a class="pm-site" href="https://www.habil-melec.fr">Habil‑MELEC <span aria-hidden="true">›</span></a>
-      <a class="pm-site" href="https://scimathtech.melec-addict.fr">SciMathTech <span aria-hidden="true">›</span></a>
-    </nav>
     <p class="pm-discret"><span class="pm-note">Référentiel : arrêté du 1er mars 2024</span></p>
     <p class="site-droits"><span class="droits-tete">© 2026 L’Atelier MELEC. Tous droits réservés.</span> Toute copie, reproduction ou diffusion des activités, grilles d’évaluation et outils de cet espace sans autorisation écrite préalable est interdite, sauf exceptions prévues par la loi. <a class="droits-lien" href="mentions-legales.html">Mentions légales</a></p>
   </footer>
@@ -324,7 +317,7 @@
   <script src="student-pdf-viewer.js?v=20261014-rapide"></script>
   <script src="pdf-compress.js?v=20261013-1"></script>
   <script src="menus-groupes.js?v=20261207-un-seul-menu"></script>
-  <script src="teaching-space.js?v=20261207-code"></script>
+  <script src="teaching-space.js?v=20261210-revue"></script>
   <script src="pfmp.js?v=20261015-charge"></script>
   <script src="suivi-core.js?v=20261015-suivi"></script>
   <script src="suivi.js?v=20261016-partout"></script>
