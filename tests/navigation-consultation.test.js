@@ -33,11 +33,12 @@ test('passer des TP aux devis puis revenir aux TP actualise le titre principal',
   const root = {innerHTML:'', classList:{contains:()=>false},
     querySelector:selector=>selector === '#teachClass' ? select : body,
     querySelectorAll:()=>buttons};
-  const context = {root, tab:'tp', classes:[], students:[], classId:'', ACCESS_TABS:['students','alerts','messages'],
+  const context = {root, tab:'tp', classes:[], students:[], classId:'', ACCESS_TABS:['students','accounts','messages','cleanup'],
     selectedItemId:'', selectedTpId:'', editing:null, tpLoadedClassId:'', tpLoadedAt:Date.now(),
     studentsLoadedAt:Date.now(), messagesLoadedAt:Date.now(),
     document:{querySelectorAll:()=>[]}, esc:value=>value, status:()=>{},
-    renderTp:()=>{}, renderStudents:()=>{}, renderAlerts:()=>{}, renderMessages:()=>{},
+    renderTp:()=>{}, renderStudents:()=>{}, renderAccounts:()=>{}, renderMessages:()=>{},
+    pendingRequests:()=>[], setAccessBadge:()=>{},
     window:{MelecDevis:{renderTeacher:()=>{}}}};
   vm.runInNewContext(
     source.slice(source.indexOf('  function pageHeading('), source.indexOf('  async function load(')) +
