@@ -146,3 +146,17 @@ html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g
 html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .nav-group-panel .nav:is(.active, :hover) { background: var(--eu-p) !important; }
 html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .nav-group-panel .nav.active { box-shadow: 0 3px 0 #000, 0 0 0 3px rgba(255,255,255,.85) !important; }
 html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .nav-group-panel .nav *:not(.acces-compteur) { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+
+/* ================= Mes outils : tuiles resserrées (11/12/2026) =================
+   Icône à gauche, titre, texte et lien à sa droite, sur tous les formats. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .ot-pane .ot-actions { gap: 12px !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .ot-pane button.ot-action {
+  display: grid !important; grid-template-columns: 44px minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) auto !important;
+  align-items: start !important; align-content: start !important; justify-items: start !important;
+  column-gap: 12px !important; row-gap: 6px !important; padding: 12px 14px !important; min-height: 0 !important; height: auto !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .ot-pane button.ot-action .ot-action-ico { grid-column: 1 !important; grid-row: 1 / span 2 !important; width: 44px !important; height: 44px !important; align-self: start !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .ot-pane button.ot-action .ot-action-txt { grid-column: 2 !important; grid-row: 1 !important; gap: 3px !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .ot-pane button.ot-action .ot-action-txt strong { font-size: 1.05rem !important; line-height: 1.2 !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .ot-pane button.ot-action .ot-action-txt > span { font-size: .86rem !important; line-height: 1.4 !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .ot-pane button.ot-action .ot-action-cta { grid-column: 2 !important; grid-row: 2 !important; align-self: end !important; }
