@@ -1,0 +1,36 @@
+/* Purge complète d'une classe (11/12/2026) : coffret crème, encre #1d1d1f, chiffres en grille à filets.
+   Aucune largeur fixe : de 320 à 1920 px, les chiffres passent de 1 à 5 colonnes sans couper les mots. */
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-classe { margin-top:16px; min-width:0; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-classe :is(h2, h3, h4, p, dt, dd, label) { overflow-wrap:normal; word-break:normal; hyphens:manual; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-groupes { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; margin:8px 0 0; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-groupe { min-width:0; margin:0; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-groupe h4 { margin:0 0 6px; font-size:15px!important; font-weight:800; color:#1d1d1f!important; text-transform:none; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-bilan { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 172px), 1fr)); gap:0 24px; margin:0; border-top:2px solid #1d1d1f; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-chiffre { display:flex; align-items:baseline; justify-content:space-between; gap:12px; min-width:0; padding:8px 0; border-bottom:1px solid #c9c3b5; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-chiffre dt { min-width:0; margin:0; font-size:13px; line-height:1.3; color:#4a463f!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-chiffre dd { margin:0; font-size:20px; font-weight:800; line-height:1.1; color:#b52a26!important; white-space:nowrap; font-variant-numeric:tabular-nums; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-chiffre.purge-zero dd { color:#8a8478!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-alerte { margin:12px 0 0; padding:10px 14px; border:2px solid #b52a26; border-radius:10px; background:#fbe9e7!important; color:#1d1d1f!important; font-weight:700; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-confirmer { display:flex; flex-wrap:wrap; align-items:end; gap:12px 16px; min-width:0; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-champ { display:grid; gap:4px; flex:1 1 220px; max-width:420px; min-width:0; margin:0; font-size:13px; font-weight:700; color:#1d1d1f!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-champ input { width:100%; max-width:100%; min-width:0; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-coche { display:flex; align-items:center; gap:8px; flex:0 1 auto; margin:0; font-weight:700; color:#1d1d1f!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-coche input { width:auto!important; margin:0!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-confirmer button, html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-programme button { white-space:nowrap; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-confirmer button.warn:not(:disabled) { background:#b52a26!important; color:#fff!important; -webkit-text-fill-color:#fff!important; border-color:#b52a26!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-confirmer button:disabled { opacity:.55; cursor:not-allowed; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-programme { align-items:end; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-plans { display:grid; grid-template-columns:minmax(0,1fr); margin:8px 0 0; padding:0; list-style:none; border-top:2px solid #1d1d1f; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-plans li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:8px 0; border-bottom:1px solid #c9c3b5; color:#1d1d1f!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-plans em { color:#b52a26!important; font-style:normal; font-weight:800; }
+@media (min-width:1100px) {
+  html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-groupes { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+  html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-groupe:last-child { grid-column:1 / -1; }
+}
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body #teachingView .purge-alerte.purge-rien { border-color:#4d7a16; background:#eef4e2!important; }
+/* Rappel le jour venu, en haut de la page. */
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body .purge-rappel { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0 0 12px; padding:12px 16px; border:2px solid #1d1d1f; border-radius:12px; background:#ffd500!important; color:#1d1d1f!important; min-width:0; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body .purge-rappel p { flex:1 1 280px; margin:0; min-width:0; color:#1d1d1f!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body .purge-rappel-actions { display:flex; flex-wrap:wrap; gap:8px; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body .purge-rappel button { white-space:nowrap; min-height:40px; padding:8px 16px!important; border-radius:99px!important; font-weight:800; cursor:pointer; background:#1d1d1f!important; color:#fff!important; -webkit-text-fill-color:#fff!important; border:2px solid #1d1d1f!important; }
+html:not(#pc-a):not(#pc-b):not(#pc-c):not(#pc-d):not(#pc-e):not(#pc-f):not(#pc-g):not(#pc-h) body .purge-rappel button.subtle { background:transparent!important; color:#1d1d1f!important; -webkit-text-fill-color:#1d1d1f!important; }

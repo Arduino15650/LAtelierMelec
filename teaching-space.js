@@ -990,9 +990,12 @@
     const body = root.querySelector('#teachBody');
     const className = classes.find(c => c.id === classId)?.name || '';
     body.innerHTML = `<div class="teach-card teach-cleanup"><h2>Nettoyage de la base</h2>
-      <p class="teach-help">Pour garder la base légère en fin d’année ou après une erreur. <strong>Toute suppression est définitive</strong> : téléchargez d’abord les PDF complétés à conserver (Travaux pratiques → réponses des élèves). Les évaluations, notes et le registre des élèves ne sont jamais touchés ici.</p>
+      <p class="teach-help">Pour garder la base légère en fin d’année ou après une erreur. <strong>Toute suppression est définitive</strong> : téléchargez d’abord les PDF complétés à conserver (Travaux pratiques → réponses des élèves). Les évaluations, notes et le registre des élèves ne sont pas touchés par ces deux étapes : pour tout effacer d’une classe en fin d’année, utilisez la purge complète plus bas.</p>
       <div id="cleanTp"><h3>1. TP ${className ? 'de ' + esc(className) : ''}</h3><p class="teach-help">${classId ? 'Chargement…' : 'Choisissez la classe en haut de la page.'}</p></div>
-      <div id="cleanAccounts"><h3>2. Comptes élèves</h3><p class="teach-help">Chargement…</p></div></div>`;
+      <div id="cleanAccounts"><h3>2. Comptes élèves</h3><p class="teach-help">Chargement…</p></div></div>
+      <div class="teach-card teach-cleanup purge-classe" id="cleanPurge"></div>`;
+    window.MelecPurge?.render(body.querySelector('#cleanPurge'), { className, status,
+      after: () => reloadFresh() });
     const typed = what => window.prompt(`${what}\n\nCette suppression est DÉFINITIVE. Tapez SUPPRIMER pour confirmer.`) === 'SUPPRIMER';
     const section = (id, html) => { const node = body.querySelector(id); if (node) node.innerHTML = html; return node; };
     const checkedIds = node => [...node.querySelectorAll('input[data-clean]:checked')].map(input => input.dataset.clean);
@@ -1085,5 +1088,18 @@
     document.querySelector('#teachPreview')?.remove();
     if (root.querySelector('#teachClass')) render();
   });
+  // Rappel de purge programmée : ouvre « Accès élèves → Nettoyage » sur la classe concernée.
+  window.MelecTeaching = {
+    async openCleanup(className) {
+      tab = 'cleanup'; selectedItemId = ''; editing = null;
+      show('access');
+      const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      for (let i = 0; i < 40 && !classes.length; i++) await new Promise(r => setTimeout(r, 250));
+      const target = classes.find(c => norm(c.name) === norm(className));
+      if (target && target.id !== classId) { classId = target.id; requestClassId = classId; selectedChapterId = ''; selectedTpId = ''; await loadClass().catch(err => status(err.message, true)); }
+      if (tab === 'cleanup') render();
+      setTimeout(() => root.querySelector('#cleanPurge')?.scrollIntoView({ block: 'start' }), 300);
+    }
+  };
   if (['#teaching', '#access', '#quotes', '#careers'].includes(location.hash)) setTimeout(() => show(location.hash.slice(1)), 0);
 })();
