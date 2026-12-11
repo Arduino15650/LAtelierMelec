@@ -358,7 +358,8 @@
     out.push([cited >= 1, !company ? 'Indiquez l’entreprise destinataire' : cited ? 'Entreprise citée ' + cited + ' fois' : 'Citez l’entreprise dans la lettre (paragraphe « Vous »)']);
     const objectOk = d.show.objet && d.object.trim().length > 12 && !/\[/.test(d.object);
     out.push([objectOk, objectOk ? 'Objet précis' : 'Précisez l’objet (dates, poste visé)']);
-    out.push([/entretien|rencontr/i.test(body), /entretien|rencontr/i.test(body) ? 'Demande d’entretien' : 'Demandez un entretien dans la conclusion']);
+    const interview = /entretien|rencontr|interview|meet|entrevista|reuni/i.test(body);
+    out.push([interview, interview ? 'Demande d’entretien' : 'Demandez un entretien dans la conclusion']);
     const holes = (body + d.object).match(/\[[^\]]{2,60}\]/g);
     if (holes) out.push([false, 'Passages entre crochets à compléter : ' + [...new Set(holes)].slice(0, 3).join(', ')]);
     if (cvText) {

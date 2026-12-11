@@ -7,6 +7,9 @@
 (function () {
   'use strict';
   const R = window.MelecOutilsRendu, PDF = window.MelecOutilsPdf;
+  // Langue du document ouvert : correcteur du navigateur et LanguageTool dans la bonne langue.
+  let docLang = 'fr';
+  const LT_LANG = { fr: 'fr', en: 'en-GB', es: 'es' };
   if (!R || !PDF) return;
   const TABLE = 'student_career_docs';
   const LIST_FIELDS = 'id,student_id,kind,title,review_status,submitted_at,teacher_comment,reviewed_at,updated_at,created_at';
@@ -50,7 +53,7 @@
 
   // ───── Champs de saisie ─────
   function field(label, value, onInput, opts = {}) {
-    const attrs = { value: value || '', maxlength: opts.max || 160, placeholder: opts.placeholder || '', type: opts.type || 'text', spellcheck: opts.spell === false ? 'false' : 'true', lang: 'fr', autocomplete: 'off', inputmode: opts.inputmode };
+    const attrs = { value: value || '', maxlength: opts.max || 160, placeholder: opts.placeholder || '', type: opts.type || 'text', spellcheck: opts.spell === false ? 'false' : 'true', lang: docLang, autocomplete: 'off', inputmode: opts.inputmode };
     const input = opts.area ? el('textarea', { ...attrs, rows: opts.rows || 4, type: null }) : el('input', attrs);
     if (opts.area) input.value = value || '';
     // Zone d'une ligne qui s'agrandit (titre) : le texte entier reste visible, Entrée ne crée pas de nouvelle ligne.
@@ -169,7 +172,7 @@
     if (/CASING|MAJ/.test(id)) return ['grammar', 'Majuscule'];
     return ['grammar', 'Grammaire'];
   }
-  async function checkTexts(fields) {
+  async function checkTexts(fields, lang = 'fr') {
     if (!ltConsent.get()) throw new Error('Cochez d’abord la case d’accord pour utiliser le correcteur.');
     const parts = [];
     let text = '';
@@ -184,7 +187,8 @@
     const wait = 4000 - (Date.now() - lastCheck);
     if (wait > 0) await new Promise(r => setTimeout(r, wait));
     lastCheck = Date.now();
-    const body = new URLSearchParams({ text: text.slice(0, 19000), language: 'fr', disabledRules: 'FRENCH_WHITESPACE,APOS_TYP,TIRET,ESPACE_APRES_POINT,DOUBLE_PUNCTUATION,WHITESPACE_RULE,FR_SPLIT_WORDS_HYPHEN', disabledCategories: 'TYPOGRAPHY' });
+    const language = LT_LANG[lang] || 'fr';
+    const body = new URLSearchParams(language === 'fr' ? { text: text.slice(0, 19000), language, disabledRules: 'FRENCH_WHITESPACE,APOS_TYP,TIRET,ESPACE_APRES_POINT,DOUBLE_PUNCTUATION,WHITESPACE_RULE,FR_SPLIT_WORDS_HYPHEN', disabledCategories: 'TYPOGRAPHY' } : { text: text.slice(0, 19000), language, disabledCategories: 'TYPOGRAPHY' });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     let response;
@@ -212,6 +216,7 @@
     // ctx : { doc, onChange(), onStructure(), cvList(), loadDoc(id), notify(text) }
     const doc = ctx.doc;
     let data = doc.data;
+    docLang = R.clean(doc.kind, data).lang;
     let tab = 'content', openSection = doc.kind === 'cv' ? 'profil' : 'moi', themeFilter = '';
     let spell = { state: 'idle', items: [], error: '', ignored: new Set() };
     const panel = el('div', { class: 'ot-panel' });
@@ -252,7 +257,7 @@
     const repaint = debounce(paint, 220);
     const resize = new ResizeObserver(debounce(() => paint(), 150));
     resize.observe(stage);
-    const changed = () => { data = R.clean(doc.kind, data); doc.data = data; ctx.onChange(); repaint(); };
+    const changed = () => { data = R.clean(doc.kind, data); doc.data = data; docLang = data.lang; ctx.onChange(); repaint(); };
     const set = (fn) => { fn(data); changed(); };
     const restructure = (fn) => { fn(data); changed(); drawPanel(); };
 
@@ -338,7 +343,7 @@
       }
       if (s.type === 'tags') {
         x.tags.forEach((tag, index) => parts.push(el('div', { class: 'ot-tag-row' },
-          el('input', { value: tag, maxlength: 120, 'aria-label': s.label + ' ' + (index + 1), spellcheck: 'true', lang: 'fr', oninput: e => set(d => { d.sections[s.id].tags[index] = e.target.value; }) }),
+          el('input', { value: tag, maxlength: 120, 'aria-label': s.label + ' ' + (index + 1), spellcheck: 'true', lang: docLang, oninput: e => set(d => { d.sections[s.id].tags[index] = e.target.value; }) }),
           el('button', { type: 'button', class: 'ot-mini warn', text: '×', 'aria-label': 'Retirer', onclick: () => restructure(d => { d.sections[s.id].tags.splice(index, 1); }) }))));
         if (x.tags.length < 16) parts.push(el('button', { type: 'button', class: 'ot-mini', text: '＋ Ajouter', onclick: () => restructure(d => { d.sections[s.id].tags.push('Nouvel élément'); }) }));
         if (R.SUGGESTIONS[s.id]) parts.push(el('p', { class: 'ot-help', text: 'Suggestions (cliquez pour ajouter ou retirer) :' }),
@@ -346,7 +351,7 @@
       }
       if (s.type === 'levels') {
         x.levels.forEach((lv, index) => parts.push(el('div', { class: 'ot-level-row' },
-          el('input', { value: lv.label, maxlength: 80, 'aria-label': 'Intitulé', placeholder: 'Intitulé', spellcheck: 'true', lang: 'fr', oninput: e => set(d => { d.sections[s.id].levels[index].label = e.target.value; }) }),
+          el('input', { value: lv.label, maxlength: 80, 'aria-label': 'Intitulé', placeholder: 'Intitulé', spellcheck: 'true', lang: docLang, oninput: e => set(d => { d.sections[s.id].levels[index].label = e.target.value; }) }),
           el('div', { class: 'ot-level-sub' }, el('select', { 'aria-label': 'Niveau', onchange: e => set(d => { d.sections[s.id].levels[index].level = Number(e.target.value); }) }, [1, 2, 3, 4, 5].map(n => el('option', { value: n, text: n + ' · ' + R.LEVEL_NAMES[n], selected: lv.level === n }))),
           el('input', { value: lv.detail, maxlength: 40, placeholder: s.id === 'langues' ? 'Ex. : B1' : 'Précision', title: 'Précision facultative (ex. : B1, 3 ans…)', 'aria-label': 'Précision facultative', oninput: e => set(d => { d.sections[s.id].levels[index].detail = e.target.value; }) }),
           el('button', { type: 'button', class: 'ot-mini warn', text: '×', 'aria-label': 'Retirer', onclick: () => restructure(d => { d.sections[s.id].levels.splice(index, 1); }) })))));
@@ -393,7 +398,21 @@
       const advice = { fr: 'Photo facultative, une page, titres en français.', uk: 'Au Royaume-Uni : pas de photo, pas d’âge, titres en anglais (CV).', us: 'Aux États-Unis : pas de photo, pas d’âge, une page (« Resume »).', ca: 'Au Canada : pas de photo ni d’âge, réalisations chiffrées, références disponibles.', ch: 'En Suisse : photo, âge, nationalité ou permis de travail, certificats mentionnés.', eu: 'Europass : structure européenne, niveaux de langue A1 à C2.' }[data.country];
       return el('div', { class: 'ot-group' }, el('h3', { text: 'Langue et pays' }),
         el('div', { class: 'ot-field' }, el('span', { text: 'Langue des titres et mentions' }), chips(R.LANGS, v => data.lang === v, v => restructure(d => { d.lang = v; }), 'Langue')),
-        el('label', { class: 'ot-field' }, el('span', { text: 'Pays visé' }), country), el('p', { class: 'ot-help', text: advice + ' Votre texte n’est jamais traduit automatiquement : écrivez-le dans la langue choisie.' }));
+        el('label', { class: 'ot-field' }, el('span', { text: 'Pays visé' }), country), el('p', { class: 'ot-help', text: advice }),
+        ctx.translateCopy ? translateBox() : null);
+    }
+    // Traduction complète : une COPIE traduite, même mise en forme ; l'original reste intact.
+    function translateBox() {
+      const what = doc.kind === 'cv' ? 'CV' : 'lettre';
+      const buttons = [['en', 'anglais'], ['es', 'espagnol']].map(([v, name]) => el('button', { type: 'button', class: 'ot-mini', 'data-coupures': '', text: 'Copie traduite en ' + name, onclick: async e => {
+        const btn = e.currentTarget;
+        buttons.forEach(b => { b.disabled = true; });
+        btn.textContent = 'Traduction…';
+        try { await ctx.translateCopy(v, share => { btn.textContent = 'Traduction… ' + Math.round(share * 100) + ' %'; }); }
+        finally { if (btn.isConnected) { buttons.forEach(b => { b.disabled = false; }); btn.textContent = 'Copie traduite en ' + name; } }
+      } }));
+      return el('div', { class: 'ot-field ot-translate' }, el('span', { text: 'Traduire tout le document' }), el('div', { class: 'ot-chips' }, buttons),
+        el('p', { class: 'ot-help', text: 'Les boutons de langue ci-dessus ne changent que les titres. Pour traduire aussi tous vos textes (profil, missions, compétences, paragraphes), créez une copie traduite : même mise en forme, votre ' + what + ' en français reste intact. Relisez la copie avant de l’envoyer.' }));
     }
     function cvContent() {
       return [score(), langGroup(), identity(), sectionRows(R.CV_SECTIONS, data.order, id => data.sections[id].on,
@@ -610,7 +629,7 @@
       spell = { ...spell, state: 'busy', error: '', items: [] };
       drawPanel();
       try {
-        const items = await checkTexts(spellFields());
+        const items = await checkTexts(spellFields(), data.lang);
         spell.items = items.filter(m => !spell.ignored.has(m.rule + '|' + m.wrong));
         spell.state = 'done';
       } catch (error) { spell.state = 'error'; spell.error = error.message; }
@@ -1031,11 +1050,28 @@
         const rows = await api.rest(TABLE + '?select=id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ kind, title: (title || defaultTitle(kind, data)).slice(0, 120), data }) });
         try { await loadList(); } catch { /* liste rechargée plus tard */ }
         await showDoc(rows[0].id);
-      } catch (error) { notify('Création impossible : ' + error.message); }
+        return true;
+      } catch (error) { notify('Création impossible : ' + error.message); return false; }
     }
     async function duplicate(row) {
       try { const full = await loadDoc(row.id); if (!full) return; await createDoc(full.kind, full.data, 'Copie de ' + (full.title || KIND[full.kind])); notify('Copie créée : adaptez-la à la nouvelle candidature.'); }
       catch (error) { notify('Copie impossible : ' + error.message); }
+    }
+    // Copie traduite : le traducteur est créé dès le clic (le navigateur l'exige pour télécharger sa langue).
+    async function translateCopy(row, lang, progress) {
+      const TRAD = window.MelecOutilsTraduction;
+      const name = lang === 'en' ? 'anglais' : 'espagnol';
+      let engine;
+      try {
+        if (!TRAD) throw new Error('module de traduction absent, rechargez la page.');
+        engine = await TRAD.browserEngine(lang, share => notify('Préparation du traducteur (' + name + ') : ' + Math.round(share * 100) + ' %…'));
+        notify('Traduction en ' + name + ' en cours…');
+        await flush();
+        const data = await TRAD.translateDoc(row.kind, R.clean(row.kind, row.data), lang, engine, progress);
+        if (!await createDoc(row.kind, data, (row.title || KIND[row.kind]).replace(/\s*\((anglais|espagnol)\)$/i, '') + ' (' + name + ')')) return;
+        notify('Copie traduite en ' + name + ' créée, avec la même mise en forme. Votre document en français n’a pas changé. Relisez la copie : vérifiez surtout les termes du métier.');
+      } catch (error) { notify('Traduction impossible : ' + error.message); }
+      finally { try { engine?.destroy?.(); } catch { /* déjà libéré */ } }
     }
     async function remove(row) {
       if (!confirm('Supprimer définitivement « ' + (row.title || KIND[row.kind]) + ' » ? Cette action est irréversible.')) return;
@@ -1077,7 +1113,7 @@
         catch (error) { notify('PDF impossible : ' + error.message); }
         pdfBtn.disabled = false; pdfBtn.textContent = '⤓ Générer le PDF';
       } });
-      editor = createEditor({ doc: row, onChange: markDirty, cvList: () => docs.filter(d => d.kind === 'cv' && d.id !== row.id), loadDoc, notify, cvHints: () => row.kind === 'lm' ? cvHints() : Promise.resolve(null), openLibrary: () => showLibrary(row.kind === 'cv' ? 'themes' : 'lmlayouts') });
+      editor = createEditor({ doc: row, onChange: markDirty, cvList: () => docs.filter(d => d.kind === 'cv' && d.id !== row.id), loadDoc, notify, cvHints: () => row.kind === 'lm' ? cvHints() : Promise.resolve(null), openLibrary: () => showLibrary(row.kind === 'cv' ? 'themes' : 'lmlayouts'), translateCopy: (lang, progress) => translateCopy(row, lang, progress) });
       const review = row.teacher_comment || row.review_status === 'changes' || row.review_status === 'approved'
         ? el('div', { class: 'ot-review' }, el('strong', { text: 'Avis de votre enseignant · ' + STATUS[row.review_status] + (row.reviewed_at ? ' · ' + dateFr.format(new Date(row.reviewed_at)) : '') }), row.teacher_comment ? el('p', { text: row.teacher_comment }) : null) : null;
       fill(content,

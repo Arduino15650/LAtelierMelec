@@ -305,7 +305,7 @@
   <div id="toast" class="toast"></div>
   <script>/* Code chargé seulement à l'ouverture du menu concerné (Devis élèves, CV et lettres, Audience) :
      l'espace enseignant s'ouvre plus vite. À la publication, chaque groupe devient un seul fichier assemblé. */
-  window.MELEC_LAZY={"devis":["devis.js?v=20261123-legrand"],"outils":["outils-rendu.js?v=20261211-pays","outils-pdf.js?v=20261211-adr","outils.js?v=20261211-pays"],"audience":["audience-tableau.js?v=20261207-par-site"]};
+  window.MELEC_LAZY={"devis":["devis.js?v=20261123-legrand"],"outils":["outils-rendu.js?v=20261211-trad","outils-pdf.js?v=20261211-adr","outils.js?v=20261211-trad"],"audience":["audience-tableau.js?v=20261207-par-site"]};
   (function(){var pending={};window.melecLoad=function(name){if(pending[name])return pending[name];var files=window.MELEC_LAZY[name]||[];pending[name]=files.reduce(function(chain,src){return chain.then(function(){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=function(){delete pending[name];if(window.MelecVersion)window.MelecVersion.verifier(true);reject(new Error('Chargement impossible : vérifiez la connexion, ou affichez la nouvelle version du site si elle est proposée.'))};document.body.appendChild(s)})})},Promise.resolve());return pending[name]};
   document.addEventListener('DOMContentLoaded',function(){var view=document.getElementById('audienceView');if(!view)return;var watch=function(){if(!view.classList.contains('hidden'))window.melecLoad('audience').catch(function(){})};new MutationObserver(watch).observe(view,{attributes:true,attributeFilter:['class']});watch()})})();</script>
   <script src="referential.js?v=20261012-bo"></script>
