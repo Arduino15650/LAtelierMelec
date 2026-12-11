@@ -169,3 +169,6 @@ html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g
 @container (max-width: 379px) {
   html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-legende { grid-template-columns: minmax(0, 1fr); }
 }
+/* Barre des niveaux : quatre rectangles de largeur uniforme, alignés sur les colonnes de la légende quand elle est sur 4 colonnes. */
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-barre { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-barre span { min-width: 0; }

@@ -106,9 +106,9 @@
     const comps=Object.entries(parComp).sort((x,y)=>y[1].n-x[1].n).slice(0,4).sort((x,y)=>x[0].localeCompare(y[0],'fr',{numeric:true}));
     const libelleComp=id=>{const c=(window.MELEC?.competencies||[]).find(x=>x.id===id);return c?String(c.label||'').split(/\s+/)[0].replace(/[,;:]$/,''):''};
     const cadrans=comps.length?comps.map(([id,v])=>{const pct=Math.round(v.somme/v.n*100);return `<div class="ta-comp">${cadran(pct)}<b>${echapper(id)}&nbsp;·&nbsp;${pct}&nbsp;%</b><small>${echapper(libelleComp(id))}</small></div>`}).join(''):'<p class="ta-rien">Les cadrans apparaîtront après les premières évaluations.</p>';
-    // Barre des niveaux : chaque segment porte son niveau et son nombre, centrés l'un au-dessus de l'autre.
+    // Barre des niveaux : quatre rectangles de même largeur (11/12/2026), chacun porte son niveau et son nombre, centrés l'un au-dessus de l'autre.
     const totalNiveaux=niveaux.reduce((s,n)=>s+n,0);
-    const niveauxHtml=totalNiveaux?`<div class="ta-barre" role="img" aria-label="${NIVEAUX.map((n,i)=>`${n.code} ${n.libelle} : ${niveaux[i]}`).join(', ')}">${NIVEAUX.map((n,i)=>niveaux[i]?`<span class="ta-n${i}" style="flex-grow:${niveaux[i]}"><b>${n.code}</b><strong>${niveaux[i]}</strong></span>`:'').join('')}</div>
+    const niveauxHtml=totalNiveaux?`<div class="ta-barre" role="img" aria-label="${NIVEAUX.map((n,i)=>`${n.code} ${n.libelle} : ${niveaux[i]}`).join(', ')}">${NIVEAUX.map((n,i)=>`<span class="ta-n${i}"><b>${n.code}</b><strong>${niveaux[i]}</strong></span>`).join('')}</div>
       <p class="ta-legende">${NIVEAUX.map((n,i)=>`<span class="ta-n${i}"><i aria-hidden="true"></i><b>${n.code}&nbsp;${n.libelle}</b><em>${Math.round(niveaux[i]/totalNiveaux*100)}&nbsp;%</em></span>`).join('')}</p>`:'<p class="ta-rien">Les niveaux apparaîtront après les premières évaluations.</p>';
 
     section.innerHTML=`<div class="ta-coffret">
