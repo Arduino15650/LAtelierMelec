@@ -1,0 +1,28 @@
+/* Textes et espaces maîtrisés (11/12/2026), sur le modèle du Carnet de compétences.
+   Une seule échelle de texte : 13 (notes) · 15 (texte courant, boutons, champs) · 20 (sous-titres) · 28 (titres de rubrique) ;
+   lignes de 72 caractères au plus pour les paragraphes, titres équilibrés, pas de mot seul en dernière ligne. */
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body { font-size: 15px; line-height: 1.5; }
+/* Texte courant : 15 px */
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(p, li, dd, label, td, summary, .su-note, .ta-ajour, .ta-rien, .mg-hint, .home-intro p, .t, .rs-lib > span:first-child):not(.rs-note):not(.rs-source):not(.site-droits):not(.ta-surtitre):not(.rs-sur):not(.su-kicker):not(.portal-small) { font-size: 15px !important; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(button, .button, .btn, a.button, input, select, textarea):not(.rs-nom):not(.rs-tete):not(.app-back-button):not([role="radio"]):not(.ak-inter) { font-size: 15px !important; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(.nav, .nav-group-btn, .su-tabs button, .teach-tabs button, .portal-tabs button, .cloud-menu-panel button, .cloud-menu summary) { font-size: 15px !important; }
+/* Notes, légendes, métadonnées : 13 px */
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(small, .meta, .portal-small, .rs-note, .rs-source, .st-g, .mg-count-badge, .mg-connection, .mg-field > span, .cloud-menu-panel span, .su-note small, .w, .tag, .code, .act-pill b, .formula, .count, .chelp, .bo-src, .act-hint, .home-values span, .home-kicker, .mg-eyebrow, .su-kicker, .ta-surtitre, .ta-compteur span, .rs-legende, .rs-legende span) { font-size: 13px !important; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(label:has(> input), .cgrid label, .cform > label) { font-size: 13px !important; font-weight: 700; }
+/* Sous-titres : 20 px ; titres de rubrique : 28 px */
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body main :is(h3, .ta-cote h2:not(.rs-x)) { font-size: 20px !important; line-height: 1.25 !important; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body main .view h4 { font-size: 15px !important; font-weight: 800 !important; letter-spacing: .02em; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body main .view section > h2:not(.rs-x), html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body #suiviView h2 { font-size: 28px !important; line-height: 1.1 !important; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body #homeView .ta-cote h2 { font-size: 13px !important; }
+/* Longueur de ligne : 72 caractères au plus pour les textes d'introduction et les notes (pas pour les lignes à filets) */
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(.page-head p, .teach-head p, .home-intro p, .su-head p, .mg-head p) { max-width: 72ch; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(.act-hint, .rs-note) { max-width: 72ch; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(.site-droits, .pied-melec .pm-discret:last-child, .pied-melec p) { max-width: 100ch; margin-left: auto !important; margin-right: auto !important; text-align: center; }
+/* Retours à la ligne */
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(h1, h2, h3, h4) { text-wrap: balance; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body :is(p, li, dd, label, summary, td, th, figcaption) { text-wrap: pretty; }
+/* Rythme vertical : écarts pris dans la même échelle (4 · 8 · 12 · 16 · 24 · 32) */
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body main :is(p, ul, ol) + :is(p, ul, ol) { margin-top: 12px; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body main :is(h2, h3) + p { margin-top: 8px; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g) body .view .page-head { margin-bottom: 24px !important; }
+html:not(#te-a):not(#te-b):not(#te-c):not(#te-d):not(#te-e):not(#te-f):not(#te-g):not(#te-h):not(#te-i):not(#te-j):not(#te-k):not(#te-l):not(#te-m):not(#te-n):not(#te-o) body :is(.rs-legende, .rs-legende span, .rs-note, .rs-source) { font-size: 13px !important; }
