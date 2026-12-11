@@ -9,7 +9,7 @@
     {view:'ccf',icon:'◉',title:'Récap des CCF',text:'Compétences évaluées en situation de CCF.'},
     {view:'referential',icon:'◎',title:'Référentiel',text:'Compétences, tâches et connaissances.'},
     {view:'teaching',icon:'▣',title:'TP en atelier',text:'Publier les TP et les associer aux élèves.'},
-    {view:'access',icon:'✉',title:'Accès élèves',text:'Inscriptions, comptes, alertes et messages.'},
+    {view:'access',icon:'✉',title:'Accès élèves',text:'Demandes d’accès, comptes élèves et messages.'},
     {view:'quotes',icon:'€',title:'Devis élèves',text:'Consulter et verrouiller les devis des élèves.'},
     {view:'careers',icon:'✎',title:'CV et lettres',text:'CV et lettres de motivation des élèves.'},
     {view:'suivi',icon:'⌖',title:'SUIVI&PFMP',text:'PFMP, évaluations E2 · E31 · E32 et attestations.'},
