@@ -401,8 +401,8 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <link rel="stylesheet" href="regles-communes.css?v=20261210-pastilles">
   <link rel="stylesheet" href="disjoncteurs.css?v=20261208">
   <link rel="stylesheet" href="pied-melec.css?v=20261210-pastilles">
-  <link rel="stylesheet" href="style-reseau.css?v=20261211">
-  <link rel="stylesheet" href="texte-espace.css?v=20261211">
+  <link rel="stylesheet" href="style-reseau.css?v=20261211-tel">
+  <link rel="stylesheet" href="texte-espace.css?v=20261211-ref">
 
 </head>
 <body>
@@ -500,7 +500,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
         </div>
         <div class="lcd"><b id="noteVal">—</b><span>/ 20</span></div>
         <div class="count"><span id="evalCount">—</span><span id="evalSum">—</span></div>
-        <p class="formula">N1&nbsp;=&nbsp;0&nbsp;% · N2&nbsp;=&nbsp;33&nbsp;% · N3&nbsp;=&nbsp;67&nbsp;% · N4&nbsp;=&nbsp;100&nbsp;%<br><b>Note = 20 × <span class="nw">Σ(niveau × poids)</span> ÷ <span class="nw">Σ(poids)</span></b><br>Poids&nbsp;2&nbsp;: compétence essentielle · Poids&nbsp;1&nbsp;: secondaire</p>
+        <p class="formula" data-coupures><span class="nw">N1&nbsp;=&nbsp;0&nbsp;%&nbsp;·</span> <span class="nw">N2&nbsp;=&nbsp;33&nbsp;%&nbsp;·</span> <span class="nw">N3&nbsp;=&nbsp;67&nbsp;%&nbsp;·</span> <span class="nw">N4&nbsp;=&nbsp;100&nbsp;%</span><br><b><span class="nw">Note = 20 ×</span> <span class="nw">Σ(niveau × poids)</span> <span class="nw">÷ Σ(poids)</span></b><br><span class="nw">Poids&nbsp;2&nbsp;:</span> compétence essentielle&nbsp;· <span class="nw">Poids&nbsp;1&nbsp;: secondaire</span></p>
       </aside>
     </div>
   </div>
@@ -729,7 +729,7 @@ const unitName={U2:'Préparation',U31:'Réalisation et mise en service',U32:'Mai
 const actName=id=>({A1:'Préparation',A2:'Réalisation',A3:'Mise en service',A4:'Maintenance',A5:'Communication'})[id];
 const tasksOfAct=(u,aid)=>(MELEC.unitActivities[u].find(x=>x[0]===aid)||[,[]])[1];
 const compsOfTasks=ts=>{const ids=new Set();ts.forEach(t=>Object.keys(MELEC.links[t]||{}).forEach(c=>ids.add(c)));return comps.filter(c=>ids.has(c.id))};
-$('#unitPills').innerHTML=MELEC.blocks.map(b=>`<button type="button" class="act-pill" data-u="${b.unit}" aria-expanded="false" aria-controls="actPanel" style="--bc:${blockColor[b.id]}"><b>${b.unit}</b><span>${esc(unitName[b.unit])}</span><small>Épreuve ${b.epreuve} · ${MELEC.unitActivities[b.unit].length} activité${MELEC.unitActivities[b.unit].length>1?'s':''} · compétences ${b.competencies.join(', ')}</small></button>`).join('');
+$('#unitPills').innerHTML=MELEC.blocks.map(b=>`<button type="button" class="act-pill" data-u="${b.unit}" aria-expanded="false" aria-controls="actPanel" style="--bc:${blockColor[b.id]}"><b>${b.unit}</b><span>${esc(unitName[b.unit])}</span><small>Épreuve ${b.epreuve} · ${MELEC.unitActivities[b.unit].length} activité${MELEC.unitActivities[b.unit].length>1?'s':''}</small><small>Compétences ${b.competencies.join(', ')}</small></button>`).join('');
 const mxEl=$('#matrix'),panel=$('#actPanel'),mxWrap=document.querySelector('.mx-wrap');
 let openU='',openA='';
 function mark(cls,c,t){mxEl.querySelectorAll('.'+cls).forEach(e=>e.classList.remove(cls));$('#compPills').querySelectorAll('.'+cls).forEach(e=>e.classList.remove(cls));
