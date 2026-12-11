@@ -33,9 +33,8 @@ html:not(#rs-a):not(#rs-b) body .reseau .rs-tete.on { background: #ffd500 !impor
 html:not(#rs-a):not(#rs-b) body .reseau .rs-liste button { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 13px 6px; border: 0 !important; border-radius: 0; background: transparent !important; color: #14110f !important; text-align: left; font-size: 15px; font-weight: 600; }
 html:not(#rs-a):not(#rs-b) body .reseau .rs-liste button:hover { background: #ffd500 !important; }
 .reseau .rs-liste b { font-weight: 900; }
-.reseau .rs-lib { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .reseau .rs-mini { display: flex; flex-wrap: wrap; gap: 4px; }
-.reseau .rs-mini i { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 20px; padding: 0 7px; border-radius: 10px; color: #fff; font-style: normal; font-size: 11px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 1.5px #14110f; }
+.reseau .rs-mini i { font-style: normal; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px; border: 1.5px solid #14110f; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
 .reseau .rs-liste strong { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .reseau .rs-note, .reseau .rs-source { margin: 12px 0 0; font-size: 13px; color: #3b352f; }
 .reseau .rs-source { padding: 0 30px 20px; }
@@ -56,3 +55,36 @@ html:not(#rs-a):not(#rs-b) body .reseau .rs-retour:hover { background: #ffd500 !
   .reseau .rs-source { padding: 0 16px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .reseau * { transition: none !important; } }
+
+/* 11/12 : le panneau de droite s'aligne sur le plan de gauche (même règle que le Carnet et MELEC-Addict).
+   Deux rangées partagées (sous-grille) : les en-têtes en haut, puis la liste des activités qui démarre
+   au niveau des têtes A1–A5 et descend jusqu'à la légende, sans espace perdu en bas. */
+.reseau .rs-corps { grid-template-rows: auto 1fr; row-gap: 0; }
+.reseau .rs-plan, .reseau .rs-detail { grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; min-width: 0; }
+.reseau .rs-detail { padding-top: 0; }
+.reseau .rs-detail > .rs-entete { align-self: end; padding-bottom: 14px; }
+.reseau .rs-detail > .rs-entete .rs-sur { margin: 0; }
+.reseau .rs-plan-corps, .reseau .rs-detail-corps { min-width: 0; display: flex; flex-direction: column; }
+.reseau .rs-detail-corps .rs-liste { flex: 1; display: flex; flex-direction: column; margin-top: 0; }
+.reseau .rs-detail-corps .rs-liste li { flex: 1; display: flex; }
+html:not(#rs-a):not(#rs-b) body .reseau .rs-detail-corps .rs-liste button { min-height: 52px; height: auto; flex: 1; padding: 10px 8px; line-height: 1.3; text-wrap: pretty; }
+.reseau .rs-act { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.reseau .rs-act > span:first-child { text-wrap: pretty; }
+.reseau .rs-detail-corps .rs-note { margin-top: 14px; }
+.reseau .rs-detail-corps h3 { text-wrap: balance; }
+@media (max-width: 860px) {
+  .reseau .rs-corps { grid-template-rows: none; }
+  .reseau .rs-plan, .reseau .rs-detail { grid-row: auto; grid-template-rows: none; display: flex; flex-direction: column; }
+  .reseau .rs-detail-corps .rs-liste { flex: none; }
+  .reseau .rs-corps { row-gap: 26px; }
+  .reseau .rs-detail > .rs-entete { align-self: stretch; padding-bottom: 10px; }
+}
+/* Téléphone : les pastilles de compétences passent sous le libellé et le nombre, sur toute la largeur. */
+@media (max-width: 560px) {
+  .reseau .rs-act { display: contents; }
+  html:not(#rs-a):not(#rs-b) body .reseau .rs-detail-corps .rs-liste button { grid-template-columns: 34px minmax(0, 1fr) auto; row-gap: 8px; }
+  .reseau .rs-act > span:first-child { grid-column: 2; grid-row: 1; }
+  .reseau .rs-liste strong { grid-column: 3; grid-row: 1; }
+  .reseau .rs-liste b { grid-row: 1; }
+  .reseau .rs-mini { grid-column: 2 / -1; grid-row: 2; }
+}

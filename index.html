@@ -397,11 +397,12 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <link rel="stylesheet" href="accueil-electrique.css?v=20261208">
 <link rel="stylesheet" href="cartes-chiffres.css?v=20261128b">
 <link rel="stylesheet" href="accueil-atelier.css?v=20261208">
-<link rel="stylesheet" href="accueil-reseau.css?v=20261211-pastilles">
+<link rel="stylesheet" href="accueil-reseau.css?v=20261211-sousgrille">
 <link rel="stylesheet" href="regles-communes.css?v=20261210-pastilles">
   <link rel="stylesheet" href="disjoncteurs.css?v=20261208">
   <link rel="stylesheet" href="pied-melec.css?v=20261210-pastilles">
   <link rel="stylesheet" href="style-reseau.css?v=20261211">
+  <link rel="stylesheet" href="texte-espace.css?v=20261211">
 
 </head>
 <body>
@@ -511,10 +512,14 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
   <div class="rs-bande" aria-hidden="true"></div>
   <div class="rs-corps">
     <div class="rs-plan">
+      <div class="rs-entete">
       <p class="rs-sur">Le réseau · une ligne par compétence</p>
       <h2 id="reseau-titre">13 compétences, 5 activités</h2>
+      </div>
+      <div class="rs-plan-corps">
       <div class="rs-plan-ici"></div>
       <p class="rs-legende"><span><i class="rs-station pleine" style="--c:#1a1a1a"></i> activité de l’épreuve où la compétence est évaluée</span><span><i class="rs-station" style="--c:#1a1a1a"></i> activité qui la mobilise aussi</span></p>
+    </div>
     </div>
     <div class="rs-detail" aria-live="polite"></div>
   </div>
@@ -588,7 +593,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 </footer>
 
 <script src="referential.js?v=20261012-bo"></script>
-<script src="accueil-reseau.js?v=20261211-pastilles"></script>
+<script src="accueil-reseau.js?v=20261211-sousgrille"></script>
 <script>
 (function(){
 'use strict';
