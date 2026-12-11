@@ -1,0 +1,45 @@
+/* Accès élèves (11/12/2026) : un seul parcours « Demandes à traiter » → choisir l'élève du registre → Valider.
+   Coffret crème, encre #1d1d1f, lignes à filets ; aucune largeur fixe (de 320 à 1920 px). */
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demandes,
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-liste { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin:12px 0 0; border-top:2px solid #1d1d1f; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:8px 24px; padding:16px 0 16px 16px; border-bottom:2px solid #1d1d1f;
+  background:transparent!important; color:#1d1d1f!important; box-shadow:inset 4px 0 0 #c9c3b5; border-radius:0!important; min-width:0; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande[data-state="ok"] { box-shadow:inset 4px 0 0 #4d7a16; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande[data-state="check"] { box-shadow:inset 4px 0 0 #f39c35; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande:is([data-state="twin"],[data-state="class"]) { box-shadow:inset 4px 0 0 #b52a26; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView :is(.acces-demande-qui, .acces-etat, .acces-choix) { min-width:0; margin:0; color:#1d1d1f!important; overflow-wrap:break-word; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande-qui strong { display:block; font-size:20px; line-height:1.25; color:#1d1d1f!important; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande-qui small { display:block; color:#4a463f!important; overflow-wrap:anywhere; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-pastille { display:inline-block; margin-right:6px; padding:2px 10px; border-radius:99px; background:#1d1d1f; color:#fff!important; font-size:13px; font-weight:800; white-space:nowrap; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande[data-state="ok"] .acces-pastille { background:#4d7a16; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande[data-state="check"] .acces-pastille { background:#f39c35; color:#1d1d1f!important; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande:is([data-state="twin"],[data-state="class"]) .acces-pastille { background:#b52a26; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-choix { display:grid; gap:4px; font-size:13px; font-weight:700; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-choix select { width:100%; max-width:100%; min-width:0; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; min-width:0; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-actions button { white-space:nowrap; }
+@media (min-width:900px) {
+  html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande > .acces-demande-qui { grid-column:1; grid-row:1; }
+  html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande > .acces-etat { grid-column:1; grid-row:2; }
+  html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande > .acces-choix { grid-column:2; grid-row:1; align-self:end; }
+  html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-demande > .acces-actions { grid-column:2; grid-row:2; align-self:start; }
+}
+/* Comptes validés / bloqués : une ligne par élève, actions à droite quand la place le permet. */
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-compte { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 0; border-bottom:1px solid #c9c3b5; background:transparent!important; color:#1d1d1f!important; min-width:0; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-compte > .acces-demande-qui { flex:1 1 240px; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-compte .acces-demande-qui strong { font-size:15px; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-groupe { margin:16px 0 0; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-groupe > summary { cursor:pointer; font-size:20px!important; font-weight:800; color:#1d1d1f!important; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-vide { margin:12px 0 0; color:#4a463f!important; }
+/* TP en atelier : bandeau des demandes en attente et repères sur les élèves sans accès. */
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-bandeau { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:12px 0; padding:12px 16px; border:2px solid #1d1d1f; border-radius:12px; background:#ffd500!important; color:#1d1d1f!important; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-bandeau p { flex:1 1 280px; margin:0; min-width:0; color:#1d1d1f!important; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-bandeau button { background:#1d1d1f!important; color:#fff!important; -webkit-text-fill-color:#fff!important; border-color:#1d1d1f!important; white-space:nowrap; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView :is(.acces-tp-masque, .acces-tp-bloque) { display:block; margin-top:4px; font-size:13px; font-weight:700; color:#b52a26!important; overflow-wrap:break-word; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .teach-tabs button.acces-onglet-alerte:not(.active) { box-shadow:inset 0 -3px 0 #f39c35; }
+/* Pastille du menu « Accès élèves » */
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body .nav[data-view="access"] .acces-compteur { display:inline-grid; place-items:center; min-width:20px; height:20px; margin-left:6px; padding:0 6px; border-radius:99px; background:#b52a26!important; color:#fff!important; -webkit-text-fill-color:#fff!important; font-size:12px!important; font-weight:800; line-height:1; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body .nav-group-btn .acces-compteur { display:inline-grid; place-items:center; min-width:20px; height:20px; margin-left:6px; padding:0 6px; border-radius:99px; background:#b52a26!important; color:#fff!important; -webkit-text-fill-color:#fff!important; font-size:12px!important; font-weight:800; line-height:1; }
+html:not(#ae-a):not(#ae-b):not(#ae-c):not(#ae-d):not(#ae-e):not(#ae-f):not(#ae-g):not(#ae-h) body #teachingView .acces-actions button.acces-valider { background:#ffd500!important; color:#1d1d1f!important; -webkit-text-fill-color:#1d1d1f!important; border:2px solid #1d1d1f!important; font-weight:800; }

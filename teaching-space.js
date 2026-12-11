@@ -13,7 +13,7 @@
   let loadedSession = '', lastLoaded = 0, loadInFlight = null;
   let studentsLoadedAt = 0;
   let messagesLoadedAt = 0, tpLoadedAt = 0, tpLoadedClassId = '';
-  const ACCESS_TABS = ['students', 'alerts', 'messages', 'cleanup'];
+  const ACCESS_TABS = ['students', 'accounts', 'messages', 'cleanup'];
   const kindNames = { course: 'Cours', td: 'Travaux dirigés', tp: 'Travaux pratiques' };
   const originalShow = window.show;
   function sessionKey() {
@@ -28,7 +28,7 @@
   window.show = show = function (name) {
     // « Devis élèves » (barre du haut et accueil) : espace TP ouvert directement sur l'onglet des devis.
     const navName = name;
-    // « Accès élèves » (menu à part) : même espace, limité aux onglets Accès élèves, Alertes et Messages.
+    // « Accès élèves » (menu à part) : même espace, limité aux onglets Demandes, Comptes, Messages et Nettoyage.
     if (name === 'quotes' || name === 'careers') { const want = name; name = 'teaching'; if (tab !== want) { tab = want; selectedItemId = ''; editing = null; root.querySelector('#teachClass') && render(); } }
     else if (name === 'access') {
       name = 'teaching';
@@ -72,21 +72,18 @@
     return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
   }
   function rosterMatches(student) {
-    return (state?.students || []).filter(entry => normalized(entry.name) === normalized(student.last_name + student.first_name)
+    return (state?.students || []).filter(entry => sameName(entry.name, profileName(student))
       && classes.some(item => normalized(item.name) === normalized(entry.className)));
-  }
-  function rosterNameExists(student) {
-    return (state?.students || []).some(entry => normalized(entry.name) === normalized(student.last_name + student.first_name));
   }
   function duplicateOf(profile) {
     if (profile.approved_at || profile.blocked_at) return null;
     const rosterIds = rosterMatches(profile).map(entry => String(entry.id));
     return students.find(other => other.user_id !== profile.user_id && other.approved_at && !other.blocked_at
-      && (rosterIds.includes(String(other.roster_student_id)) || normalized(other.last_name + other.first_name) === normalized(profile.last_name + profile.first_name))) || null;
+      && (rosterIds.includes(String(other.roster_student_id)) || sameName(profileName(other), profileName(profile)))) || null;
   }
   // Titre de la page et choix de la classe sur la même ligne (gain de place).
   function pageHeading(classPicker = '') {
-    const [title, text] = ACCESS_TABS.includes(tab) ? ['Accès élèves', 'Valider les inscriptions, gérer les comptes, les alertes et les messages.']
+    const [title, text] = ACCESS_TABS.includes(tab) ? ['Accès élèves', 'Valider les demandes d’accès, gérer les comptes élèves et les messages.']
       : tab === 'quotes' ? ['Devis des élèves', 'Consulter et gérer les devis des élèves par classe.']
       : tab === 'careers' ? ['CV et lettres', 'Relire les CV et lettres de motivation des élèves.']
       : ['TP en atelier', 'Créer et publier des travaux pratiques par classe.'];
@@ -123,7 +120,7 @@
   }
   async function loadClass() {
     const refreshStudents = !studentsLoadedAt || Date.now() - studentsLoadedAt > 120000
-      || tab === 'students' || tab === 'alerts' || tab === 'tp';
+      || tab === 'students' || tab === 'accounts' || tab === 'tp';
     const profilesPromise = refreshStudents
       ? api.rest('student_profiles?select=*&order=last_name.asc,first_name.asc')
       : Promise.resolve(students);
@@ -140,9 +137,9 @@
         [students,tpAssignments] = await Promise.all([profilesPromise, api.rest('tp_assignments?select=*')]);
         const selectedClass = classes.find(candidate => candidate.id === classId);
         classStudents = students.filter(student => student.class_id === classId);
-        pendingStudents = students.filter(student =>
-          (!student.approved_at || !student.class_id) &&
-          (student.class_id === classId || (!student.class_id && student.requested_class?.trim().toLocaleLowerCase('fr') === selectedClass?.name.trim().toLocaleLowerCase('fr'))));
+        pendingStudents = pendingRequests().filter(student => student.class_id === classId
+          || normalized(student.requested_class) === normalized(selectedClass?.name)
+          || rosterMatches(student).some(entry => normalized(entry.className) === normalized(selectedClass?.name)));
         tpLoadedClassId = classId;
         tpLoadedAt = Date.now();
       }
@@ -153,11 +150,11 @@
     render();
   }
   async function refreshAuxiliary(selectedTab) {
-    const result = selectedTab === 'students' || selectedTab === 'alerts'
+    const result = selectedTab === 'students' || selectedTab === 'accounts'
       ? await api.rest('student_profiles?select=*&order=last_name.asc,first_name.asc')
       : await api.rest('contact_messages?select=*&order=created_at.desc&limit=100');
     if (tab !== selectedTab || !root.offsetParent) return;
-    if (selectedTab === 'students' || selectedTab === 'alerts') { students = result; studentsLoadedAt = Date.now(); }
+    if (selectedTab === 'students' || selectedTab === 'accounts') { students = result; studentsLoadedAt = Date.now(); }
     else { messages = result; messagesLoadedAt = Date.now(); }
     render();
   }
@@ -165,7 +162,7 @@
     if (!root.classList.contains('hidden')) document.querySelectorAll('.nav[data-view="teaching"], .nav[data-view="quotes"], .nav[data-view="careers"], .nav[data-view="access"]').forEach(node => node.classList.toggle('active', node.dataset.view === (tab === 'quotes' || tab === 'careers' ? tab : ACCESS_TABS.includes(tab) ? 'access' : 'teaching')));
     // Les onglets TP / Devis / CV ne sont plus répétés ici : le menu « Atelier » du haut y mène déjà.
     root.innerHTML = pageHeading(`<div class="teach-row teach-class-inline"><label for="teachClass">Classe</label><select id="teachClass"><option value="">Choisir une classe</option>${classes.map(c => `<option value="${c.id}" ${c.id === classId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>`) + `
-      ${ACCESS_TABS.includes(tab) ? `<div class="teach-tabs" role="tablist">${[['students','Demandes et comptes'],['alerts','Alertes'],['messages','Messages'],['cleanup','Nettoyage']].map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}">${label}${key === 'students' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at).length})` : ''}${key === 'alerts' ? ` (${students.filter(s => !s.approved_at && !s.blocked_at && !rosterMatches(s).length).length})` : ''}</button>`).join('')}</div>` : ''}
+      ${ACCESS_TABS.includes(tab) ? `<div class="teach-tabs" role="tablist">${[['students','Demandes à traiter'],['accounts','Comptes élèves'],['messages','Messages'],['cleanup','Nettoyage']].map(([key,label]) => `<button type="button" data-teach-tab="${key}" class="${tab === key ? 'active' : ''}${key === 'students' && pendingRequests().length ? ' acces-onglet-alerte' : ''}">${label}${key === 'students' ? ` (${pendingRequests().length})` : ''}</button>`).join('')}</div>` : ''}
       <div id="teachBody"></div><p id="teachStatus" class="teach-status" role="status"></p>`;
     root.querySelector('#teachClass').onchange = e => { classId = e.target.value; requestClassId = classId; selectedChapterId = ''; selectedItemId = ''; selectedTpId = ''; editing = null; loadClass().catch(err => status(err.message, true)); };
     root.querySelectorAll('[data-teach-tab]').forEach(button => button.onclick = () => {
@@ -174,13 +171,14 @@
         if(nextTab==='tp')selectedTpId='';
       }
       tab = nextTab; selectedItemId = ''; editing = null; render();
-      if ((tab === 'students' || tab === 'alerts') && Date.now()-studentsLoadedAt>=15000) refreshAuxiliary(tab).catch(err => status(err.message, true));
+      if ((tab === 'students' || tab === 'accounts') && Date.now()-studentsLoadedAt>=15000) refreshAuxiliary(tab).catch(err => status(err.message, true));
       if (tab === 'messages' && Date.now()-messagesLoadedAt>=15000) refreshAuxiliary(tab).catch(err => status(err.message, true));
       if (tab === 'tp' && (tpLoadedClassId!==classId || Date.now()-tpLoadedAt>=15000)) loadClass().catch(err => status(err.message, true));
     });
+    setAccessBadge(pendingRequests().length);
     if (tab === 'cleanup') renderCleanup();
     else if (tab === 'students') renderStudents();
-    else if (tab === 'alerts') renderAlerts();
+    else if (tab === 'accounts') renderAccounts();
     else if (tab === 'messages') renderMessages();
     else if (tab === 'quotes') renderLazy('devis', () => window.MelecDevis.renderTeacher(root.querySelector('#teachBody'), {classId, classes, status}));
     else if (tab === 'careers') renderLazy('outils', () => window.MelecOutils.renderTeacher(root.querySelector('#teachBody'), {classId, classes, status}));
@@ -211,9 +209,14 @@
     if (selectedTpId && selectedTpId !== 'all' && !tps.some(item => item.id === selectedTpId)) selectedTpId = '';
     const displayed = selectedTpId === 'all' ? tps : selectedTpId ? tps.filter(item => item.id === selectedTpId) : [];
     const selectedClassName = classes.find(candidate => candidate.id === classId)?.name || '';
+    const validCount = classStudents.filter(s => s.approved_at && !s.blocked_at).length;
+    const otherPending = pendingRequests().length - pendingStudents.length;
+    const accountLine = pendingStudents.length
+      ? `<div class="acces-bandeau" role="status"><p><strong>${pendingStudents.length} demande(s) d’accès en attente pour ${esc(selectedClassName)}</strong> : ces élèves ne peuvent pas recevoir de TP tant que leur accès n’est pas validé.</p><button type="button" id="openStudentAccess">Traiter les demandes</button></div>`
+      : `<p class="teach-help teach-account-line">${esc(selectedClassName)} : ${validCount} élève(s) validé(s), aucune demande en attente.${otherPending ? ` <button type="button" id="openStudentAccess" class="subtle">${otherPending} demande(s) d’autres classes</button>` : ''}</p>`;
     const accountNotice = '';
-    body.innerHTML = `<div class="teach-card teach-content-manager"><h2>TP de la classe</h2><p class="teach-help">Ajoutez un TP PDF, choisissez-le dans la liste, puis cochez les élèves : chaque case est enregistrée aussitôt.</p><p class="teach-help teach-account-line">${esc(selectedClassName)} : ${classStudents.length} compte(s) élève · ${pendingStudents.length} inscription(s) à valider <button type="button" id="openStudentAccess" class="subtle">Gérer les accès élèves</button></p><div class="teach-row"><button type="button" id="createTp">＋ Ajouter un TP</button><label for="tpFilter">Afficher<select id="tpFilter"><option value="">Choisir un TP à afficher…</option><option value="all" ${selectedTpId === 'all' ? 'selected' : ''}>Tous les TP (${tps.length})</option>${tps.map(item => `<option value="${item.id}" ${item.id === selectedTpId ? 'selected' : ''}>${esc(item.title)}</option>`).join('')}</select></label></div></div>
-      ${accountNotice}${displayed.map(item => { const assignments = tpAssignments.filter(row => row.tp_id === item.id); return `<article class="teach-card teach-tp-card" data-tp="${item.id}"><div class="teach-section-heading"><div><h3>${esc(item.title)}</h3><span class="teach-meta">${assignments.length} élève(s) associé(s)</span></div><div class="teach-row"><button type="button" data-preview-tp="${item.id}" class="subtle">Voir</button><button type="button" data-edit-tp="${item.id}" class="subtle">Modifier</button><button type="button" data-publish-tp="${item.id}" class="subtle">${item.published ? 'Masquer' : 'Publier'}</button><button type="button" data-delete-tp="${item.id}" class="warn">Supprimer</button></div></div><details open><summary>Élèves associés et temps</summary><div class="teach-row teach-tp-tools"><button type="button" class="subtle" data-check-all="${item.id}">Tout cocher</button><button type="button" class="subtle" data-uncheck-all="${item.id}">Tout décocher</button><span class="teach-help" data-tp-save-state="${item.id}">Cochez un élève : le TP lui est envoyé automatiquement.</span></div><div class="teach-tp-students">${classStudents.map(student => { const assignment = assignments.find(row => row.student_id === student.user_id); const active = assignment && tpIsActive(assignment); const locked = assignment?.started_at && !active; return `<div class="teach-tp-student"><label><input type="checkbox" data-tp-student="${student.user_id}" ${assignment ? 'checked' : ''}><span>${esc(student.last_name)} ${esc(student.first_name)}</span></label><div class="teach-tp-time">${assignment ? active ? 'En cours' : locked ? 'Terminé / verrouillé' : 'Non commencé' : 'Non associé'}${locked ? `<select data-extend-time="${assignment.id}" aria-label="Prolongation"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option></select><button type="button" data-extend="${assignment.id}">Réactiver</button>` : ''}</div></div>`; }).join('') || '<p>Aucun compte élève rattaché à cette classe.</p>'}</div></details></article>`; }).join('') || `<div class="teach-card">${tps.length ? 'Choisissez un TP à afficher.' : 'Aucun TP pour cette classe. Cliquez sur « Ajouter un TP ».'}</div>`}<div id="teachEditor"></div>`;
+    body.innerHTML = `<div class="teach-card teach-content-manager"><h2>TP de la classe</h2><p class="teach-help">Ajoutez un TP PDF, choisissez-le dans la liste, puis cochez les élèves : chaque case est enregistrée aussitôt.</p>${accountLine}<div class="teach-row"><button type="button" id="createTp">＋ Ajouter un TP</button><label for="tpFilter">Afficher<select id="tpFilter"><option value="">Choisir un TP à afficher…</option><option value="all" ${selectedTpId === 'all' ? 'selected' : ''}>Tous les TP (${tps.length})</option>${tps.map(item => `<option value="${item.id}" ${item.id === selectedTpId ? 'selected' : ''}>${esc(item.title)}</option>`).join('')}</select></label></div></div>
+      ${accountNotice}${displayed.map(item => { const assignments = tpAssignments.filter(row => row.tp_id === item.id); return `<article class="teach-card teach-tp-card" data-tp="${item.id}"><div class="teach-section-heading"><div><h3>${esc(item.title)}</h3><span class="teach-meta">${assignments.length} élève(s) associé(s)</span>${item.published ? '' : '<span class="acces-tp-masque">Masqué : les élèves associés ne le voient pas. Cliquez sur « Publier ».</span>'}</div><div class="teach-row"><button type="button" data-preview-tp="${item.id}" class="subtle">Voir</button><button type="button" data-edit-tp="${item.id}" class="subtle">Modifier</button><button type="button" data-publish-tp="${item.id}" class="subtle">${item.published ? 'Masquer' : 'Publier'}</button><button type="button" data-delete-tp="${item.id}" class="warn">Supprimer</button></div></div><details open><summary>Élèves associés et temps</summary><div class="teach-row teach-tp-tools"><button type="button" class="subtle" data-check-all="${item.id}">Tout cocher</button><button type="button" class="subtle" data-uncheck-all="${item.id}">Tout décocher</button><span class="teach-help" data-tp-save-state="${item.id}">Cochez un élève : le TP lui est envoyé automatiquement.</span></div><div class="teach-tp-students">${classStudents.map(student => { const assignment = assignments.find(row => row.student_id === student.user_id); const active = assignment && tpIsActive(assignment); const locked = assignment?.started_at && !active; return `<div class="teach-tp-student"><label><input type="checkbox" data-tp-student="${student.user_id}" ${assignment ? 'checked' : ''}><span>${esc(student.last_name)} ${esc(student.first_name)}</span>${student.blocked_at || !student.approved_at ? '<span class="acces-tp-bloque">accès non validé : ne voit pas ses TP</span>' : ''}</label><div class="teach-tp-time">${assignment ? active ? 'En cours' : locked ? 'Terminé / verrouillé' : 'Non commencé' : 'Non associé'}${locked ? `<select data-extend-time="${assignment.id}" aria-label="Prolongation"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option></select><button type="button" data-extend="${assignment.id}">Réactiver</button>` : ''}</div></div>`; }).join('') || '<p>Aucun compte élève rattaché à cette classe.</p>'}</div></details></article>`; }).join('') || `<div class="teach-card">${tps.length ? 'Choisissez un TP à afficher.' : 'Aucun TP pour cette classe. Cliquez sur « Ajouter un TP ».'}</div>`}<div id="teachEditor"></div>`;
     for (const assignment of tpAssignments) {
       const reactivate = body.querySelector(`[data-extend="${assignment.id}"]`);
       const card = body.querySelector(`[data-tp="${assignment.tp_id}"]`);
@@ -291,7 +294,8 @@
         } catch (error) { list.textContent='Réponses indisponibles : ' + error.message; }
       });
     });
-    body.querySelector('#openStudentAccess').onclick = () => window.show('access');
+    const accessButton = body.querySelector('#openStudentAccess');
+    if (accessButton) accessButton.onclick = () => window.show('access');
     body.querySelector('#tpFilter').onchange = event => { selectedTpId = event.target.value; renderTp(); };
     body.querySelector('#createTp').onclick = async () => {
       try {
@@ -843,93 +847,143 @@
       }
     };
   }
-  function renderStudents() {
-    const body = root.querySelector('#teachBody');
-    // Une seule sélection de classe : celle du haut de la page.
-    requestClassId = classId;
-    const pending = students.filter(s => !s.approved_at && !s.blocked_at && rosterMatches(s).length);
-    const approved = students.filter(s => s.approved_at && !s.blocked_at);
-    const selected = classes.find(c => c.id === requestClassId);
-    const showAll = requestClassId === 'all';
-    const visible = showAll ? pending : selected ? pending.filter(s => rosterMatches(s).some(r => normalized(r.className) === normalized(selected.name))) : [];
-    const visibleApproved = showAll ? approved : selected ? approved.filter(s => s.class_id === selected.id) : [];
-    body.innerHTML = `<div class="teach-card"><h2>Demandes d’accès élèves (${pending.length})</h2><p class="teach-help">Seuls les élèves retrouvés dans la liste de l’application peuvent être proposés à la validation. Vérifiez leur identité et leur adresse e-mail avant de remettre le code.</p>${!requestClassId ? '<p class="teach-help">Choisissez la classe en haut de la page pour afficher ses élèves.</p>' : ''}<div class="teach-students">${visible.map(s => { const matches = rosterMatches(s); return `<div class="teach-student"><div><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)} · classe demandée : ${esc(s.requested_class)}</small><small>En attente</small></div><select data-roster-student="${s.user_id}"><option value="">Confirmer l’élève du registre</option>${matches.map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.className)}</option>`).join('')}</select><button type="button" data-approve="${s.user_id}">Valider</button></div>`; }).join('') || (requestClassId ? '<p>Aucune demande concordante pour cette classe.</p>' : '')}</div><h3>Élèves approuvés (${visibleApproved.length})</h3><div class="teach-students">${visibleApproved.map(s => `<div class="teach-student"><div><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)}${s.access_until ? ' · accès jusqu’au ' + esc(new Date(s.access_until).toLocaleString('fr-FR')) : ''}</small></div><div class="teach-row"><button type="button" data-code="${s.user_id}" class="subtle">Nouveau code</button><button type="button" data-unlock="${s.user_id}" class="subtle">Débloquer et renouveler</button><button type="button" data-revoke="${s.user_id}" class="warn">Révoquer</button></div></div>`).join('') || (requestClassId ? '<p>Aucun élève approuvé dans cette classe.</p>' : '')}</div><div id="issuedCode"></div></div>`;
-    const approvedHeading=Array.from(body.querySelectorAll('h3')).find(heading=>heading.textContent.startsWith('Élèves approuvés'));
-    if(approvedHeading){const approvedList=approvedHeading.nextElementSibling,details=document.createElement('details'),summary=document.createElement('summary');details.className='teach-approved-details';summary.textContent=approvedHeading.textContent;details.append(summary,approvedList);approvedHeading.replaceWith(details);}
-    body.querySelector('.teach-help').textContent = 'Les élèves du registre qui saisissent leur code d’inscription (même NOM, Prénom et classe) sont validés automatiquement dès qu’ils confirment leur e-mail. Restent ici les demandes à vérifier (sans code ou code erroné, classe différente, homonymes, doublons). Validez uniquement les élèves présents dans le registre et dans la bonne classe. Si le courriel de confirmation manque, utilisez « Renvoyer le courriel ». « Supprimer le compte » conserve l’élève et ses évaluations du registre, mais est refusé si des travaux TP dépendent du compte.';
-    renderSignupCodes(body, selected);
-    body.querySelectorAll('[data-code]').forEach(button => button.remove());
-    body.querySelectorAll('[data-approve], [data-unlock]').forEach(button => {
-      const studentId = button.dataset.approve || button.dataset.unlock;
-      let actions = button.parentElement;
-      if (button.dataset.approve) {
-        actions = document.createElement('div');
-        actions.className = 'teach-student-actions';
-        button.replaceWith(actions);
-        actions.append(button);
+  // ───────── Accès élèves : un seul parcours ─────────
+  // « Demandes à traiter » réunit TOUTES les demandes en attente (reconnues, nom inversé ou mal écrit,
+  // inconnues, doublons). Chacune se valide en choisissant l'élève du registre, ou se bloque / se supprime.
+  // « Comptes élèves » : codes d'inscription, élèves validés de la classe, comptes bloqués.
+  function nameWords(value) {
+    return String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .split(/[^a-z0-9]+/).filter(Boolean);
+  }
+  // Même nom quel que soit l'ordre (NOM Prénom ou Prénom NOM) et la séparation (espace, tiret).
+  function sameName(a, b) {
+    const x = nameWords(a), y = nameWords(b);
+    if (x.join('') && x.join('') === y.join('')) return true;
+    return x.length > 0 && x.slice().sort().join(' ') === y.slice().sort().join(' ');
+  }
+  function profileName(s) { return `${s.last_name || ''} ${s.first_name || ''}`.trim(); }
+  function linkedRosterIds(exceptUserId = '') {
+    return new Set(students.filter(s => s.approved_at && !s.blocked_at && s.user_id !== exceptUserId && s.roster_student_id).map(s => String(s.roster_student_id)));
+  }
+  // Élèves du registre proposés pour une demande : même nom d'abord, puis noms proches, puis la classe demandée.
+  function rosterChoices(profile) {
+    const linked = linkedRosterIds(profile.user_id);
+    const words = new Set(nameWords(profileName(profile)));
+    const roster = (state?.students || []).filter(entry => entry && entry.id != null && !entry._archived);
+    const same = [], close = [], sameClass = [];
+    for (const entry of roster) {
+      if (sameName(entry.name, profileName(profile))) same.push(entry);
+      else if (nameWords(entry.name).some(w => w.length > 2 && words.has(w))) close.push(entry);
+      else if (normalized(entry.className) === normalized(profile.requested_class)) sameClass.push(entry);
+    }
+    const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'fr');
+    const sameRequested = list => list.sort((a, b) => (normalized(b.className) === normalized(profile.requested_class)) - (normalized(a.className) === normalized(profile.requested_class)) || byName(a, b));
+    return { same: sameRequested(same), close: sameRequested(close), sameClass: sameClass.sort(byName), linked };
+  }
+  function classExists(name) { return classes.some(c => normalized(c.name) === normalized(name)); }
+  function requestState(profile) {
+    const { same } = rosterChoices(profile);
+    const twin = duplicateOf(profile);
+    if (twin) return { key: 'twin', label: 'Doublon', text: `Cet élève a déjà un compte validé (${twin.email || 'adresse inconnue'}). Demandez-lui quelle adresse il utilise.`, twin };
+    if (same.length === 1 && !classExists(same[0].className)) return { key: 'class', label: 'Classe à créer', text: `La classe ${same[0].className} du registre n’existe pas encore dans l’application : ajoutez-la avant de valider.` };
+    if (same.length === 1) return { key: 'ok', label: 'Reconnu dans le registre', text: normalized(same[0].className) === normalized(profile.requested_class) ? `${same[0].name} · ${same[0].className}` : `${same[0].name} · inscrit en ${same[0].className} (classe demandée : ${profile.requested_class || '?'})` };
+    if (same.length > 1) return { key: 'check', label: 'Homonymes', text: 'Plusieurs élèves du registre portent ce nom : choisissez le bon.' };
+    return { key: 'check', label: 'À vérifier', text: 'Nom introuvable tel quel dans le registre (faute de frappe, nom incomplet ou élève absent). Choisissez l’élève dans la liste, ou bloquez la demande.' };
+  }
+  function pendingRequests() { return students.filter(s => !s.approved_at && !s.blocked_at); }
+  function requestCard(s) {
+    const info = requestState(s);
+    const { same, close, sameClass, linked } = rosterChoices(s);
+    const preselect = String(info.twin?.roster_student_id || (same.length === 1 ? same[0].id : ''));
+    const opt = entry => `<option value="${esc(entry.id)}"${String(entry.id) === preselect ? ' selected' : ''}${linked.has(String(entry.id)) ? ' data-linked="1"' : ''}>${esc(entry.name)} · ${esc(entry.className)}${linked.has(String(entry.id)) ? ' (déjà un compte)' : ''}</option>`;
+    const groups = [['Même nom', same], ['Noms proches', close], [`Autres élèves de ${s.requested_class || 'la classe demandée'}`, sameClass]]
+      .filter(([, list]) => list.length).map(([label, list]) => `<optgroup label="${esc(label)}">${list.map(opt).join('')}</optgroup>`).join('');
+    const when = d => d ? new Date(d).toLocaleDateString('fr-FR') : '?';
+    return `<article class="acces-demande" data-state="${info.key}" data-request="${esc(s.user_id)}">
+      <div class="acces-demande-qui"><strong>${esc(profileName(s))}</strong><small>${esc(s.email || '')}</small><small>Classe demandée : ${esc(s.requested_class || '?')} · demande du ${when(s.created_at)}</small></div>
+      <p class="acces-etat"><span class="acces-pastille">${esc(info.label)}</span> ${esc(info.text)}</p>
+      <label class="acces-choix">Élève du registre<select data-roster-student="${esc(s.user_id)}"><option value="">Choisir l’élève…</option>${groups}</select></label>
+      <div class="acces-actions"><button type="button" data-approve="${esc(s.user_id)}" class="acces-valider">${info.twin ? 'Garder ce nouveau compte' : 'Valider l’accès'}</button><button type="button" data-resend-confirmation="${esc(s.user_id)}" class="subtle">Renvoyer le courriel</button><button type="button" data-block="${esc(s.user_id)}" class="subtle">Bloquer</button><button type="button" data-delete-account="${esc(s.user_id)}" class="warn">Supprimer</button></div>
+    </article>`;
+  }
+  async function approveRequest(userId, rosterId, button) {
+    const profile = students.find(s => s.user_id === userId);
+    if (!profile) return;
+    if (!rosterId) return status('Choisissez l’élève du registre avant de valider.', true);
+    const entry = (state?.students || []).find(e => String(e.id) === String(rosterId));
+    if (!entry) return status('Élève introuvable dans le registre.', true);
+    if (!classExists(entry.className)) return status(`Ajoutez d’abord la classe ${entry.className} à l’application.`, true);
+    const twin = duplicateOf(profile);
+    const other = students.find(s => s.user_id !== userId && s.approved_at && !s.blocked_at && String(s.roster_student_id) === String(rosterId));
+    const differs = !sameName(entry.name, profileName(profile));
+    const lines = [`Donner l’accès à ${profileName(profile)} (${profile.email}) ?`, `Élève du registre : ${entry.name} · ${entry.className}.`];
+    if (differs) lines.push('', `Le nom saisi par l’élève est différent de celui du registre. Validez seulement si vous êtes sûr que c’est bien lui.`);
+    if (other) lines.push('', `${entry.name} a déjà un compte validé (${other.email}). Ce compte perdra son accès ; les évaluations sont conservées.`);
+    if (!confirm(lines.join('\n'))) return;
+    button.disabled = true;
+    try {
+      const previous = other || twin;
+      if (previous) await api.invoke('melec-access', { action: 'revoke', studentId: previous.user_id });
+      try { await api.invoke('melec-access', { action: 'approve', studentId: userId, rosterId: String(rosterId), confirmIdentity: differs }); }
+      catch (error) {
+        if (previous) await api.invoke('melec-access', { action: 'approve', studentId: previous.user_id, rosterId: String(previous.roster_student_id || rosterId) }).catch(() => {});
+        throw error;
       }
-      if (!studentId || !actions) return;
-      actions.insertAdjacentHTML('beforeend', `<button type="button" data-resend-confirmation="${esc(studentId)}" class="subtle">Renvoyer le courriel</button><button type="button" data-delete-account="${esc(studentId)}" class="warn">Supprimer le compte</button>`);
-    });
-    body.querySelectorAll('[data-unlock]').forEach(button => { button.textContent = 'Débloquer le compte'; button.closest('.teach-student').querySelector('small').textContent = students.find(s => s.user_id === button.dataset.unlock)?.email || ''; });
-    body.querySelectorAll('[data-unlock]').forEach(button => {
-      button.closest('.teach-student').classList.add('teach-approved-student');
-      button.parentElement.classList.add('teach-student-actions');
-    });
-    body.querySelectorAll('[data-approve]').forEach(btn => btn.onclick = async () => { const rosterId = body.querySelector(`[data-roster-student="${btn.dataset.approve}"]`).value; if (!rosterId) return status('Confirmez l’élève dans le registre.', true); try { await api.invoke('melec-access', {action:'approve', studentId:btn.dataset.approve, rosterId}); await loadClass(); status('Élève validé. Son manuel numérique est accessible sans code supplémentaire.'); } catch (error) { status(error.message, true); } });
-    body.querySelectorAll('[data-code]').forEach(btn => btn.onclick = async () => { try { const result = await api.invoke('melec-access',{action:'issue',studentId:btn.dataset.code}); body.querySelector('#issuedCode').innerHTML = `<div class="teach-code">Code à remettre à l’élève : ${esc(result.code)}<br><small>Valide jusqu’au ${esc(new Date(result.expiresAt).toLocaleString('fr-FR'))}. Cette valeur ne sera plus affichée.</small></div>`; } catch (err) { status(err.message,true); } });
-    body.querySelectorAll('[data-unlock]').forEach(btn => btn.onclick = async () => { if (!confirm('Débloquer cet élève ?')) return; try { await api.invoke('melec-access',{action:'unlock',studentId:btn.dataset.unlock}); await loadClass(); status('Compte débloqué : l’élève peut se reconnecter. S’il a oublié son mot de passe, utilisez « Renvoyer le courriel ».'); } catch (error) { status(error.message,true); } });
-    body.querySelectorAll('[data-revoke]').forEach(btn => btn.onclick = async () => { if (!confirm('Révoquer immédiatement l’accès de cet élève ?')) return; try { await api.invoke('melec-access',{action:'revoke',studentId:btn.dataset.revoke}); await loadClass(); status('Accès révoqué.'); } catch (error) { status(error.message,true); } });
+      await reloadFresh();
+      status(`${profileName(profile)} est validé(e) dans ${entry.className}. Cochez-le maintenant dans « TP en atelier » pour lui attribuer un TP.`);
+    } catch (error) {
+      status(/non concordante/i.test(error.message) ? 'Le serveur refuse ce rattachement (nom différent du registre). La mise à jour du serveur est nécessaire : prévenez l’administrateur du site.' : error.message, true);
+      button.disabled = false;
+    }
+  }
+  function bindAccountButtons(body) {
+    body.querySelectorAll('[data-approve]').forEach(btn => btn.onclick = () => approveRequest(btn.dataset.approve, body.querySelector(`[data-roster-student="${btn.dataset.approve}"]`)?.value, btn));
+    body.querySelectorAll('[data-block]').forEach(btn => btn.onclick = async () => { if (!confirm('Bloquer cette demande ? L’élève ne pourra pas se connecter. Vous pourrez la retrouver dans « Comptes élèves ».')) return; btn.disabled = true; try { await api.invoke('melec-access', { action: 'block', studentId: btn.dataset.block }); await reloadFresh(); status('Demande bloquée.'); } catch (error) { status(error.message, true); btn.disabled = false; } });
+    body.querySelectorAll('[data-unlock]').forEach(btn => btn.onclick = async () => { if (!confirm('Débloquer cet élève ?')) return; btn.disabled = true; try { await api.invoke('melec-access', { action: 'unlock', studentId: btn.dataset.unlock }); await reloadFresh(); status('Compte débloqué : l’élève peut se reconnecter. S’il a oublié son mot de passe, utilisez « Renvoyer le courriel ».'); } catch (error) { status(error.message, true); btn.disabled = false; } });
+    body.querySelectorAll('[data-revoke]').forEach(btn => btn.onclick = async () => { if (!confirm('Retirer immédiatement l’accès de cet élève ? Ses évaluations et ses TP sont conservés.')) return; btn.disabled = true; try { await api.invoke('melec-access', { action: 'revoke', studentId: btn.dataset.revoke }); await reloadFresh(); status('Accès retiré.'); } catch (error) { status(error.message, true); btn.disabled = false; } });
     body.querySelectorAll('[data-resend-confirmation]').forEach(btn => btn.onclick = async () => {
       if (!confirm('Envoyer un courriel à l’adresse affichée ?\n\nÉlève déjà confirmé : lien pour choisir un nouveau mot de passe, puis connexion directe (son accès reste validé).\nAdresse non confirmée : nouveau courriel de confirmation.')) return;
       btn.disabled = true;
-      try { const result = await api.invoke('melec-access', {action:'resend_confirmation',studentId:btn.dataset.resendConfirmation}); status(result.message || 'Demande de renvoi effectuée.'); }
-      catch (error) { status(error.message,true); }
+      try { const result = await api.invoke('melec-access', { action: 'resend_confirmation', studentId: btn.dataset.resendConfirmation }); status(result.message || 'Courriel envoyé.'); }
+      catch (error) { status(error.message, true); }
       finally { btn.disabled = false; }
     });
     body.querySelectorAll('[data-delete-account]').forEach(btn => btn.onclick = async () => {
-      if (!confirm('Supprimer uniquement le compte de connexion ? L’élève du registre et ses évaluations restent conservés. La suppression sera refusée si des travaux TP liés au compte existent.')) return;
+      if (!confirm('Supprimer ce compte de connexion ? L’élève du registre et ses évaluations restent conservés. La suppression est refusée si des travaux TP dépendent du compte (retirez alors l’accès).')) return;
       btn.disabled = true;
-      try { await api.invoke('melec-access', {action:'delete_account',studentId:btn.dataset.deleteAccount}); await loadClass(); status('Compte de connexion supprimé ; élève et évaluations conservés.'); }
-      catch (error) { status(error.message,true); btn.disabled = false; }
-    });
-    // Doublons : un élève déjà validé qui a créé un second compte (autre adresse, mot de passe oublié…).
-    // La validation directe est refusée par le serveur ; on l'explique et on propose les deux issues.
-    body.querySelectorAll('[data-approve]').forEach(btn => {
-      const pendingProfile = students.find(s => s.user_id === btn.dataset.approve);
-      const twin = pendingProfile && duplicateOf(pendingProfile);
-      if (!twin) return;
-      const card = btn.closest('.teach-student');
-      card.classList.add('teach-duplicate');
-      const when = d => d ? new Date(d).toLocaleDateString('fr-FR') : '?';
-      const pick = card.querySelector('[data-roster-student]'); if (pick && twin.roster_student_id && [...pick.options].some(o => o.value === String(twin.roster_student_id))) pick.value = String(twin.roster_student_id);
-      card.insertAdjacentHTML('beforeend', `<p class="teach-duplicate-note"><strong>Doublon</strong> : cet élève a déjà un compte validé (${esc(twin.email || 'adresse inconnue')}, validé le ${when(twin.approved_at)}). Cette nouvelle demande date du ${when(pendingProfile.created_at)}. Demandez-lui quelle adresse il utilise.</p>`);
-      btn.textContent = 'Garder ce nouveau compte';
-      btn.onclick = async () => {
-        const rosterId = card.querySelector('[data-roster-student]').value || twin.roster_student_id || '';
-        if (!rosterId) return status('Confirmez l’élève dans le registre.', true);
-        if (!confirm(`Garder le nouveau compte (${pendingProfile.email}) ?\n\nL’ancien compte (${twin.email}) perd son accès. Les évaluations de l’élève sont conservées.`)) return;
-        btn.disabled = true;
-        try {
-          await api.invoke('melec-access', {action:'revoke', studentId:twin.user_id});
-          try { await api.invoke('melec-access', {action:'approve', studentId:pendingProfile.user_id, rosterId}); }
-          catch (error) { await api.invoke('melec-access', {action:'approve', studentId:twin.user_id, rosterId:twin.roster_student_id || rosterId}).catch(() => {}); throw error; }
-          await loadClass();
-          status('Nouveau compte validé. L’ancien compte n’a plus accès ; vous pouvez le supprimer depuis les demandes s’il y apparaît.');
-        } catch (error) { status(error.message, true); btn.disabled = false; }
-      };
-      const del = card.querySelector('[data-delete-account]');
-      if (del) del.textContent = 'Supprimer ce doublon';
+      try {
+        const profile = students.find(s => s.user_id === btn.dataset.deleteAccount);
+        const unknown = profile && !profile.approved_at && !rosterChoices(profile).same.length;
+        await api.invoke('melec-access', { action: unknown ? 'delete_unknown' : 'delete_account', studentId: btn.dataset.deleteAccount });
+        await reloadFresh(); status('Compte supprimé ; élève du registre et évaluations conservés.');
+      } catch (error) { status(error.message, true); btn.disabled = false; }
     });
   }
-  function renderAlerts() {
+  function renderStudents() {
     const body = root.querySelector('#teachBody');
-    const unknown = students.filter(s => !s.approved_at && !s.blocked_at && !rosterNameExists(s));
-    const missingClass = students.filter(s => !s.approved_at && !s.blocked_at && rosterNameExists(s) && !rosterMatches(s).length);
-    const blocked = students.filter(s => s.blocked_at);
-    body.innerHTML = `<div class="teach-card"><h2>Alertes (${unknown.length + missingClass.length})</h2><p class="teach-help">Vérifiez les demandes avant toute suppression. Un compte inconnu ne peut pas être validé.</p><h3>Élèves absents du registre&nbsp;(${unknown.length})</h3><div class="teach-students">${unknown.map(s => `<div class="teach-student"><div><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)} · classe demandée : ${esc(s.requested_class)}</small></div><div class="teach-row"><button type="button" data-block="${s.user_id}" class="warn">Bloquer</button><button type="button" data-delete="${s.user_id}" class="warn">Supprimer le compte</button></div></div>`).join('') || '<p>Aucune demande inconnue.</p>'}</div><h3>Classe du registre non créée&nbsp;(${missingClass.length})</h3><p class="teach-help">Ces noms existent dans le registre, mais leur classe n’est pas encore disponible dans les contenus. Utilisez « Ajouter les classes de l’application » en haut de la page.</p><div class="teach-students">${missingClass.map(s => `<div class="teach-student"><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)} · classe demandée : ${esc(s.requested_class)}</small></div>`).join('') || '<p>Aucun écart de classe.</p>'}</div><h3>Demandes bloquées&nbsp;(${blocked.length})</h3><div class="teach-students">${blocked.map(s => `<div class="teach-student"><div><strong>${esc(s.last_name)} ${esc(s.first_name)}</strong><small>${esc(s.email)}</small></div><button type="button" data-delete="${s.user_id}" class="warn">Supprimer le compte</button></div>`).join('') || '<p>Aucune demande bloquée.</p>'}</div></div>`;
-    body.querySelectorAll('[data-block]').forEach(btn => btn.onclick = async () => { if (!confirm('Bloquer cette demande inconnue ?')) return; try { await api.invoke('melec-access',{action:'block',studentId:btn.dataset.block}); await loadClass(); status('Demande bloquée.'); } catch (error) { status(error.message,true); } });
-    body.querySelectorAll('[data-delete]').forEach(btn => btn.onclick = async () => { if (!confirm('Supprimer définitivement ce compte Supabase et toutes ses données associées ?')) return; try { await api.invoke('melec-access',{action:'delete_unknown',studentId:btn.dataset.delete}); await loadClass(); status('Compte supprimé.'); } catch (error) { status(error.message,true); } });
+    const pending = pendingRequests();
+    const selected = classes.find(c => c.id === classId);
+    // La classe choisie en haut passe en premier ; les autres demandes restent visibles en dessous.
+    const order = s => selected && (normalized(s.requested_class) === normalized(selected.name) || rosterChoices(s).same.some(e => normalized(e.className) === normalized(selected.name))) ? 0 : 1;
+    const list = pending.slice().sort((a, b) => order(a) - order(b) || profileName(a).localeCompare(profileName(b), 'fr'));
+    body.innerHTML = `<div class="teach-card acces-carte"><h2>Demandes à traiter (${pending.length})</h2>
+      <p class="teach-help">Toutes les demandes en attente sont ici, quelle que soit la classe. Pour chacune : vérifiez l’élève proposé (ou choisissez-le), puis « Valider l’accès ». L’élève validé apparaît aussitôt dans « TP en atelier » pour recevoir ses TP. Un élève qui a saisi son code d’inscription est validé tout seul et n’apparaît pas ici.</p>
+      <div class="acces-demandes">${list.map(requestCard).join('') || '<p class="acces-vide">Aucune demande en attente. Tout est à jour.</p>'}</div></div>`;
+    bindAccountButtons(body);
+  }
+  function renderAccounts() {
+    const body = root.querySelector('#teachBody');
+    const selected = classes.find(c => c.id === classId);
+    const approved = students.filter(s => s.approved_at && !s.blocked_at && (!selected || s.class_id === selected.id)).sort((a, b) => profileName(a).localeCompare(profileName(b), 'fr'));
+    const blocked = students.filter(s => s.blocked_at).sort((a, b) => profileName(a).localeCompare(profileName(b), 'fr'));
+    const className = id => classes.find(c => c.id === id)?.name || '';
+    const row = (s, actions) => `<div class="acces-compte"><div class="acces-demande-qui"><strong>${esc(profileName(s))}</strong><small>${esc(s.email || '')}${!selected && s.class_id ? ' · ' + esc(className(s.class_id)) : ''}${s.access_until ? ' · accès jusqu’au ' + esc(new Date(s.access_until).toLocaleString('fr-FR')) : ''}</small></div><div class="acces-actions">${actions}</div></div>`;
+    body.innerHTML = `<div class="teach-card acces-carte"><h2>Comptes élèves${selected ? ' · ' + esc(selected.name) : ''}</h2>
+      ${selected ? '' : '<p class="teach-help">Choisissez une classe en haut de la page pour imprimer ses codes d’inscription. Sans classe choisie, tous les élèves validés sont listés.</p>'}
+      <details class="acces-groupe" open><summary>Élèves validés (${approved.length})</summary><div class="acces-liste">${approved.map(s => row(s, `<button type="button" data-unlock="${esc(s.user_id)}" class="subtle">Débloquer</button><button type="button" data-resend-confirmation="${esc(s.user_id)}" class="subtle">Renvoyer le courriel</button><button type="button" data-revoke="${esc(s.user_id)}" class="warn">Retirer l’accès</button>`)).join('') || '<p class="acces-vide">Aucun élève validé dans cette classe.</p>'}</div></details>
+      <details class="acces-groupe"${blocked.length ? ' open' : ''}><summary>Demandes bloquées (${blocked.length})</summary><div class="acces-liste">${blocked.map(s => row(s, `<button type="button" data-delete-account="${esc(s.user_id)}" class="warn">Supprimer le compte</button>`)).join('') || '<p class="acces-vide">Aucune demande bloquée.</p>'}</div></details></div>`;
+    renderSignupCodes(body, selected);
+    bindAccountButtons(body);
   }
   // Nettoyage de fin d'année : TP de la classe, comptes élèves, fichiers sans TP. Tout est définitif.
   async function renderCleanup() {
@@ -1001,6 +1055,28 @@
   function renderMessages() {
     root.querySelector('#teachBody').innerHTML = `<div class="teach-card"><h2>Messages du formulaire</h2>${messages.map(m => `<article class="teach-message"><strong>${esc(m.last_name)} ${esc(m.first_name)}</strong> · ${esc(m.class_name)}<small class="teach-meta">${esc(m.email)} · ${esc(new Date(m.created_at).toLocaleString('fr-FR'))}</small><p>${esc(m.comment)}</p></article>`).join('') || '<p>Aucun message.</p>'}</div>`;
   }
+  // Pastille sur le menu « Accès élèves » (et sur son groupe) : nombre de demandes en attente.
+  function setAccessBadge(count) {
+    document.querySelectorAll('.nav[data-view="access"]').forEach(node => {
+      let badge = node.querySelector('.acces-compteur');
+      const group = node.closest('.nav-group')?.querySelector('.nav-group-btn');
+      let groupBadge = group?.querySelector('.acces-compteur');
+      if (!count) { badge?.remove(); groupBadge?.remove(); return; }
+      if (group && !groupBadge) { groupBadge = document.createElement('b'); groupBadge.className = 'acces-compteur'; group.append(groupBadge); }
+      if (groupBadge) { groupBadge.textContent = count; groupBadge.title = count + ' demande(s) d’accès en attente'; }
+      if (!badge) { badge = document.createElement('b'); badge.className = 'acces-compteur'; node.append(badge); }
+      badge.textContent = count; badge.title = count + ' demande(s) d’accès en attente';
+    });
+  }
+  // Dès l'ouverture de l'espace enseignant : une seule petite requête pour afficher la pastille,
+  // sans attendre que l'enseignant ouvre « Accès élèves ».
+  setTimeout(async () => {
+    if (!sessionKey() || loadedSession) return;
+    try {
+      const rows = await api.rest('student_profiles?approved_at=is.null&blocked_at=is.null&select=user_id');
+      if (!loadedSession && Array.isArray(rows)) setAccessBadge(rows.length);
+    } catch { /* pas encore connecté ou Authenticator à valider : la pastille viendra plus tard */ }
+  }, 4000);
   window.addEventListener('melec-reset-selection', () => {
     classId = ''; tab = 'tp'; selectedChapterId = ''; selectedItemId = '';
     selectedTpId = ''; requestClassId = ''; editing = null; activeItem = null;
