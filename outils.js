@@ -15,6 +15,16 @@
   const LIST_FIELDS = 'id,student_id,kind,title,review_status,submitted_at,teacher_comment,reviewed_at,updated_at,created_at';
   const STATUS = { draft: 'Brouillon', submitted: 'Envoyé à l’enseignant', changes: 'À corriger', approved: 'Validé par l’enseignant' };
   const KIND = { cv: 'CV', lm: 'Lettre de motivation' };
+  // Modèles ajoutés par l'enseignant (lus par les élèves dans la Bibliothèque).
+  const MODELS_TABLE = 'career_doc_models';
+  // Copie d'un modèle de l'enseignant pour un élève : ses propres coordonnées, aucune photo.
+  function modelForStudent(kind, raw, who) {
+    const data = R.clean(kind, JSON.parse(JSON.stringify(raw || {})));
+    for (const k of Object.keys(data.person)) data.person[k] = k === 'title' ? data.person[k] : '';
+    Object.assign(data.person, { first: who.first || '', last: who.last || '', email: who.email || '' });
+    if (kind === 'cv') data.photo = '';
+    return R.clean(kind, data);
+  }
   const dateFr = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
   const LT_URL = 'https://api.languagetool.org/v2/check';
   // Accord de l'élève avant tout envoi au correcteur externe. Gardé pour la session seulement :
@@ -732,7 +742,8 @@
     dashboard.append(pane);
     const savedBodies = new Map();
     let docs = [], current = null, editor = null, saveTimer = null, saving = Promise.resolve(), dirty = false, requestId = 0, statusLine = null, me = null, hints = null;
-    let libTab = 'models', libFilter = '', modelCat = '', modelLayout = '', modelPage = 0, exCat = '';
+    let teacherModelsList = null;
+    let libTab = '', libFilter = '', modelCat = '', modelLayout = '', modelPage = 0, exCat = '';
     const notify = text => { message.textContent = fr(text); };
     const historyKey = () => 'melec-outils-pdf:' + (me?.id || '');
     const readHistory = () => { try { return JSON.parse(localStorage.getItem(historyKey()) || '[]').slice(0, 20); } catch { return []; } };
@@ -799,6 +810,7 @@
     const icon = key => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = '<path d="' + ICONS[key] + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'; return svg; };
     async function showHome(note) {
       const ticket = await prepare();
+      teacherModelsList = null;
       notify('Chargement de vos documents…');
       try { await loadList(); } catch (error) { if (ticket === requestId) notify('Documents indisponibles : ' + error.message); return; }
       if (ticket !== requestId || pane.hidden) return;
@@ -862,7 +874,11 @@
       const latest = cvs[0] ? await loadDoc(cvs[0].id).catch(() => null) : null;
       if (ticket !== requestId) return;
       const base = latest?.data || (EX ? EX.sampleCv(EX.EXAMPLES[0].id) : R.newCv({ first: 'Lucas', last: 'Martin' }));
-      const tabsBar = el('div', { class: 'ot-tabs', role: 'tablist' }, [['models', 'Modèles (' + (EX?.MODELS.length || 0) + ')'], ['examples', 'Exemples de CV (' + (EX?.EXAMPLES.length || 0) + ')'], ['letters', 'Exemples de lettres (' + (EX?.LETTERS.length || 0) + ')'], ['themes', 'Thèmes (' + R.THEMES.length + ')'], ['cvlayouts', 'Organisations du CV (' + R.LAYOUTS.length + ')'], ['lmlayouts', 'Organisations de la lettre (' + R.LETTER_LAYOUTS.length + ')']]
+      if (teacherModelsList === null) { try { teacherModelsList = await api.rest(MODELS_TABLE + '?select=id,kind,title,description,data,updated_at&published=is.true&order=updated_at.desc'); } catch { teacherModelsList = []; } }
+      if (ticket !== requestId) return;
+      if (!libTab) libTab = teacherModelsList.length ? 'teacher' : 'models';
+      if (libTab === 'teacher' && !teacherModelsList.length) libTab = 'models';
+      const tabsBar = el('div', { class: 'ot-tabs', role: 'tablist' }, [...(teacherModelsList.length ? [['teacher', 'Modèles de l’enseignant (' + teacherModelsList.length + ')']] : []), ['models', 'Modèles (' + (EX?.MODELS.length || 0) + ')'], ['examples', 'Exemples de CV (' + (EX?.EXAMPLES.length || 0) + ')'], ['letters', 'Exemples de lettres (' + (EX?.LETTERS.length || 0) + ')'], ['themes', 'Thèmes (' + R.THEMES.length + ')'], ['cvlayouts', 'Organisations du CV (' + R.LAYOUTS.length + ')'], ['lmlayouts', 'Organisations de la lettre (' + R.LETTER_LAYOUTS.length + ')']]
         .map(([id, label]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(libTab === id), text: label, onclick: () => showLibrary(id) })));
       // Appliquer un thème ou une organisation à un document existant (ou en créer un).
       async function apply(kind, change, choice) {
@@ -884,7 +900,15 @@
       const grid = el('div', { class: 'ot-lib-grid' });
       const cards = [];
       let intro = null;
-      if (libTab === 'models' && EX) {
+      if (libTab === 'teacher') {
+        intro = [el('p', { class: 'ot-help', text: 'Les modèles préparés par votre enseignant. « Utiliser ce modèle » en fait une copie à votre nom dans vos documents : complétez ensuite chaque rubrique avec vos propres informations.' })];
+        for (const m of teacherModelsList) cards.push([modelForStudent(m.kind, m.data, { first: 'Prénom', last: 'NOM' }), m.kind, el('div', { class: 'ot-lib-info' },
+          el('strong', { text: m.title || KIND[m.kind] }), el('small', { text: 'Modèle de l’enseignant (' + (m.kind === 'cv' ? 'CV' : 'lettre') + ')' }), m.description ? el('span', { class: 'ot-help', text: m.description }) : null,
+          el('button', { type: 'button', class: 'portal-button', text: 'Utiliser ce modèle', onclick: async () => {
+            const who = await whoAmI();
+            if (await createDoc(m.kind, modelForStudent(m.kind, m.data, who), (m.kind === 'cv' ? 'CV · ' : 'Lettre · ') + (m.title || 'modèle'))) notify('Modèle copié dans vos documents, avec vos coordonnées. Complétez chaque rubrique avec vos informations.');
+          } }))]);
+      } else if (libTab === 'models' && EX) {
         const list = EX.MODELS.filter(m => (!modelCat || (modelCat === 'ATS' ? m.ats : m.cat === modelCat)) && (!modelLayout || m.layout === modelLayout));
         const per = 24, pages = Math.max(1, Math.ceil(list.length / per));
         modelPage = Math.min(modelPage, pages - 1);
@@ -949,6 +973,8 @@
       for (const [data, kind, info] of cards) {
         if (ticket !== requestId) return;
         const slot = el('div', { class: 'ot-thumb' });
+        // « · » jamais en début de ligne : il reste collé au mot qui le précède.
+        info.querySelectorAll('strong, small').forEach(n => { n.setAttribute('data-coupures', ''); n.textContent = n.textContent.replace(/ · /g, '\u00a0· '); });
         grid.append(el('div', { class: 'ot-lib-card' }, slot, info));
         await thumb(slot, data, kind, 200);
       }
@@ -1157,7 +1183,7 @@
     tabs.addEventListener('click', event => { const target = event.target.closest('button'); if (target && target !== button && !pane.hidden && !tpRunning()) close(); }, true);
     new MutationObserver(() => { if (!tp.hidden && !pane.hidden && !tpRunning()) close(); }).observe(tp, { attributes: true, attributeFilter: ['hidden'] });
     // Déconnexion : plus rien en mémoire.
-    const forget = () => { close(); fill(content); docs = []; current = null; me = null; hints = null; };
+    const forget = () => { close(); fill(content); docs = []; current = null; me = null; hints = null; teacherModelsList = null; };
     new MutationObserver(() => { if (dashboard.hidden || tabs.hidden) forget(); }).observe(dashboard, { attributes: true, attributeFilter: ['hidden'] });
     new MutationObserver(() => { if (tabs.hidden) forget(); }).observe(tabs, { attributes: true, attributeFilter: ['hidden'] });
     document.getElementById('studentRefresh')?.addEventListener('click', () => { if (!pane.hidden) close(); }, true);
@@ -1240,10 +1266,132 @@
         viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (error) { fill(viewer, el('p', { text: 'Document indisponible : ' + error.message })); }
     }
+    const modelsBox = el('div', { class: 'teach-card ot-teacher ot-models' });
+    teacherModels(modelsBox, viewer, status);
     fill(host, el('div', { class: 'teach-card ot-teacher' },
       el('div', { class: 'devis-toolbar' }, el('h2', { text: 'CV et lettres de motivation' }), el('button', { type: 'button', class: 'subtle', text: '↻ Actualiser', onclick: () => renderTeacher(host, context) })),
       el('p', { class: 'teach-help', text: (context.classId ? 'Classe ' + className(context.classId) + ' · ' : 'Toutes les classes · ') + docs.length + ' document(s). Les élèves envoient leurs CV et lettres pour relecture : répondez par un commentaire, « À corriger » ou « Valider ».' }),
-      filters, table), viewer);
+      filters, table), modelsBox, viewer);
+  }
+
+  // ───── Enseignant : « Ajouter un modèle » (CV ou lettre) pour la Bibliothèque des élèves ─────
+  async function teacherModels(box, viewer, status) {
+    const api = window.MelecPortal;
+    const EX = window.MelecOutilsExemples;
+    let models = [];
+    let editor = null, saveTimer = null, saving = Promise.resolve();
+    const head = () => el('div', { class: 'devis-toolbar' }, el('h2', { text: 'Modèles pour la Bibliothèque des élèves' }),
+      el('button', { type: 'button', text: '＋ Ajouter un modèle', onclick: () => drawForm() }));
+    const help = () => el('p', { class: 'teach-help', text: 'Composez un modèle de CV ou de lettre directement dans l’éditeur, comme vos élèves : aucun fichier à déposer. Une fois publié, il apparaît en tête de leur Bibliothèque ; chaque élève en fait une copie à son nom et la complète. Les coordonnées du modèle sont remplacées par celles de l’élève.' });
+    async function load() {
+      fill(box, head(), el('p', { class: 'teach-help', text: 'Chargement des modèles…' }));
+      try { models = await api.rest(MODELS_TABLE + '?select=id,kind,title,description,published,updated_at&order=updated_at.desc'); }
+      catch (error) { fill(box, head(), help(), el('p', { class: 'teach-help', text: 'Modèles indisponibles : ' + error.message })); return; }
+      drawList();
+    }
+    function drawList() {
+      const rows = models.map(m => el('li', {},
+        el('div', { class: 'ot-model-info' }, el('strong', { text: m.title || 'Sans nom' }), m.description ? el('span', { class: 'teach-help', text: m.description }) : null,
+          el('small', {}, el('span', { class: 'ot-chip ot-st-' + (m.published ? 'approved' : 'draft'), text: m.published ? 'Publié' : 'Brouillon' }), ' ' + KIND[m.kind] + ' · modifié le ' + dateFr.format(new Date(m.updated_at)))),
+        el('div', { class: 'ot-doc-actions' },
+          el('button', { type: 'button', class: 'subtle', text: 'Modifier', onclick: () => openModel(m.id) }),
+          el('button', { type: 'button', class: 'subtle', text: m.published ? 'Retirer' : 'Publier', onclick: () => publish(m, !m.published) }),
+          el('button', { type: 'button', class: 'subtle warn', text: 'Supprimer', onclick: () => removeModel(m) }))));
+      fill(box, head(), help(), rows.length ? el('ul', { class: 'ot-model-list' }, rows) : el('p', { class: 'teach-help', text: 'Aucun modèle pour le moment : cliquez sur « ＋ Ajouter un modèle ».' }));
+    }
+    function drawForm() {
+      let kind = 'cv', start = 'blank';
+      const name = el('input', { maxlength: 120, placeholder: 'Ex. : CV PFMP terminale (habilitations en avant)', 'aria-label': 'Nom du modèle' });
+      const desc = el('input', { maxlength: 300, placeholder: 'Facultatif : à quoi il sert, pour quelle classe', 'aria-label': 'Description' });
+      const kindChips = () => chips([['cv', 'CV'], ['lm', 'Lettre de motivation']], v => kind === v, v => { kind = v; start = 'blank'; redraw(); }, 'Type de modèle');
+      const startSelect = () => {
+        const list = !EX ? [] : kind === 'cv' ? EX.EXAMPLES.map(x => [x.id, 'Exemple : ' + x.name]) : EX.LETTERS.map(x => [x.id, 'Exemple : ' + x.name]);
+        return el('select', { 'aria-label': 'Point de départ', onchange: e => { start = e.target.value; } }, el('option', { value: 'blank', text: kind === 'cv' ? 'Page vierge' : 'Lettre vierge' }), list.map(([v, t]) => el('option', { value: v, text: t, selected: start === v })));
+      };
+      const form = el('div', { class: 'ot-panel ot-model-form' });
+      const redraw = () => fill(form,
+        el('div', { class: 'ot-field' }, el('span', { text: 'Type' }), kindChips()),
+        el('label', { class: 'ot-field' }, el('span', { text: 'Nom du modèle (vu par les élèves)' }), name),
+        el('label', { class: 'ot-field' }, el('span', { text: 'Description' }), desc),
+        el('label', { class: 'ot-field' }, el('span', { text: 'Point de départ' }), startSelect()),
+        el('div', { class: 'ot-doc-actions' }, el('button', { type: 'button', class: 'subtle', text: 'Annuler', onclick: () => drawList() }),
+          el('button', { type: 'button', text: 'Créer et ouvrir l’éditeur', onclick: () => create(kind, start, name.value.trim(), desc.value.trim()) })));
+      redraw();
+      fill(box, head(), el('h3', { text: 'Nouveau modèle' }), form);
+      name.focus();
+    }
+    async function create(kind, start, title, description) {
+      if (!title) { status('Donnez un nom au modèle : c’est ce que les élèves verront.', true); return; }
+      const who = { first: 'Prénom', last: 'NOM', email: 'prenom.nom@exemple.fr' };
+      let data;
+      if (start !== 'blank' && EX) data = kind === 'cv' ? EX.cvFromExample(start, who) : EX.letterFromExample(start, who);
+      else data = kind === 'cv' ? R.newCv(who) : R.newLetter(who);
+      try {
+        const rows = await api.rest(MODELS_TABLE + '?select=id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ kind, title: title.slice(0, 120), description: description.slice(0, 300), data: R.clean(kind, data), published: false }) });
+        await load();
+        await openModel(rows[0].id);
+      } catch (error) { status('Création impossible : ' + error.message, true); }
+    }
+    async function publish(m, on) {
+      try {
+        await flush();
+        await api.rest(MODELS_TABLE + '?id=eq.' + encodeURIComponent(m.id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ published: on }) });
+        status(on ? 'Modèle publié : il apparaît dans la Bibliothèque des élèves.' : 'Modèle retiré de la Bibliothèque (les copies déjà faites par les élèves restent).');
+        await load();
+      } catch (error) { status(error.message, true); }
+    }
+    async function removeModel(m) {
+      if (!confirm('Supprimer le modèle « ' + (m.title || 'Sans nom') + ' » ? Les copies déjà faites par les élèves restent.')) return;
+      try {
+        await api.rest(MODELS_TABLE + '?id=eq.' + encodeURIComponent(m.id), { method: 'DELETE' });
+        if (editor?.id === m.id) closeEditor();
+        status('Modèle supprimé.');
+        await load();
+      } catch (error) { status(error.message, true); }
+    }
+    let current = null, dirty = false, line = null;
+    function markDirty() { dirty = true; if (line) line.textContent = 'Modifications non enregistrées…'; clearTimeout(saveTimer); saveTimer = setTimeout(save, 1500); }
+    function save() {
+      clearTimeout(saveTimer);
+      if (!current || !dirty) return saving;
+      dirty = false;
+      const row = current;
+      saving = saving.catch(() => {}).then(async () => {
+        if (line) line.textContent = 'Enregistrement…';
+        await api.rest(MODELS_TABLE + '?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: (row.title || '').slice(0, 120), description: (row.description || '').slice(0, 300), data: R.clean(row.kind, row.data) }) });
+        if (line && current === row) line.textContent = '✓ Enregistré';
+      }).catch(error => { dirty = true; if (line) line.textContent = 'Enregistrement impossible : ' + error.message; });
+      return saving;
+    }
+    const flush = () => (dirty ? save() : saving.catch(() => {}));
+    function closeEditor() { flush(); editor?.destroy(); editor = null; current = null; fill(viewer); }
+    async function openModel(id) {
+      await flush();
+      fill(viewer, el('p', { text: 'Ouverture…' }));
+      let row;
+      try { row = (await api.rest(MODELS_TABLE + '?id=eq.' + encodeURIComponent(id) + '&select=*'))[0]; }
+      catch (error) { fill(viewer, el('p', { text: 'Modèle indisponible : ' + error.message })); return; }
+      if (!row) { fill(viewer, el('p', { text: 'Ce modèle n’existe plus.' })); return; }
+      editor?.destroy();
+      row.data = R.clean(row.kind, row.data);
+      current = row; dirty = false;
+      line = el('span', { class: 'ot-help', role: 'status', text: '✓ Enregistré' });
+      const title = el('input', { value: row.title, maxlength: 120, 'aria-label': 'Nom du modèle', class: 'ot-title-input', oninput: e => { row.title = e.target.value; markDirty(); } });
+      const desc = el('input', { value: row.description, maxlength: 300, 'aria-label': 'Description du modèle', placeholder: 'Description pour les élèves (facultatif)', oninput: e => { row.description = e.target.value; markDirty(); } });
+      const pubBtn = el('button', { type: 'button', text: row.published ? 'Retirer de la Bibliothèque' : 'Publier dans la Bibliothèque', onclick: async () => { const m = models.find(x => x.id === row.id) || row; await publish(m, !row.published); row.published = !row.published; pubBtn.textContent = row.published ? 'Retirer de la Bibliothèque' : 'Publier dans la Bibliothèque'; } });
+      editor = createEditor({ doc: row, onChange: markDirty, cvList: () => [], loadDoc: async () => null, notify: text => { if (text) status(text); }, cvHints: () => Promise.resolve(null) });
+      editor.id = row.id;
+      fill(viewer, el('div', { class: 'teach-card ot-teacher ot-model-editor' },
+        el('div', { class: 'devis-toolbar' }, el('h3', { text: 'Modèle de ' + (row.kind === 'cv' ? 'CV' : 'lettre') }), line,
+          el('button', { type: 'button', class: 'subtle', text: 'Fermer', onclick: () => closeEditor() })),
+        el('div', { class: 'ot-row ot-model-meta' }, el('label', { class: 'ot-field' }, el('span', { text: 'Nom du modèle' }), title), el('label', { class: 'ot-field' }, el('span', { text: 'Description' }), desc)),
+        el('div', { class: 'ot-doc-actions' }, pubBtn),
+        el('p', { class: 'teach-help', text: 'Écrivez le modèle comme un exemple à suivre : rubriques, missions types, formulations. Les passages à adapter peuvent être mis [entre crochets]. Enregistrement automatique.' }),
+        editor.node));
+      viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    await load();
   }
 
   window.MelecOutils = { renderTeacher, checkTexts, createEditor };

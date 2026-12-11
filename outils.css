@@ -204,7 +204,8 @@ html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-pane .ot-steps li stro
 html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-pane .ot-steps li span{font-size:.85rem;line-height:1.45;color:#b9cbe0!important}
 html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-pane section.ot-advice{border-color:rgba(246,173,37,.45)!important;background:rgba(246,173,37,.06)!important}
 .ot-tips{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-pane .ot-tips li{position:relative;padding-left:28px;font-size:.9rem;line-height:1.5;color:#dbe6f3!important}
+.ot-tips li{position:relative}
+html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) :is(.ot-pane, .ot-model-editor) .ot-tips li{position:relative;padding-left:28px;font-size:.9rem;line-height:1.5;color:#dbe6f3!important}
 .ot-tips li::before{content:'!';position:absolute;left:0;top:1px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(255,138,30,.2);color:#ffb066;font-size:.75rem;font-weight:900}
 .ot-advice .ot-tips li::before{content:'✓';background:rgba(63,224,138,.18);color:#5fe8a0;font-size:.75rem}
 @container (max-width:980px){.ot-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -236,48 +237,64 @@ html body:not(#ot-a):not(#ot-b):not(#ot-c):not(#ot-d) .ot-pane .ot-tips li{posit
    L'éditeur gardait les fonds bleu nuit de l'ancien thème alors que le site écrit désormais en encre noire :
    libellés et aides illisibles. Les cartes de modèles prenaient la forme de pilule des boutons et
    coupaient leur texte. Rubriques et blocs passent en coffret crème, cartes de modèles rectangulaires. */
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane :is(.ot-group, .ot-sec, .ot-spell-item) {
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) :is(.ot-group, .ot-sec, .ot-spell-item) {
   background: #fffaf0 !important; background-image: none !important; border: 2px solid var(--eb-encre, #1b1b1b) !important; border-radius: 14px !important;
   box-shadow: none !important; color: var(--eb-encre, #1b1b1b) !important;
 }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec.open { box-shadow: 0 3px 0 var(--eb-encre, #1b1b1b) !important; border-left-width: 6px !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane :is(.ot-sec-body, .ot-sec-head) { background: transparent !important; background-image: none !important; border: 0 !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-item {
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-sec.open { box-shadow: 0 3px 0 var(--eb-encre, #1b1b1b) !important; border-left-width: 6px !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) :is(.ot-sec-body, .ot-sec-head) { background: transparent !important; background-image: none !important; border: 0 !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-item {
   background: #fff !important; background-image: none !important; border: 2px dashed #8a8577 !important; border-radius: 12px !important; box-shadow: none !important;
 }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane :is(.ot-field > span, .ot-help, .ot-tile small, .ot-grip) { opacity: 1 !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane :is(.ot-help, .ot-tile small) { color: #4a463c !important; -webkit-text-fill-color: #4a463c !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) :is(.ot-field > span, .ot-help, .ot-tile small, .ot-grip) { opacity: 1 !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) :is(.ot-help, .ot-tile small) { color: #4a463c !important; -webkit-text-fill-color: #4a463c !important; }
 /* Cartes de modèles et de thèmes : rectangles arrondis, texte entier, aucun mot coupé. */
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)) !important; gap: 10px !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-tile {
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)) !important; gap: 10px !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-tile {
   display: grid !important; gap: 6px !important; align-content: start !important; justify-items: stretch !important; min-width: 0 !important; height: auto !important; min-height: 0 !important;
   padding: 8px 8px 10px !important; border-radius: 14px !important; text-align: left !important; white-space: normal !important; overflow: hidden !important;
   background: #fff !important; box-shadow: 0 3px 0 var(--eb-encre, #1b1b1b) !important; line-height: 1.3 !important;
 }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-tile[aria-pressed="true"] { background: #ffd500 !important; outline: 0 !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-tile :is(strong, small) {
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-tile[aria-pressed="true"] { background: #ffd500 !important; outline: 0 !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-tile :is(strong, small) {
   display: block !important; overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; text-wrap: pretty !important;
 }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-tile-sheet { border: 1px solid #d9d3c0 !important; border-radius: 6px !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-tile-sheet { border: 1px solid #d9d3c0 !important; border-radius: 6px !important; }
 /* Choix actif (fond jaune commun à tous les sites) : les croquis, pastilles de palette et nuanciers gardent leurs couleurs. */
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane :is(.ot-tile-sheet, .ot-palette-dots) > span { background-color: var(--c, transparent) !important; border-color: var(--b, transparent) !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane button.ot-swatch:not(.ot-swatch-theme) { background: var(--sw) !important; border: 2px solid var(--eb-encre, #1b1b1b) !important; box-shadow: none !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane button.ot-swatch-theme { background: conic-gradient(#e07a10, #0b7f74, #1f6feb, #7b2cbf, #e07a10) !important; border: 2px solid var(--eb-encre, #1b1b1b) !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane button.ot-swatch[aria-pressed="true"] { outline: 3px solid var(--eb-encre, #1b1b1b) !important; outline-offset: 2px !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-item-tools { background: transparent !important; background-image: none !important; border: 0 !important; padding: 0 !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) :is(.ot-tile-sheet, .ot-palette-dots) > span { background-color: var(--c, transparent) !important; border-color: var(--b, transparent) !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) button.ot-swatch:not(.ot-swatch-theme) { background: var(--sw) !important; border: 2px solid var(--eb-encre, #1b1b1b) !important; box-shadow: none !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) button.ot-swatch-theme { background: conic-gradient(#e07a10, #0b7f74, #1f6feb, #7b2cbf, #e07a10) !important; border: 2px solid var(--eb-encre, #1b1b1b) !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) button.ot-swatch[aria-pressed="true"] { outline: 3px solid var(--eb-encre, #1b1b1b) !important; outline-offset: 2px !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-item-tools { background: transparent !important; background-image: none !important; border: 0 !important; padding: 0 !important; }
 /* Champs côte à côte : une seule colonne dès que le libellé ne tient plus (« Âge ou date de naissance (facultatif) »). */
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)) !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)) !important; }
 /* En-tête de rubrique sur petit téléphone : le nom passe à la ligne, les flèches restent dans le cadre. */
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head .ot-sec-name { min-width: 0 !important; flex: 1 1 0 !important; border-radius: 12px !important; overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; line-height: 1.25 !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-sec-head .ot-sec-name { min-width: 0 !important; flex: 1 1 0 !important; border-radius: 12px !important; overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; line-height: 1.25 !important; }
 @media (max-width: 440px) {
-  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head { gap: 4px !important; padding: 6px !important; }
-  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head .ot-grip { display: none !important; }
-  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head { flex-wrap: wrap !important; }
-  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head .ot-sec-name { order: -1 !important; flex: 1 1 100% !important; }
-  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head .ot-switch + .ot-sec-name + button { margin-left: auto !important; }
-  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head button:not(.ot-sec-name):not(.ot-switch) { flex: none !important; width: 32px !important; min-width: 32px !important; height: 32px !important; padding: 0 !important; }
+  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-sec-head { gap: 4px !important; padding: 6px !important; }
+  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-sec-head .ot-grip { display: none !important; }
+  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-sec-head { flex-wrap: wrap !important; }
+  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-sec-head .ot-sec-name { order: -1 !important; flex: 1 1 100% !important; }
+  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-sec-head .ot-switch + .ot-sec-name + button { margin-left: auto !important; }
+  html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page #studentDashboard #studentToolsPane, body #teachingView .ot-model-editor) .ot-sec-head button:not(.ot-sec-name):not(.ot-switch) { flex: none !important; width: 32px !important; min-width: 32px !important; height: 32px !important; padding: 0 !important; }
 }
 /* Adresse sur deux lignes, titre qui s'agrandit avec son texte, champs côte à côte alignés par le bas (11/12/2026). */
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page .ot-pane .ot-adr textarea { min-height: 64px !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page .ot-pane .ot-grow textarea { min-height: 40px !important; resize: none !important; overflow: hidden !important; line-height: 1.35 !important; }
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page .ot-pane .ot-row { align-items: end !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page .ot-pane, body #teachingView .ot-model-editor) .ot-adr textarea { min-height: 64px !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page .ot-pane, body #teachingView .ot-model-editor) .ot-grow textarea { min-height: 40px !important; resize: none !important; overflow: hidden !important; line-height: 1.35 !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) :is(body.portal-page .ot-pane, body #teachingView .ot-model-editor) .ot-row { align-items: end !important; }
+/* Enseignant : modèles pour la Bibliothèque des élèves (liste qui passe en colonne sur téléphone). */
+.ot-model-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ot-model-list>li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 12px;border:2px solid var(--eb-encre,#1b1b1b);border-radius:12px;background:#fffaf0;min-width:0}
+.ot-model-info{display:grid;gap:3px;min-width:0;flex:1 1 240px}
+.ot-model-info small{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ot-model-list .ot-doc-actions{flex-wrap:wrap}
+.ot-model-form{max-width:640px}
+/* Bibliothèque des élèves : cartes en coffret crème (le fond bleu nuit rendait les noms des modèles illisibles). */
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-lib-card {
+  background: #fffaf0 !important; background-image: none !important; border: 2px solid var(--eb-encre, #1b1b1b) !important; border-radius: 14px !important;
+  box-shadow: 0 3px 0 var(--eb-encre, #1b1b1b) !important; color: var(--eb-encre, #1b1b1b) !important;
+}
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-lib-info :is(strong, small, .ot-help) {
+  color: var(--eb-encre, #1b1b1b) !important; -webkit-text-fill-color: currentcolor !important; text-shadow: none !important;
+}
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-lib-info small { color: #5c584e !important; }
