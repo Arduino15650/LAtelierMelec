@@ -1286,7 +1286,7 @@
     async function load() {
       fill(box, head(), el('p', { class: 'teach-help', text: 'Chargement des modèles…' }));
       try { models = await api.rest(MODELS_TABLE + '?select=id,kind,title,description,published,updated_at&order=updated_at.desc'); }
-      catch (error) { fill(box, head(), help(), el('p', { class: 'teach-help', text: 'Modèles indisponibles : ' + error.message })); return; }
+      catch (error) { fill(box, head(), help(), el('p', { class: 'teach-help', text: /career_doc_models|PGRST2|404|does not exist|n’existe/i.test(error.message) ? 'Les modèles seront disponibles dès l’activation de leur table dans la base.' : 'Modèles indisponibles : ' + error.message })); return; }
       drawList();
     }
     function drawList() {
