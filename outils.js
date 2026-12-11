@@ -1102,21 +1102,6 @@
       input.click();
     }
     const LAYOUT_KEYS = ['layout', 'photoShape', 'levelStyle', 'density', 'photoSize', 'photoBorder', 'fit'];
-    function importedData(kind, found, who) {
-      const d = kind === 'cv' ? R.newCv(who) : R.newLetter(who);
-      const p = found.person || {};
-      for (const k of Object.keys(d.person)) if (p[k]) d.person[k] = p[k];
-      if (!d.person.email) d.person.email = who.email || '';
-      if (kind === 'cv') {
-        for (const [id, part] of Object.entries(found.sections || {})) if (d.sections[id]) Object.assign(d.sections[id], part, { on: true });
-      } else {
-        for (const k of ['company', 'contact', 'service', 'address', 'city', 'country']) if (found.recipient?.[k]) d.recipient[k] = found.recipient[k];
-        for (const k of ['place', 'date', 'object', 'ref', 'ps', 'pj']) if (found[k]) d[k] = found[k];
-        for (const [id, text] of Object.entries(found.blocks || {})) if (d.blocks[id]) { d.blocks[id].text = text; d.blocks[id].on = true; }
-        d.show.objet = Boolean(found.object) || d.show.objet; d.show.ref = Boolean(found.ref); d.show.ps = Boolean(found.ps);
-      }
-      return R.clean(kind, d);
-    }
     function importSummary(kind, found, d) {
       const rows = [];
       const name = [d.person.first, d.person.last].filter(Boolean).join(' ');
@@ -1385,6 +1370,23 @@
       filters, table), modelsBox, viewer);
   }
 
+  // Document du site rempli avec ce qu'a lu outils-import.js (élève : import ; enseignant : modèle depuis un fichier).
+  function importedData(kind, found, who) {
+    const d = kind === 'cv' ? R.newCv(who) : R.newLetter(who);
+    const p = found.person || {};
+    for (const k of Object.keys(d.person)) if (p[k]) d.person[k] = p[k];
+    if (!d.person.email) d.person.email = who.email || '';
+    if (kind === 'cv') {
+      for (const [id, part] of Object.entries(found.sections || {})) if (d.sections[id]) Object.assign(d.sections[id], part, { on: true });
+    } else {
+      for (const k of ['company', 'contact', 'service', 'address', 'city', 'country']) if (found.recipient?.[k]) d.recipient[k] = found.recipient[k];
+      for (const k of ['place', 'date', 'object', 'ref', 'ps', 'pj']) if (found[k]) d[k] = found[k];
+      for (const [id, text] of Object.entries(found.blocks || {})) if (d.blocks[id]) { d.blocks[id].text = text; d.blocks[id].on = true; }
+      d.show.objet = Boolean(found.object) || d.show.objet; d.show.ref = Boolean(found.ref); d.show.ps = Boolean(found.ps);
+    }
+    return R.clean(kind, d);
+  }
+
   // ───── Enseignant : « Ajouter un modèle » (CV ou lettre) pour la Bibliothèque des élèves ─────
   async function teacherModels(box, viewer, status) {
     const api = window.MelecPortal;
@@ -1393,7 +1395,7 @@
     let editor = null, saveTimer = null, saving = Promise.resolve();
     const head = () => el('div', { class: 'devis-toolbar' }, el('h2', { text: 'Modèles pour la Bibliothèque des élèves' }),
       el('button', { type: 'button', text: '＋ Ajouter un modèle', onclick: () => drawForm() }));
-    const help = () => el('p', { class: 'teach-help', text: 'Composez un modèle de CV ou de lettre directement dans l’éditeur, comme vos élèves : aucun fichier à déposer. Une fois publié, il apparaît en tête de leur Bibliothèque ; chaque élève en fait une copie à son nom et la complète. Les coordonnées du modèle sont remplacées par celles de l’élève.' });
+    const help = () => el('p', { class: 'teach-help', text: 'Composez un modèle de CV ou de lettre dans l’éditeur, comme vos élèves, en partant d’une page vierge, d’un exemple du site ou de votre propre fichier (PDF ou Word). Une fois publié, il apparaît en tête de leur Bibliothèque ; chaque élève en fait une copie à son nom et la complète. Les coordonnées du modèle sont remplacées par celles de l’élève.' });
     async function load() {
       fill(box, head(), el('p', { class: 'teach-help', text: 'Chargement des modèles…' }));
       try { models = await api.rest(MODELS_TABLE + '?select=id,kind,title,description,published,updated_at&order=updated_at.desc'); }
@@ -1411,13 +1413,21 @@
       fill(box, head(), help(), rows.length ? el('ul', { class: 'ot-model-list' }, rows) : el('p', { class: 'teach-help', text: 'Aucun modèle pour le moment : cliquez sur « ＋ Ajouter un modèle ».' }));
     }
     function drawForm() {
-      let kind = 'cv', start = 'blank';
+      let kind = 'cv', start = 'blank', file = null;
       const name = el('input', { maxlength: 120, placeholder: 'Ex. : CV PFMP terminale (habilitations en avant)', 'aria-label': 'Nom du modèle' });
       const desc = el('input', { maxlength: 300, placeholder: 'Facultatif : à quoi il sert, pour quelle classe', 'aria-label': 'Description' });
-      const kindChips = () => chips([['cv', 'CV'], ['lm', 'Lettre de motivation']], v => kind === v, v => { kind = v; start = 'blank'; redraw(); }, 'Type de modèle');
+      const kindChips = () => chips([['cv', 'CV'], ['lm', 'Lettre de motivation']], v => kind === v, v => { kind = v; start = file ? 'file' : 'blank'; redraw(); }, 'Type de modèle');
+      // Fichier existant (PDF ou Word) : lu dans le navigateur, puis mis en page avec la présentation du site.
+      const picker = el('input', { type: 'file', accept: '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'aria-label': 'Fichier du modèle (PDF ou Word)', onchange: e => {
+        file = e.target.files[0] || null;
+        if (file) { start = 'file'; if (!name.value.trim()) name.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120); }
+        redraw();
+      } });
       const startSelect = () => {
         const list = !EX ? [] : kind === 'cv' ? EX.EXAMPLES.map(x => [x.id, 'Exemple : ' + x.name]) : EX.LETTERS.map(x => [x.id, 'Exemple : ' + x.name]);
-        return el('select', { 'aria-label': 'Point de départ', onchange: e => { start = e.target.value; } }, el('option', { value: 'blank', text: kind === 'cv' ? 'Page vierge' : 'Lettre vierge' }), list.map(([v, t]) => el('option', { value: v, text: t, selected: start === v })));
+        return el('select', { 'aria-label': 'Point de départ', onchange: e => { start = e.target.value; redraw(); } }, el('option', { value: 'blank', text: kind === 'cv' ? 'Page vierge' : 'Lettre vierge' }),
+          window.MelecOutilsImport ? el('option', { value: 'file', text: 'Mon fichier (PDF ou Word)', selected: start === 'file' }) : null,
+          list.map(([v, t]) => el('option', { value: v, text: t, selected: start === v })));
       };
       const form = el('div', { class: 'ot-panel ot-model-form' });
       const redraw = () => fill(form,
@@ -1425,17 +1435,23 @@
         el('label', { class: 'ot-field' }, el('span', { text: 'Nom du modèle (vu par les élèves)' }), name),
         el('label', { class: 'ot-field' }, el('span', { text: 'Description' }), desc),
         el('label', { class: 'ot-field' }, el('span', { text: 'Point de départ' }), startSelect()),
+        start === 'file' ? el('label', { class: 'ot-field' }, el('span', { text: kind === 'cv' ? 'Votre CV (PDF ou Word .docx)' : 'Votre lettre (PDF ou Word .docx)' }), picker) : null,
+        start === 'file' ? el('p', { class: 'teach-help', text: 'Le texte est repris rubrique par rubrique, puis présenté avec la mise en page du site. La lecture est approchée : relisez le modèle dans l’éditeur avant de le publier. Les fichiers scannés et les anciens .doc ne sont pas lus.' }) : null,
         el('div', { class: 'ot-doc-actions' }, el('button', { type: 'button', class: 'subtle', text: 'Annuler', onclick: () => drawList() }),
-          el('button', { type: 'button', text: 'Créer et ouvrir l’éditeur', onclick: () => create(kind, start, name.value.trim(), desc.value.trim()) })));
+          el('button', { type: 'button', text: 'Créer et ouvrir l’éditeur', onclick: () => create(kind, start, name.value.trim(), desc.value.trim(), file) })));
       redraw();
       fill(box, head(), el('h3', { text: 'Nouveau modèle' }), form);
       name.focus();
     }
-    async function create(kind, start, title, description) {
+    async function create(kind, start, title, description, file) {
       if (!title) { status('Donnez un nom au modèle : c’est ce que les élèves verront.', true); return; }
+      if (start === 'file' && !file) { status('Choisissez le fichier PDF ou Word du modèle.', true); return; }
       const who = { first: 'Prénom', last: 'NOM', email: 'prenom.nom@exemple.fr' };
       let data;
-      if (start !== 'blank' && EX) data = kind === 'cv' ? EX.cvFromExample(start, who) : EX.letterFromExample(start, who);
+      if (start === 'file') {
+        try { status('Lecture de « ' + file.name + ' »…'); data = importedData(kind, (await window.MelecOutilsImport.readFile(file, kind)).data, who); }
+        catch (error) { status('Lecture impossible : ' + error.message, true); return; }
+      } else if (start !== 'blank' && EX) data = kind === 'cv' ? EX.cvFromExample(start, who) : EX.letterFromExample(start, who);
       else data = kind === 'cv' ? R.newCv(who) : R.newLetter(who);
       try {
         const rows = await api.rest(MODELS_TABLE + '?select=id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ kind, title: title.slice(0, 120), description: description.slice(0, 300), data: R.clean(kind, data), published: false }) });
