@@ -1,10 +1,10 @@
 /* « Le réseau » : plan de lignes des compétences sur l'accueil (08/12/2026). Même rubrique que sur MELEC-Addict. */
-.reseau { width: min(1240px, 100% - 40px); margin: 28px auto 8px; border-radius: 18px; overflow: hidden; background: #f4f2ed; color: #14110f; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); font-family: "Archivo", system-ui, sans-serif; }
+.reseau { width: calc(min(var(--maxw, 1240px), 100%) - 2 * var(--gutter, 20px)); max-width: none; margin: 28px auto 8px; border-radius: 18px; overflow: hidden; background: #f4f2ed; color: #14110f; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); font-family: "Archivo", system-ui, sans-serif; }
 .reseau * { box-sizing: border-box; }
 .reseau .rs-bande { height: 14px; background: repeating-linear-gradient(135deg, #111 0 18px, #ffd500 18px 36px); }
 .reseau .rs-corps { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; padding: 26px 30px 10px; }
 .reseau .rs-sur { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #3b352f; display: flex; align-items: center; gap: 8px; }
-.reseau h2 { margin: 0 0 14px; font-size: clamp(26px, 3vw, 38px); line-height: 1.05; font-weight: 900; color: #14110f; }
+.reseau h2 { margin: 0 0 14px; font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(28px, 3vw, 40px); line-height: 1.05; font-weight: 800; color: #14110f; }
 .reseau h3 { margin: 0 0 12px; font-size: 21px; line-height: 1.25; font-weight: 800; color: #14110f; }
 
 .reseau .rs-grille { display: grid; grid-template-columns: 58px repeat(5, minmax(0, 1fr)); align-items: center; }
