@@ -123,3 +123,27 @@ test('changer d’onglet crée une étape ; « Retour » rouvre l’onglet préc
   assert.strictEqual(g.actif.id, 'Magasin');
   assert.strictEqual(context.MelecRetour.size, 0);
 });
+
+test('logo, titre ou pastille « Accueil » : l’historique est gardé et « Retour » ramène à la page quittée', () => {
+  const { context, affiche, entrees } = monter();
+  context.show('students');
+  context.show('results');
+  context.show('home');
+  // Une entrée de plus dans l'historique du navigateur, rien n'est remplacé ni effacé.
+  assert.strictEqual(entrees(), 4);
+  assert.ok(context.MelecRetour.size > 0);
+  assert.ok(context.document.body.classList.contains('retour-actif'));
+  context.MelecRetour.back();
+  assert.strictEqual(affiche.at(-1), 'results');
+  context.MelecRetour.back();
+  assert.strictEqual(affiche.at(-1), 'students');
+});
+
+test('le retour navigateur depuis l’accueil atteint par le logo réaffiche la page quittée', () => {
+  const { context, history, affiche } = monter();
+  context.show('students');
+  context.show('home');
+  history.back();
+  assert.strictEqual(affiche.at(-1), 'students');
+  assert.strictEqual(context.location.hash, '#students');
+});
