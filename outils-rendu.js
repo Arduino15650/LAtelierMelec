@@ -212,7 +212,7 @@
     sections.langues.levels = [{ label: 'Français', level: 5, detail: 'Langue maternelle' }, { label: 'Anglais', level: 2, detail: 'A2' }];
     return clean('cv', {
       v: 1, layout: 'lateral', theme: 'moderne', accent: '', photoShape: '', levelStyle: 'bars', density: 'normal', fit: true,
-      person: { first: person.first || '', last: person.last || '', title: '', email: person.email || '', phone: '', city: '', address: '', birth: '', web: '' },
+      person: { first: person.first || '', last: person.last || '', title: '', email: person.email || '', phone: '', city: '', country: '', address: '', birth: '', web: '' },
       photo: '', order: CV_SECTIONS.map(s => s.id), sections
     });
   }
@@ -221,8 +221,8 @@
     for (const b of LETTER_BLOCKS) blocks[b.id] = { on: b.on !== false, text: '' };
     return clean('lm', {
       v: 1, layout: 'fr', theme: 'moderne', accent: '', type, justify: true,
-      person: { first: person.first || '', last: person.last || '', title: '', email: person.email || '', phone: '', address: '', city: '' },
-      recipient: { company: '', contact: '', service: '', address: '', city: '' },
+      person: { first: person.first || '', last: person.last || '', title: '', email: person.email || '', phone: '', address: '', city: '', country: '' },
+      recipient: { company: '', contact: '', service: '', address: '', city: '', country: '' },
       place: '', date: '', object: '', ref: '', ps: '', pj: 'Pièce jointe : curriculum vitae',
       sign: { mode: 'typed', image: '' },
       show: { expediteur: true, destinataire: true, date: true, objet: true, ref: false, signature: true, ps: false, pj: true },
@@ -276,7 +276,7 @@
         levelStyle: pick(d.levelStyle, ['bars', 'dots', 'text'], 'bars'),
         photoSize: pick(d.photoSize, ['s', 'm', 'l'], 'm'), photoBorder: Boolean(d.photoBorder),
         density: pick(d.density, ['airy', 'normal', 'compact'], 'normal'), fit: d.fit !== false,
-        person: { first: str(p.first, 60), last: str(p.last, 60), title: str(p.title, 120), email: str(p.email, 120), phone: str(p.phone, 30), city: str(p.city, 80), address: str(p.address, 160), birth: str(p.birth, 40), web: str(p.web, 160) },
+        person: { first: str(p.first, 60), last: str(p.last, 60), title: str(p.title, 120), email: str(p.email, 120), phone: str(p.phone, 30), city: str(p.city, 80), country: str(p.country, 60), address: str(p.address, 160), birth: str(p.birth, 40), web: str(p.web, 160) },
         photo: cleanImage(d.photo, 200000),
         photoPos: { x: Math.min(100, Math.max(0, Number(d.photoPos?.x ?? 50))), y: Math.min(100, Math.max(0, Number(d.photoPos?.y ?? 50))) },
         order: cleanOrder(d.order, CV_SECTIONS.map(s => s.id)), sections
@@ -290,8 +290,8 @@
     return {
       ...common, layout: pick(d.layout, LETTER_LAYOUTS.map(l => l.id), 'fr'), type: pick(d.type, Object.keys(LETTER_TYPES), 'pfmp'),
       justify: d.justify !== false,
-      person: { first: str(p.first, 60), last: str(p.last, 60), title: str(p.title, 120), email: str(p.email, 120), phone: str(p.phone, 30), address: str(p.address, 160), city: str(p.city, 80) },
-      recipient: { company: str(r.company, 120), contact: str(r.contact, 120), service: str(r.service, 120), address: str(r.address, 160), city: str(r.city, 80) },
+      person: { first: str(p.first, 60), last: str(p.last, 60), title: str(p.title, 120), email: str(p.email, 120), phone: str(p.phone, 30), address: str(p.address, 160), city: str(p.city, 80), country: str(p.country, 60) },
+      recipient: { company: str(r.company, 120), contact: str(r.contact, 120), service: str(r.service, 120), address: str(r.address, 160), city: str(r.city, 80), country: str(r.country, 60) },
       place: str(d.place, 60), date: str(d.date, 40), object: str(d.object, 200), ref: str(d.ref, 80), ps: str(d.ps, 400), pj: str(d.pj, 120),
       sign: { mode: pick(d.sign?.mode, ['typed', 'drawn', 'image'], 'typed'), image: cleanImage(d.sign?.image, 120000) },
       show, order: cleanOrder(d.order, LETTER_BLOCKS.map(b => b.id)), blocks
@@ -430,9 +430,9 @@
   // Adresse : une ligne par retour à la ligne saisi par l'élève (lignes vides ignorées).
   const textLines = text => String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const withBreaks = list => list.flatMap((l, i) => i ? [document.createElement('br'), l] : [l]);
+  // Adresse, puis code postal et ville, puis pays : chacun sur sa ligne (comme sur une enveloppe).
   function addressLines(p) {
-    const adr = textLines(p.address);
-    return adr.length > 1 ? [...adr, ...textLines(p.city)] : [[adr[0], p.city?.trim()].filter(Boolean).join(', ')].filter(Boolean);
+    return [...textLines(p.address), ...textLines(p.city), ...textLines(p.country)];
   }
   function contactLines(p, withIcons = true) {
     const rows = [['mail', p.email], ['phone', p.phone], ['pin', addressLines(p)], ['cake', p.birth], ['link', p.web]];
@@ -608,8 +608,8 @@
     applyVars(page, d, r);
     page.style.setProperty('--k', String(options.scale || 1));
     const p = d.person, rc = d.recipient, show = d.show, L = d.layout;
-    const sender = () => h('div', 'od-sender od-keep', h('strong', 'od-sender-n', [p.first, p.last].filter(Boolean).join(' ')), textLines(p.address).map(l => h('div', '', l)), p.city ? h('div', '', p.city) : null, p.phone ? h('div', '', p.phone) : null, p.email ? h('div', '', p.email) : null);
-    const recipient = () => show.destinataire && (rc.company || rc.contact || rc.address) ? h('div', 'od-recipient od-keep', rc.company ? h('strong', '', rc.company) : null, rc.service ? h('div', '', rc.service) : null, rc.contact ? h('div', '', rc.contact) : null, textLines(rc.address).map(l => h('div', '', l)), rc.city ? h('div', '', rc.city) : null) : null;
+    const sender = () => h('div', 'od-sender od-keep', h('strong', 'od-sender-n', [p.first, p.last].filter(Boolean).join(' ')), addressLines(p).map(l => h('div', '', l)), p.phone ? h('div', '', p.phone) : null, p.email ? h('div', '', p.email) : null);
+    const recipient = () => show.destinataire && (rc.company || rc.contact || rc.address) ? h('div', 'od-recipient od-keep', rc.company ? h('strong', '', rc.company) : null, rc.service ? h('div', '', rc.service) : null, rc.contact ? h('div', '', rc.contact) : null, addressLines(rc).map(l => h('div', '', l))) : null;
     const t = tr(d);
     const date = () => show.date ? h('div', 'od-date od-keep', d.lang === 'fr' ? (d.place ? d.place + ', le ' : 'Le ') + longDate(d.date) : (d.place ? d.place + ', ' : '') + longDate(d.date, t.date)) : null;
     const object = () => show.objet && d.object ? h('div', 'od-object od-keep', h('strong', '', t.object), d.object) : null;
