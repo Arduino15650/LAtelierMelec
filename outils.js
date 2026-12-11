@@ -90,7 +90,7 @@
     const colors = { a: accent, d: '#1d2530', l: '#d5dbe3', p: '#9aa7b6', w: '#ffffff', c: '#e7ecf2' };
     return el('div', { class: 'ot-tile-sheet', 'aria-hidden': 'true' }, (SHEETS[id] || []).map(([x, y, w, h, c]) => {
       const span = el('span');
-      span.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%;` + (c === 'o' ? 'border:2px solid #d5dbe3;' : 'background:' + colors[c] + ';');
+      span.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%;` + (c === 'o' ? 'border:2px solid #d5dbe3;--b:#d5dbe3;' : 'background:' + colors[c] + ';--c:' + colors[c] + ';');
       return span;
     }));
   }
@@ -514,16 +514,16 @@
       const layoutGroup = el('div', { class: 'ot-group' }, el('div', { class: 'ot-toolbar' }, el('h3', { text: doc.kind === 'cv' ? 'Organisation du CV' : 'Organisation de la lettre' }),
           ctx.openLibrary ? el('button', { type: 'button', class: 'ot-mini subtle', text: 'Voir la bibliothèque en grand', onclick: () => ctx.openLibrary() }) : null),
         el('div', { class: 'ot-tiles' }, layouts.map(l => el('button', { type: 'button', class: 'ot-tile', 'aria-pressed': String(data.layout === l.id), title: l.hint, onclick: () => restructure(d => { d.layout = l.id; }) },
-          sheet(sheetId(l.id), r.accent), el('strong', { text: l.name }), el('small', { text: l.hint })))));
+          sheet(sheetId(l.id), r.accent), el('strong', { text: l.name, 'data-coupures': '' }), el('small', { text: l.hint, 'data-coupures': '' })))));
       const themes = R.THEMES.filter(t => !themeFilter || t.level === themeFilter || (themeFilter === 'ATS' && t.ats));
       const themeGroup = el('div', { class: 'ot-group' }, el('h3', { text: 'Thème (' + R.THEMES.length + ')' }),
         chips([['', 'Tous'], ...R.THEME_LEVELS.map(l => [l, l]), ['ATS', 'Compatibles ATS']], v => themeFilter === v, v => { themeFilter = v; drawPanel(); }, 'Filtrer les thèmes'),
         doc.kind === 'lm' ? cvPicker('Assortir à un de mes CV (thème, couleurs, polices…)', 'theme') : null,
         el('div', { class: 'ot-tiles' }, themes.map(t => {
           const tile = el('button', { type: 'button', class: 'ot-tile', 'aria-pressed': String(data.theme === t.id), title: t.desc, onclick: () => restructure(d => { d.theme = t.id; d.accent = ''; d.sideColor = ''; d.titleColor = ''; d.levelColor = ''; d.palette = ''; d.headFont = ''; d.bodyFont = ''; d.titleStyle = ''; }) },
-            sheet(doc.kind === 'cv' ? (data.layout || 'lateral') : sheetId(data.layout), t.accent), el('strong', { text: t.name + (t.ats ? ' · ATS' : '') }), el('small', { text: t.level }));
+            sheet(doc.kind === 'cv' ? (data.layout || 'lateral') : sheetId(data.layout), t.accent), el('strong', { text: t.name + (t.ats ? ' · ATS' : ''), 'data-coupures': '' }), el('small', { text: t.level, 'data-coupures': '' }));
           const side = tile.querySelector('.ot-tile-sheet span');
-          if (side && doc.kind === 'cv' && (data.layout === 'lateral' || data.layout === 'lateral-d')) side.style.background = t.side === '#ffffff' ? '#eef1f5' : t.side;
+          if (side && doc.kind === 'cv' && (data.layout === 'lateral' || data.layout === 'lateral-d')) { const c = t.side === '#ffffff' ? '#eef1f5' : t.side; side.style.background = c; side.style.setProperty('--c', c); }
           return tile;
         })),
         el('p', { class: 'ot-help', text: theme.desc || '' }));
@@ -532,7 +532,7 @@
       const sub = (title, ...children) => el('div', { class: 'ot-subgroup' }, el('h4', { text: title }), children);
       const warnings = R.styleWarnings(data);
       const palettes = el('div', { class: 'ot-palettes' }, R.PALETTES.map(pal => el('button', { type: 'button', class: 'ot-palette', 'aria-pressed': String(data.palette === pal.id), title: pal.name, onclick: () => restructure(d => { d.palette = pal.id; d.accent = pal.accent; d.sideColor = pal.side; d.titleColor = pal.title; d.levelColor = ''; }) },
-        el('span', { class: 'ot-palette-dots', 'aria-hidden': 'true' }, [pal.side, pal.accent, pal.title].map(c => { const dot = el('span'); dot.style.background = c; return dot; })), el('span', { text: pal.name }))));
+        el('span', { class: 'ot-palette-dots', 'aria-hidden': 'true' }, [pal.side, pal.accent, pal.title].map(c => { const dot = el('span'); dot.style.background = c; dot.style.setProperty('--c', c); return dot; })), el('span', { text: pal.name }))));
       const fontSelect = (label, key, current) => {
         const select = el('select', { 'aria-label': label, onchange: e => restructure(d => { d[key] = e.target.value; }) },
           el('option', { value: '', text: 'Celle du thème (' + (R.FONT_LABELS[key === 'headFont' ? theme.head : theme.body] || '') + ')', selected: !current }),
