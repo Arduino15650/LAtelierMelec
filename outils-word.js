@@ -182,7 +182,7 @@
   function contactParas(kit, o = {}) {
     const { d, run, para, AlignmentType } = kit;
     const p = d.person, align = o.center ? AlignmentType.CENTER : undefined, color = o.ink ? hex(o.ink) : INK;
-    const adr = lines(p.address), adresse = adr.length > 1 ? [...adr, ...lines(p.city)] : [[adr[0], (p.city || '').trim()].filter(Boolean).join(', ')];
+    const adresse = [...lines(p.address), ...lines(p.city), ...lines(p.country)];
     const contacts = [p.email, p.phone, ...(o.stack ? adresse : [adresse.join(', ')]), p.birth, p.web].filter(v => v && v.trim());
     if (o.stack) return contacts.map((c, i) => para(run(c, { pt: 9.5, color }), { align, after: i === contacts.length - 1 ? 200 : 30 }));
     return contacts.length ? [para(run(contacts.join('  ·  '), { pt: 9.5, color }), { align, after: 160 })] : [];
@@ -302,7 +302,7 @@
     const margin = 1134, content = PAGE.width - 2 * margin, indent = { left: Math.round(content * 0.55) };
     const children = [];
     const full = [p.first, p.last].filter(Boolean).join(' ');
-    const contacts = [...lines(p.address), p.city, p.phone, p.email].filter(v => v && v.trim());
+    const contacts = [...lines(p.address), ...lines(p.city), ...lines(p.country), p.phone, p.email].filter(v => v && v.trim());
     if (show.expediteur && L !== 'mail') {
       if (L === 'fr') {
         children.push(para(run(full, { bold: true }), { after: 0 }));
@@ -314,7 +314,7 @@
       } else children.push(...identity(kit, { center: L === 'minimal' }));
     }
     if (show.destinataire && (rc.company || rc.contact || rc.address) && L !== 'mail') {
-      [[rc.company, true], [rc.service], [rc.contact], ...lines(rc.address).map(l => [l]), [rc.city]].filter(([v]) => v && v.trim()).forEach(([v, b]) => children.push(para(run(v, { bold: b }), { indent, after: 0 })));
+      [[rc.company, true], [rc.service], [rc.contact], ...[...lines(rc.address), ...lines(rc.city), ...lines(rc.country)].map(l => [l])].filter(([v]) => v && v.trim()).forEach(([v, b]) => children.push(para(run(v, { bold: b }), { indent, after: 0 })));
       children.push(para(run(''), { after: 120 }));
     }
     if (show.date && L !== 'mail') {

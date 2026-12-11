@@ -23,9 +23,9 @@ html:not(#rc-a):not(#rc-b):not(#rc-c):not(#rc-d) body :is(h1, h2, h3, h4, h5, p,
 :is(p, li, dd, dt, figcaption, blockquote, label, td, th, summary, legend) { text-wrap: pretty; }
 :is(h1, h2, h3, h4, h5, h6, p, li, dd, dt, figcaption, blockquote, label, td, th, summary, legend, button, a) { hyphens: manual; }
 
-/* Peigne fin 09/12 : un bouton indisponible reste lisible (contraste ≥ 4,5) ; on le signale par
-   un contour en pointillés et le curseur interdit, jamais par la transparence du texte. */
-html body:not(#ds-a):not(#ds-b):not(#ds-c):not(#ds-d):not(#ds-e):not(#ds-f):not(#ds-g):not(#ds-h) :is(button, .btn, .button, a[role="button"]):is(:disabled, [aria-disabled="true"]) { opacity: 1 !important; filter: none !important; cursor: not-allowed; border-style: dashed !important; }
+/* Bouton indisponible (11/12/2026, remplace les pointillés qui déroutaient) : gris plein, contour gris,
+   sans ombre, curseur interdit ; texte gris foncé encore lisible (contraste ≥ 4,5), jamais transparent. */
+html body:not(#ds-a):not(#ds-b):not(#ds-c):not(#ds-d):not(#ds-e):not(#ds-f):not(#ds-g):not(#ds-h) :is(button, .btn, .button, a[role="button"]):is(:disabled, [aria-disabled="true"]) { opacity: 1 !important; filter: none !important; cursor: not-allowed; border-style: solid !important; border-color: #a8a395 !important; background: #ece9e0 !important; background-image: none !important; color: #6b675c !important; -webkit-text-fill-color: #6b675c !important; box-shadow: none !important; }
 /* Peigne fin 09/12 : sous-titre de l'accueil enseignant lisible sur le fond à circuits (contraste ≥ 4,5) */
 html body:not(#ds-a):not(#ds-b):not(#ds-c):not(#ds-d):not(#ds-e):not(#ds-f) .home-screen .home-intro > p { color: #d6e2f0 !important; -webkit-text-fill-color: #d6e2f0 !important; }
 

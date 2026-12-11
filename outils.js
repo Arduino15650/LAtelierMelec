@@ -292,7 +292,7 @@
         f('E-mail', 'email', { max: 120, type: 'email', spell: false }),
         el('div', { class: 'ot-row' }, f('Téléphone', 'phone', { max: 30, type: 'tel', spell: false, inputmode: 'tel' }), doc.kind === 'cv' ? f('Date de naissance', 'birth', { max: 40, placeholder: 'Facultatif' }) : null),
         f('Adresse', 'address', { max: 160, area: true, rows: 2, cls: 'ot-adr', placeholder: 'N° et rue (facultatif sur un CV)', hint: 'Entrée pour passer à la ligne : la ligne est reprise telle quelle sur le CV et la lettre.' }),
-        f('Code postal et ville', 'city', { max: 80 }),
+        el('div', { class: 'ot-row' }, f('Code postal et ville', 'city', { max: 80 }), f('Pays', 'country', { max: 60, placeholder: 'Facultatif (ex. : France)' })),
         doc.kind === 'cv' ? f('Site ou profil en ligne (facultatif)', 'web', { max: 160, spell: false, placeholder: 'https://…' }) : null);
     }
     function score() {
@@ -417,7 +417,7 @@
         const cv = await ctx.loadDoc(id);
         if (!cv) return;
         restructure(d => {
-          if (what === 'person') { for (const k of ['first', 'last', 'email', 'phone', 'address', 'city', 'title']) d.person[k] = cv.data.person[k] || d.person[k]; }
+          if (what === 'person') { for (const k of ['first', 'last', 'email', 'phone', 'address', 'city', 'country', 'title']) d.person[k] = cv.data.person[k] || d.person[k]; }
           else for (const k of R.STYLE_KEYS) d[k] = cv.data[k];
         });
         ctx.notify(what === 'person' ? 'Coordonnées reprises du CV.' : 'Thème, couleurs, polices, tailles et style des titres repris du CV.');
@@ -444,12 +444,13 @@
       const who = el('div', { class: 'ot-group' }, el('h3', { text: 'Mes coordonnées' }), cvPicker('Reprendre les coordonnées d’un CV', 'person'),
         el('div', { class: 'ot-row' }, field('Prénom', p.first, v => set(d => { d.person.first = v; }), { max: 60, spell: false }), field('Nom', p.last, v => set(d => { d.person.last = v; }), { max: 60, spell: false })),
         field('Adresse', p.address, v => set(d => { d.person.address = v; }), { max: 160, area: true, rows: 2, cls: 'ot-adr', hint: 'Entrée pour passer à la ligne : la ligne est reprise telle quelle sur le CV et la lettre.' }),
-        el('div', { class: 'ot-row' }, field('Code postal et ville', p.city, v => set(d => { d.person.city = v; }), { max: 80 }), field('Téléphone', p.phone, v => set(d => { d.person.phone = v; }), { max: 30, type: 'tel', spell: false })),
+        el('div', { class: 'ot-row' }, field('Code postal et ville', p.city, v => set(d => { d.person.city = v; }), { max: 80 }), field('Pays', p.country, v => set(d => { d.person.country = v; }), { max: 60, placeholder: 'Facultatif (ex. : France)' })),
+        el('div', { class: 'ot-row' }, field('Téléphone', p.phone, v => set(d => { d.person.phone = v; }), { max: 30, type: 'tel', spell: false })),
         field('E-mail', p.email, v => set(d => { d.person.email = v; }), { max: 120, type: 'email', spell: false }));
       const to = el('div', { class: 'ot-group' }, el('h3', { text: 'Destinataire, lieu, date et objet' }),
         field('Entreprise', rc.company, v => set(d => { d.recipient.company = v; }), { max: 120 }),
         el('div', { class: 'ot-row' }, field('Service', rc.service, v => set(d => { d.recipient.service = v; }), { max: 120, placeholder: 'Ex. : Service recrutement' }), field('À l’attention de', rc.contact, v => set(d => { d.recipient.contact = v; }), { max: 120, placeholder: 'Ex. : Madame Durand' })),
-        field('Adresse', rc.address, v => set(d => { d.recipient.address = v; }), { max: 160, area: true, rows: 2, cls: 'ot-adr' }), field('Code postal et ville', rc.city, v => set(d => { d.recipient.city = v; }), { max: 80 }),
+        field('Adresse', rc.address, v => set(d => { d.recipient.address = v; }), { max: 160, area: true, rows: 2, cls: 'ot-adr' }), el('div', { class: 'ot-row' }, field('Code postal et ville', rc.city, v => set(d => { d.recipient.city = v; }), { max: 80 }), field('Pays', rc.country, v => set(d => { d.recipient.country = v; }), { max: 60, placeholder: 'Facultatif' })),
         el('div', { class: 'ot-row' }, field('Fait à', data.place, v => set(d => { d.place = v; }), { max: 60, placeholder: 'Votre ville' }), field('Date', data.date, v => set(d => { d.date = v; }), { max: 40, placeholder: 'Vide = date du jour' })),
         field('Objet', data.object, v => set(d => { d.object = v; }), { max: 200, placeholder: R.LETTER_TYPES[data.type].object }),
         field('Référence de l’offre', data.ref, v => set(d => { d.ref = v; }), { max: 80, placeholder: 'Ex. : n° 48213 (si annonce)', spell: false }));
