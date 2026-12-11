@@ -847,5 +847,31 @@
     catch (error) { fill(tabs); fill(main, el('p', { class: 'su-error', text: 'SUIVI&PFMP indisponible : ' + error.message })); }
   }
   new MutationObserver(() => { if (!root.classList.contains('hidden')) open(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
-  window.MelecSuivi = { open, flush: flushAll, get state() { return S; }, get role() { return role; } };
+  // ───────── Purge complète d'une classe (Accès élèves → Nettoyage) ─────────
+  // Même effet que « supprimer la classe » de la page Classes, sans question : élèves, évaluations, attestations,
+  // PFMP, activités, tuteurs et enseignants de la classe. Renvoie le bilan et la copie de ce qui est (ou serait) supprimé.
+  async function classPurge(className, run) {
+    await ensureLoaded();
+    if (role !== 'admin') throw new Error('SUIVI&PFMP : la purge est réservée au responsable.');
+    const key = v => K.norm(v).replace(/[^a-z0-9]/g, ''), wanted = key(className), same = v => key(v) === wanted;
+    const students = S.students.filter(s => same(s.className)), teachers = S.teachers.filter(t => same(t.className));
+    const removed = new Set(students.map(s => s.id)), pfmps = S.pfmps.filter(p => same(p.className)), acts = S.activities.filter(a => same(a.className));
+    const attestations = S.attestations.filter(a => removed.has(a.studentId) || pfmps.some(p => p.id === a.pfmpId));
+    const evaluations = Object.fromEntries(Object.entries(S.evaluations).filter(([id]) => removed.has(id)));
+    const tutors = S.tutors.filter(t => same(t.className));
+    const bilan = { eleves: students.length, evaluations: Object.values(evaluations).reduce((n, e) => n + Object.keys(e || {}).length, 0),
+      attestations: attestations.length, pfmp: pfmps.length, activites: acts.length, tuteurs: tutors.length, enseignants: teachers.length };
+    const copie = { students, teachers, tutors, pfmps, activities: acts, evaluations, attestations };
+    if (!run) return { bilan, copie };
+    for (const p of pfmps) await rpc('suivi_purge', { p_kind: 'pfmp', p_id: p.id });
+    for (const a of acts) await rpc('suivi_purge', { p_kind: 'activity', p_id: a.id });
+    if (removed.size) await rpc('suivi_purge_students', { p_ids: [...removed] });
+    const gone = new Set(pfmps.map(p => p.id));
+    mutate(x => { const cl = K.removeTeacherReferences(K.removeStudentReferences(x, removed), new Set(teachers.map(t => t.id)));
+      return { ...cl, classes: cl.classes.filter(n => !same(n)), activities: cl.activities.filter(a => !same(a.className)), pfmps: cl.pfmps.filter(p => !same(p.className)),
+        tutors: cl.tutors.filter(t => !same(t.className)), attestations: cl.attestations.filter(a => !gone.has(a.pfmpId)) }; }, !root.classList.contains('hidden'));
+    await flushAll();
+    return { bilan, copie };
+  }
+  window.MelecSuivi = { open, flush: flushAll, purgeClass: classPurge, get state() { return S; }, get role() { return role; } };
 })();
