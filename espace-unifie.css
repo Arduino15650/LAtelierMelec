@@ -1,0 +1,148 @@
+/* Espaces unifiés (11/12/2026) — même fond, même style et même format que l'accueil du site,
+   dans l'espace élève comme dans l'espace enseignant :
+   - fond vert profond quadrillé avec le circuit animé (comme l'accueil et l'espace enseignant) ;
+   - en-tête sombre à bande de chantier jaune et noire ;
+   - titres en capitales condensées blanches, sur-titres orange espacés ;
+   - capsules de menu arrondies à contour d'encre, chacune de sa couleur ; la rubrique ouverte est pleine.
+   Les coffrets de contenu restent crème à bande jaune et noire (style « Le réseau »).
+   Chargée en dernier. Le préfixe à identifiants fictifs passe devant eleve-b.css, style-reseau.css et texte-espace.css. */
+
+:root {
+  --eu-encre: #1b1b1b;
+  --eu-clair: #f4f1e6;
+  --eu-doux: #b9d3cc;
+  --eu-orange: #ff9f43;
+  /* Couleurs des capsules : pleine (rubrique ouverte) / claire (autres rubriques) */
+  --eu-c1: #ffd500; --eu-c1c: #fff4b8;
+  --eu-c2: #5fb8ff; --eu-c2c: #dcefff;
+  --eu-c3: #45d18f; --eu-c3c: #d6f6e6;
+  --eu-c4: #ff9a3c; --eu-c4c: #ffe4cb;
+  --eu-c5: #b796ff; --eu-c5c: #ece2ff;
+  --eu-c6: #ff6f7d; --eu-c6c: #ffdade;
+  --eu-c7: #3fd0d0; --eu-c7c: #d3f6f6;
+  --eu-c8: #b5e04a; --eu-c8c: #eef8d4;
+}
+
+/* ================= ESPACE ÉLÈVE ================= */
+
+/* Fond : le même que l'accueil et l'espace enseignant (vert profond, quadrillage, photo d'atelier assombrie). */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) { background: #06302b !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body {
+  background-color: #0b3b36 !important;
+  background-image: linear-gradient(rgba(127,240,216,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(127,240,216,.09) 1px, transparent 1px),
+    linear-gradient(rgba(7,52,47,.88), rgba(5,38,34,.95)), url("background-melec-tools.webp") !important;
+  background-size: 24px 24px, 24px 24px, auto, cover !important;
+  background-position: 0 0, 0 0, 0 0, center top !important;
+  background-repeat: repeat, repeat, no-repeat, no-repeat !important;
+  background-attachment: fixed !important;
+  color: var(--eu-clair) !important;
+}
+@media (max-width: 980px) {
+  html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body { background-attachment: scroll !important; }
+}
+/* Le circuit animé revient (il était masqué par le thème crème). */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body canvas.melec-circuit { display: block !important; }
+
+/* En-tête : bande sombre translucide, bande de chantier en haut, comme l'espace enseignant. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body .portal-header {
+  background: rgba(5,34,31,.93) !important; background-image: none !important;
+  border: 1px solid rgba(127,240,216,.22) !important; border-top: 6px solid #ffd500 !important;
+  border-image: repeating-linear-gradient(135deg, #111 0 14px, #ffd500 14px 28px) 6 0 0 0 !important;
+  border-radius: 0 !important; box-shadow: 0 10px 30px rgba(0,0,0,.35) !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body .portal-header :is(h1, .space-title h1) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body .portal-header p { color: var(--eu-doux) !important; -webkit-text-fill-color: var(--eu-doux) !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body .portal-header .portal-top-link { color: #ffd500 !important; -webkit-text-fill-color: #ffd500 !important; }
+
+/* Salutation et classe : titre blanc condensé, sur-titre orange (comme « ESPACE PÉDAGOGIQUE »). */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentDashboard #studentProfileStatus {
+  color: #fff !important; -webkit-text-fill-color: #fff !important; background: transparent !important; border: 0 !important; text-shadow: 0 2px 14px rgba(0,0,0,.45) !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentDashboard #studentClassName {
+  color: var(--eu-orange) !important; -webkit-text-fill-color: var(--eu-orange) !important; background: transparent !important; border: 0 !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentDashboard > .portal-small,
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentDashboard #studentRefreshStatus { color: var(--eu-doux) !important; -webkit-text-fill-color: var(--eu-doux) !important; }
+
+/* Boutons du haut (Actualiser, Contacter, Déconnexion) : capsules à contour d'encre et ombre portée. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentDashboard .portal-actions button { box-shadow: 0 4px 0 #000 !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentDashboard .portal-actions #studentContactButton { background: var(--eu-c2c) !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentDashboard .portal-actions #studentLogout { background: var(--eu-c6c) !important; }
+
+/* Filet sous les onglets : clair sur le fond sombre. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentDashboard #studentContentTabs { border-color: rgba(127,240,216,.35) !important; }
+
+/* Onglets : une couleur par rubrique. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button { --eu-p: var(--eu-c1); --eu-pc: var(--eu-c1c); background: var(--eu-pc) !important; box-shadow: 0 3px 0 #000 !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:nth-child(8n+2) { --eu-p: var(--eu-c2); --eu-pc: var(--eu-c2c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:nth-child(8n+3) { --eu-p: var(--eu-c3); --eu-pc: var(--eu-c3c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:nth-child(8n+4) { --eu-p: var(--eu-c4); --eu-pc: var(--eu-c4c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:nth-child(8n+5) { --eu-p: var(--eu-c5); --eu-pc: var(--eu-c5c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:nth-child(8n+6) { --eu-p: var(--eu-c6); --eu-pc: var(--eu-c6c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:nth-child(8n+7) { --eu-p: var(--eu-c7); --eu-pc: var(--eu-c7c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:nth-child(8n+8) { --eu-p: var(--eu-c8); --eu-pc: var(--eu-c8c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:is(.active, [aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--eu-p) !important; box-shadow: 0 4px 0 #000, 0 0 0 3px rgba(255,255,255,.85) !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body.portal-page #studentContentTabs button:hover { background: var(--eu-p) !important; }
+
+/* Bas de page : pastilles et mentions claires sur le fond sombre, comme dans l'espace enseignant. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body .pied-melec :is(.pm-note, .site-droits, .droits-tete, .droits-lien, p, span) { color: #b4c6da !important; -webkit-text-fill-color: #b4c6da !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body .pied-melec .pm-site {
+  color: #d3e0ee !important; -webkit-text-fill-color: #d3e0ee !important; background: rgba(147,171,199,.08) !important; border: 1px solid rgba(147,171,199,.45) !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body .pied-melec .pm-site * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g):has(#studentDashboard:not([hidden])) body .pied-melec .pm-site:hover { color: #fff !important; -webkit-text-fill-color: #fff !important; border-color: #ffd500 !important; }
+
+/* ================= ESPACE ENSEIGNANT : capsules du menu, une couleur par rubrique ================= */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > :is(.nav, .nav-group) { --eu-p: var(--eu-c1); --eu-pc: var(--eu-c1c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > [data-group="evaluer"] { --eu-p: var(--eu-c2); --eu-pc: var(--eu-c2c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > [data-group="eleves"] { --eu-p: var(--eu-c3); --eu-pc: var(--eu-c3c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > [data-group="atelier"] { --eu-p: var(--eu-c4); --eu-pc: var(--eu-c4c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > [data-view="suivi"] { --eu-p: var(--eu-c5); --eu-pc: var(--eu-c5c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > [data-group="etablissement"] { --eu-p: var(--eu-c6); --eu-pc: var(--eu-c6c); }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > :is(.nav, .nav-group) > .nav-group-btn,
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > .nav {
+  background: var(--eu-pc) !important; background-image: none !important; color: var(--eu-encre) !important; -webkit-text-fill-color: var(--eu-encre) !important;
+  border: 2px solid var(--eu-encre) !important; box-shadow: 0 3px 0 #000 !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > .nav:is(.active, [aria-current="page"]),
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > .nav-group:is(.active, .current, .has-active, :has(.nav.active)) > .nav-group-btn,
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > :is(.nav, .nav-group) > .nav-group-btn:hover,
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > .nav:hover {
+  background: var(--eu-p) !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > .nav:is(.active, [aria-current="page"]),
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > .nav-group:is(.active, .current, .has-active, :has(.nav.active)) > .nav-group-btn {
+  box-shadow: 0 4px 0 #000, 0 0 0 3px rgba(255,255,255,.85) !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > :is(.nav, .nav-group) > .nav-group-btn *:not(.acces-compteur),
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav > .nav *:not(.acces-compteur) { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+
+/* Barre du menu : même vert profond translucide que l'en-tête (plus de bleu marine). */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav {
+  background: rgba(5,34,31,.93) !important; background-image: none !important; border-color: rgba(127,240,216,.18) !important;
+}
+/* « Mon compte » : capsule turquoise comme les autres. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .cloud-menu > summary {
+  background: var(--eu-c7c) !important; background-image: none !important; color: var(--eu-encre) !important; -webkit-text-fill-color: var(--eu-encre) !important;
+  border: 2px solid var(--eu-encre) !important; border-radius: 999px !important; box-shadow: 0 3px 0 #000 !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .cloud-menu:is([open], :hover) > summary { background: var(--eu-c7) !important; }
+
+/* ================= Textes peu lisibles relevés le 11/12/2026 ================= */
+/* SUIVI&PFMP, légende des niveaux : N1 (rouge) et N4 (vert foncé) en blanc, N2 et N3 restent en encre. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .su-levels article:is(:nth-child(1), :nth-child(4)) header span { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body .su-levels article:is(:nth-child(2), :nth-child(3)) header span { color: var(--eu-encre) !important; -webkit-text-fill-color: var(--eu-encre) !important; }
+
+/* Sous-menus : panneau vert profond, chaque entrée prend la couleur claire de sa rubrique ; l'entrée ouverte est pleine. */
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .nav-group-panel {
+  background: rgba(5,34,31,.97) !important; background-image: none !important; border-color: rgba(127,240,216,.25) !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .nav-group-panel .nav {
+  background: var(--eu-pc) !important; background-image: none !important; color: var(--eu-encre) !important; -webkit-text-fill-color: var(--eu-encre) !important;
+  border: 2px solid var(--eu-encre) !important; box-shadow: 0 3px 0 #000 !important; outline: 0 !important;
+}
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .nav-group-panel .nav:is(.active, :hover) { background: var(--eu-p) !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .nav-group-panel .nav.active { box-shadow: 0 3px 0 #000, 0 0 0 3px rgba(255,255,255,.85) !important; }
+html:not(#eu-a):not(#eu-b):not(#eu-c):not(#eu-d):not(#eu-e):not(#eu-f):not(#eu-g) body #teacherPrimaryNav .nav-group-panel .nav *:not(.acces-compteur) { color: inherit !important; -webkit-text-fill-color: inherit !important; }
