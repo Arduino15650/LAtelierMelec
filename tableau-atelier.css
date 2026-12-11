@@ -154,3 +154,18 @@ html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g
 html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-lcd b { font-family: "JetBrains Mono", ui-monospace, monospace !important; font-weight: 700 !important; }
 html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-lcd b small { font-size: 15px !important; }
 html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-barre { min-height: 56px !important; }
+
+/* Légende des niveaux (11/12/2026) : quatre colonnes égales, alignées comme les segments de la barre
+   (2 × 2 sous 760 px de coffret, 1 colonne sous 380 px : un libellé ne se coupe jamais) ; pourcentage aligné à droite,
+   jamais un niveau seul sur sa ligne. */
+.tableau-atelier .ta-coffret { container-type: inline-size; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-legende { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 18px; margin: 0; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-legende > span { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 7px; min-width: 0; padding-bottom: 6px; border-bottom: 2px solid var(--ta-encre); }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-legende b { font: inherit !important; min-width: 0; white-space: nowrap; }
+html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-legende em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+@container (max-width: 759px) {
+  html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-legende { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 379px) {
+  html:not(#tl-a):not(#tl-b):not(#tl-c):not(#tl-d):not(#tl-e):not(#tl-f):not(#tl-g) body .tableau-atelier .ta-legende { grid-template-columns: minmax(0, 1fr); }
+}

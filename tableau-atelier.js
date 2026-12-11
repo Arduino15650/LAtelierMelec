@@ -109,7 +109,7 @@
     // Barre des niveaux : chaque segment porte son niveau et son nombre, centrés l'un au-dessus de l'autre.
     const totalNiveaux=niveaux.reduce((s,n)=>s+n,0);
     const niveauxHtml=totalNiveaux?`<div class="ta-barre" role="img" aria-label="${NIVEAUX.map((n,i)=>`${n.code} ${n.libelle} : ${niveaux[i]}`).join(', ')}">${NIVEAUX.map((n,i)=>niveaux[i]?`<span class="ta-n${i}" style="flex-grow:${niveaux[i]}"><b>${n.code}</b><strong>${niveaux[i]}</strong></span>`:'').join('')}</div>
-      <p class="ta-legende">${NIVEAUX.map((n,i)=>`<span class="ta-n${i}"><i aria-hidden="true"></i>${n.code} ${n.libelle} · ${Math.round(niveaux[i]/totalNiveaux*100)}&nbsp;%</span>`).join('')}</p>`:'<p class="ta-rien">Les niveaux apparaîtront après les premières évaluations.</p>';
+      <p class="ta-legende">${NIVEAUX.map((n,i)=>`<span class="ta-n${i}"><i aria-hidden="true"></i><b>${n.code}&nbsp;${n.libelle}</b><em>${Math.round(niveaux[i]/totalNiveaux*100)}&nbsp;%</em></span>`).join('')}</p>`:'<p class="ta-rien">Les niveaux apparaîtront après les premières évaluations.</p>';
 
     section.innerHTML=`<div class="ta-coffret">
       <div class="ta-compteurs">
