@@ -40,7 +40,7 @@ html:not(#rx-a):not(#rx-b):not(#rx-c) body #contact .cform { background:none!imp
 html:not(#rx-a):not(#rx-b):not(#rx-c) body #contact .cform :is(label,.chelp,.cstatus) { color:#14110f!important; font-weight:700; }
 html:not(#rx-a):not(#rx-b):not(#rx-c) body #contact .cform :is(input,textarea) { background:#fff!important; color:#14110f!important; border:2px solid #14110f!important; border-radius:10px!important; }
 html:not(#rx-a):not(#rx-b):not(#rx-c) body #contact .cform .btn.primary { background:#ffd500!important; color:#14110f!important; border:2px solid #14110f!important; }
-@media (max-width:900px){ html:not(#rx-a):not(#rx-b):not(#rx-c) body #evaluer .eval { grid-template-columns:1fr!important; } }
+@media (max-width:900px){ html:not(#rx-a):not(#rx-b):not(#rx-c) body #evaluer .eval { grid-template-columns:minmax(0,1fr)!important; } }
 
 html:not(#rx-a):not(#rx-b):not(#rx-c) body .reseau h2 { font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif!important; text-transform:uppercase!important; font-weight:800!important; letter-spacing:.01em!important; }
 html:not(#rx-a):not(#rx-b):not(#rx-c) body :is(#evaluer .sheet,#referentiel #figures,#contact .cform) { background-image:none!important; }
@@ -64,7 +64,7 @@ html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #hom
 html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView :is(.ta-ajour,.ta-rien) { margin:0!important; padding:12px 0!important; border-bottom:2px solid #14110f!important; color:#14110f!important; }
 html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .ta-toutes { margin:10px 0 0!important; }
 html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .ta-nouvelle { margin-top:16px!important; width:100%; background:#ffd500!important; color:#14110f!important; border:2px solid #14110f!important; box-shadow:none!important; }
-@media (max-width:900px){ html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .tableau-atelier { grid-template-columns:1fr!important; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .ta-compteurs { grid-template-columns:1fr 1fr!important; } }
+@media (max-width:900px){ html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .tableau-atelier { grid-template-columns:minmax(0,1fr)!important; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .ta-compteurs { grid-template-columns:repeat(2,minmax(0,1fr))!important; } }
 html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .ta-compteurs::before { display:none!important; content:none!important; }
 html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .ta-cote h2 { font-size:12px!important; }
 /* Maquette « style Le réseau » : espace élève */
@@ -83,5 +83,23 @@ html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #stu
 html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard .student-tp-card { display:grid!important; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:20px; background:none!important; border:0!important; border-bottom:2px solid #14110f!important; border-radius:0!important; box-shadow:none!important; padding:14px 0!important; margin:0!important; }
 html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard .student-tp-card > :is(h3,p) { grid-column:1; margin:0!important; }
 html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard .student-tp-card > button { grid-column:2; grid-row:1 / span 2; }
-@media (max-width:700px){ html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard:not([hidden]) { grid-template-columns:1fr!important; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard > .student-refresh-actions { grid-column:1; grid-row:auto; justify-content:flex-start!important; margin-top:12px!important; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard .student-tp-card { grid-template-columns:1fr; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard .student-tp-card > button { grid-column:1; grid-row:auto; margin-top:10px; justify-self:start; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard > .student-pane { padding:34px 18px 20px!important; } }
+@media (max-width:700px){ html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard:not([hidden]) { grid-template-columns:minmax(0,1fr)!important; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard > .student-refresh-actions { grid-column:1; grid-row:auto; justify-content:flex-start!important; margin-top:12px!important; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard .student-tp-card { grid-template-columns:minmax(0,1fr); } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard .student-tp-card > button { grid-column:1; grid-row:auto; margin-top:10px; justify-self:start; } html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard > .student-pane { padding:34px 18px 20px!important; } }
 html:not(#rx-a):not(#rx-b):not(#rx-c) body #contact .cform::before { content:none!important; display:none!important; }
+/* Téléphone : rien ne dépasse la largeur de l'écran (11/12/2026). Marges intérieures réduites,
+   colonnes qui peuvent rétrécir, pastilles de niveau partagées sur la largeur, cadran à 100 %. */
+@media (max-width:700px){
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body :is(#evaluer,#referentiel,#contact) > .wrap { padding:0 16px 20px!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body :is(#evaluer,#referentiel,#contact) > .wrap::before { margin:0 -16px 20px!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body #evaluer :is(.eval,.sheet,.meter,#critList,.crit,.c-l,.levels) { min-width:0!important; max-width:100%!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body #evaluer .crit { grid-template-columns:minmax(0,1fr)!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body #evaluer .levels { display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important; gap:4px!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body #evaluer .levels button { min-width:0!important; padding:8px 0!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body #evaluer .sheet-h { flex-wrap:wrap; gap:6px; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body #evaluer .meter .face svg { width:100%!important; height:auto!important; display:block; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body #referentiel #figures { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c) body #contact .cgrid { grid-template-columns:minmax(0,1fr)!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #homeView .tableau-atelier { padding:34px 16px 20px!important; }
+  html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f) body #studentDashboard > .student-pane { padding:34px 16px 20px!important; }
+}
+/* Mes outils (élève) : reste dans la colonne de l'espace élève, comme les autres onglets. */
+html:not(#rx-a):not(#rx-b):not(#rx-c):not(#rx-d):not(#rx-e):not(#rx-f):not(#rx-g) body #studentDashboard > #studentToolsPane:not([hidden]) { width:auto!important; max-width:100%!important; margin-left:0!important; margin-right:0!important; }
