@@ -277,3 +277,7 @@ html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.port
   html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head .ot-switch + .ot-sec-name + button { margin-left: auto !important; }
   html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head button:not(.ot-sec-name):not(.ot-switch) { flex: none !important; width: 32px !important; min-width: 32px !important; height: 32px !important; padding: 0 !important; }
 }
+/* Adresse sur deux lignes, titre qui s'agrandit avec son texte, champs côte à côte alignés par le bas (11/12/2026). */
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page .ot-pane .ot-adr textarea { min-height: 64px !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page .ot-pane .ot-grow textarea { min-height: 40px !important; resize: none !important; overflow: hidden !important; line-height: 1.35 !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page .ot-pane .ot-row { align-items: end !important; }

@@ -53,6 +53,13 @@
     const attrs = { value: value || '', maxlength: opts.max || 160, placeholder: opts.placeholder || '', type: opts.type || 'text', spellcheck: opts.spell === false ? 'false' : 'true', lang: 'fr', autocomplete: 'off', inputmode: opts.inputmode };
     const input = opts.area ? el('textarea', { ...attrs, rows: opts.rows || 4, type: null }) : el('input', attrs);
     if (opts.area) input.value = value || '';
+    // Zone d'une ligne qui s'agrandit (titre) : le texte entier reste visible, Entrée ne crée pas de nouvelle ligne.
+    if (opts.oneLine) {
+      const grow = () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; };
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+      input.addEventListener('input', () => { if (/\n/.test(input.value)) input.value = input.value.replace(/\s*\n\s*/g, ' '); grow(); });
+      requestAnimationFrame(grow); new ResizeObserver(grow).observe(input);
+    }
     const count = opts.count ? el('span', { class: 'ot-count' }) : null;
     const update = () => { if (count) { const n = input.value.length; count.textContent = n + ' / ' + opts.count + ' caractères'; count.classList.toggle('over', n > opts.count); } };
     input.addEventListener('input', () => { onInput(input.value); update(); });
@@ -281,10 +288,11 @@
       const f = (label, key, opts) => field(label, p[key], v => set(d => { d.person[key] = v; }), opts);
       return el('div', { class: 'ot-group' }, el('h3', { text: 'Identité et coordonnées' }), doc.kind === 'cv' ? photoBox() : null,
         el('div', { class: 'ot-row' }, f('Prénom', 'first', { max: 60, spell: false }), f('Nom', 'last', { max: 60, spell: false })),
-        doc.kind === 'cv' ? f('Titre sous le nom', 'title', { max: 120, placeholder: 'Ex. : Élève en Bac Pro MELEC · recherche stage PFMP' }) : null,
-        el('div', { class: 'ot-row' }, f('E-mail', 'email', { max: 120, type: 'email', spell: false }), f('Téléphone', 'phone', { max: 30, type: 'tel', spell: false, inputmode: 'tel' })),
-        f('Adresse', 'address', { max: 160, placeholder: 'N° et rue (facultatif sur un CV)' }),
-        el('div', { class: 'ot-row' }, f('Code postal et ville', 'city', { max: 80 }), doc.kind === 'cv' ? f('Âge ou date de naissance (facultatif)', 'birth', { max: 40 }) : null),
+        doc.kind === 'cv' ? f('Titre sous le nom', 'title', { max: 120, area: true, rows: 1, oneLine: true, cls: 'ot-grow', placeholder: 'Ex. : Élève en Bac Pro MELEC · recherche stage PFMP' }) : null,
+        f('E-mail', 'email', { max: 120, type: 'email', spell: false }),
+        el('div', { class: 'ot-row' }, f('Téléphone', 'phone', { max: 30, type: 'tel', spell: false, inputmode: 'tel' }), doc.kind === 'cv' ? f('Date de naissance', 'birth', { max: 40, placeholder: 'Facultatif' }) : null),
+        f('Adresse', 'address', { max: 160, area: true, rows: 2, cls: 'ot-adr', placeholder: 'N° et rue (facultatif sur un CV)', hint: 'Entrée pour passer à la ligne : la ligne est reprise telle quelle sur le CV et la lettre.' }),
+        f('Code postal et ville', 'city', { max: 80 }),
         doc.kind === 'cv' ? f('Site ou profil en ligne (facultatif)', 'web', { max: 160, spell: false, placeholder: 'https://…' }) : null);
     }
     function score() {
@@ -435,13 +443,13 @@
       const p = data.person, rc = data.recipient;
       const who = el('div', { class: 'ot-group' }, el('h3', { text: 'Mes coordonnées' }), cvPicker('Reprendre les coordonnées d’un CV', 'person'),
         el('div', { class: 'ot-row' }, field('Prénom', p.first, v => set(d => { d.person.first = v; }), { max: 60, spell: false }), field('Nom', p.last, v => set(d => { d.person.last = v; }), { max: 60, spell: false })),
-        field('Adresse', p.address, v => set(d => { d.person.address = v; }), { max: 160 }),
+        field('Adresse', p.address, v => set(d => { d.person.address = v; }), { max: 160, area: true, rows: 2, cls: 'ot-adr', hint: 'Entrée pour passer à la ligne : la ligne est reprise telle quelle sur le CV et la lettre.' }),
         el('div', { class: 'ot-row' }, field('Code postal et ville', p.city, v => set(d => { d.person.city = v; }), { max: 80 }), field('Téléphone', p.phone, v => set(d => { d.person.phone = v; }), { max: 30, type: 'tel', spell: false })),
         field('E-mail', p.email, v => set(d => { d.person.email = v; }), { max: 120, type: 'email', spell: false }));
       const to = el('div', { class: 'ot-group' }, el('h3', { text: 'Destinataire, lieu, date et objet' }),
         field('Entreprise', rc.company, v => set(d => { d.recipient.company = v; }), { max: 120 }),
         el('div', { class: 'ot-row' }, field('Service', rc.service, v => set(d => { d.recipient.service = v; }), { max: 120, placeholder: 'Ex. : Service recrutement' }), field('À l’attention de', rc.contact, v => set(d => { d.recipient.contact = v; }), { max: 120, placeholder: 'Ex. : Madame Durand' })),
-        field('Adresse', rc.address, v => set(d => { d.recipient.address = v; }), { max: 160 }), field('Code postal et ville', rc.city, v => set(d => { d.recipient.city = v; }), { max: 80 }),
+        field('Adresse', rc.address, v => set(d => { d.recipient.address = v; }), { max: 160, area: true, rows: 2, cls: 'ot-adr' }), field('Code postal et ville', rc.city, v => set(d => { d.recipient.city = v; }), { max: 80 }),
         el('div', { class: 'ot-row' }, field('Fait à', data.place, v => set(d => { d.place = v; }), { max: 60, placeholder: 'Votre ville' }), field('Date', data.date, v => set(d => { d.date = v; }), { max: 40, placeholder: 'Vide = date du jour' })),
         field('Objet', data.object, v => set(d => { d.object = v; }), { max: 200, placeholder: R.LETTER_TYPES[data.type].object }),
         field('Référence de l’offre', data.ref, v => set(d => { d.ref = v; }), { max: 80, placeholder: 'Ex. : n° 48213 (si annonce)', spell: false }));

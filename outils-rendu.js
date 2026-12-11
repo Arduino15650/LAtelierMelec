@@ -48,7 +48,7 @@
     { id: 'electro', name: 'Électro', level: 'Créatif', ats: false, accent: '#0891b2', ink: '#0e7490', side: '#0f172a', sideInk: '#e2e8f0', head: 'jetbrains', body: 'roboto', title: 'code', caps: false, photo: 'rounded', desc: 'Bleu nuit et cyan, titres techniques : esprit électronique et réseaux.' },
     { id: 'minuit', name: 'Minuit', level: 'Créatif', ats: false, accent: '#8b5cf6', ink: '#5b21b6', side: '#111827', sideInk: '#f3f4f6', head: 'poppins', body: 'poppins', title: 'pill', caps: false, photo: 'round', desc: 'Colonne nuit et violet lumineux : original et moderne.' },
     { id: 'pastel', name: 'Pastel', level: 'Simple', ats: true, accent: '#3d7ea6', side: '#f4f8fb', sideInk: '#2a5470', head: 'opensans', body: 'opensans', title: 'rule', caps: false, photo: 'round', desc: 'Bleu doux et fond très clair : simple, lisible et agréable.' },
-    { id: 'graphite', name: 'Graphite', level: 'Créatif', ats: false, accent: '#ef8354', side: '#2b2d42', sideInk: '#edf2f4', head: 'bigshoulders', body: 'archivo', title: 'bar', caps: true, photo: 'round', desc: 'Colonne anthracite et corail, très graphique.' }
+    { id: 'graphite', name: 'Graphite', level: 'Créatif', ats: false, accent: '#ef8354', ink: '#b84a22', side: '#2b2d42', sideInk: '#edf2f4', head: 'bigshoulders', body: 'archivo', title: 'bar', caps: true, photo: 'round', desc: 'Colonne anthracite et corail, très graphique.' }
   ];
   const THEME_LEVELS = ['Simple', 'Moderne', 'Professionnel', 'Créatif'];
   const ACCENTS = [['', 'Couleur du thème'], ['#e07a10', 'Orange'], ['#f2b705', 'Jaune'], ['#d62839', 'Rouge'], ['#c2562b', 'Terre cuite'], ['#8c1c3a', 'Bordeaux'], ['#db2777', 'Framboise'], ['#7b2cbf', 'Violet'],
@@ -427,9 +427,16 @@
     }
     return out;
   }
+  // Adresse : une ligne par retour à la ligne saisi par l'élève (lignes vides ignorées).
+  const textLines = text => String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const withBreaks = list => list.flatMap((l, i) => i ? [document.createElement('br'), l] : [l]);
+  function addressLines(p) {
+    const adr = textLines(p.address);
+    return adr.length > 1 ? [...adr, ...textLines(p.city)] : [[adr[0], p.city?.trim()].filter(Boolean).join(', ')].filter(Boolean);
+  }
   function contactLines(p, withIcons = true) {
-    const rows = [['mail', p.email], ['phone', p.phone], ['pin', [p.address, p.city].filter(Boolean).join(', ')], ['cake', p.birth], ['link', p.web]];
-    return rows.filter(([, v]) => v && v.trim()).map(([k, v]) => h('div', 'od-contact', withIcons ? icon(k) : null, h('span', 'od-contact-t', v)));
+    const rows = [['mail', p.email], ['phone', p.phone], ['pin', addressLines(p)], ['cake', p.birth], ['link', p.web]];
+    return rows.filter(([, v]) => Array.isArray(v) ? v.length : v && v.trim()).map(([k, v]) => h('div', 'od-contact' + (Array.isArray(v) && v.length > 1 ? ' od-contact-multi' : ''), withIcons ? icon(k) : null, h('span', 'od-contact-t', Array.isArray(v) ? withBreaks(v) : v)));
   }
   function photoNode(d, shape) {
     if (!d.photo || shape === 'none') return null;
@@ -601,8 +608,8 @@
     applyVars(page, d, r);
     page.style.setProperty('--k', String(options.scale || 1));
     const p = d.person, rc = d.recipient, show = d.show, L = d.layout;
-    const sender = () => h('div', 'od-sender od-keep', h('strong', 'od-sender-n', [p.first, p.last].filter(Boolean).join(' ')), p.address ? h('div', '', p.address) : null, p.city ? h('div', '', p.city) : null, p.phone ? h('div', '', p.phone) : null, p.email ? h('div', '', p.email) : null);
-    const recipient = () => show.destinataire && (rc.company || rc.contact || rc.address) ? h('div', 'od-recipient od-keep', rc.company ? h('strong', '', rc.company) : null, rc.service ? h('div', '', rc.service) : null, rc.contact ? h('div', '', rc.contact) : null, rc.address ? h('div', '', rc.address) : null, rc.city ? h('div', '', rc.city) : null) : null;
+    const sender = () => h('div', 'od-sender od-keep', h('strong', 'od-sender-n', [p.first, p.last].filter(Boolean).join(' ')), textLines(p.address).map(l => h('div', '', l)), p.city ? h('div', '', p.city) : null, p.phone ? h('div', '', p.phone) : null, p.email ? h('div', '', p.email) : null);
+    const recipient = () => show.destinataire && (rc.company || rc.contact || rc.address) ? h('div', 'od-recipient od-keep', rc.company ? h('strong', '', rc.company) : null, rc.service ? h('div', '', rc.service) : null, rc.contact ? h('div', '', rc.contact) : null, textLines(rc.address).map(l => h('div', '', l)), rc.city ? h('div', '', rc.city) : null) : null;
     const t = tr(d);
     const date = () => show.date ? h('div', 'od-date od-keep', d.lang === 'fr' ? (d.place ? d.place + ', le ' : 'Le ') + longDate(d.date) : (d.place ? d.place + ', ' : '') + longDate(d.date, t.date)) : null;
     const object = () => show.objet && d.object ? h('div', 'od-object od-keep', h('strong', '', t.object), d.object) : null;
