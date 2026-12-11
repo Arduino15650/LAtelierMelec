@@ -84,8 +84,23 @@ async function main() {
     }
     writeFileSync(join(out, page), html);
   }
-  // Le cache hors ligne change de nom à chaque publication qui modifie un fichier assemblé.
-  const release = fingerprint(created.map(item => item.file).join('|'));
+  // Version publiée = empreinte de TOUS les fichiers publiés (pages, styles, scripts, images) :
+  // le moindre changement (texte, fond d'écran…) renomme le cache hors ligne et signale la nouvelle
+  // version aux pages restées ouvertes (nouvelle-version.js lit version.json).
+  const all = [];
+  const walk = dir => { for (const entry of readdirSync(dir, {withFileTypes: true})) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) walk(path); else if (!/(^|[\\/])(service-worker\.js|version\.json)$/.test(path)) all.push(path);
+  } };
+  walk(out);
+  const release = fingerprint(all.sort().map(path => path.slice(out.length) + ':' + fingerprint(readFileSync(path))).join('|'));
+  for (const page of pages) {
+    const path = join(out, page), html = readFileSync(path, 'utf8');
+    const stamped = html.replace('<meta name="melec-version" content="dev">', `<meta name="melec-version" content="${release}">`);
+    if (stamped === html) throw new Error(`${page} : balise melec-version introuvable`);
+    writeFileSync(path, stamped);
+  }
+  writeFileSync(join(out, 'version.json'), JSON.stringify({version: release}) + '\n');
   const worker = readFileSync(join(root, 'service-worker.js'), 'utf8');
   const named = worker.replace(/const CACHE_NAME = '[^']*';/, `const CACHE_NAME = 'bac-pro-melec-${release}';`);
   if (named === worker) throw new Error('Nom du cache introuvable dans service-worker.js');

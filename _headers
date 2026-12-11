@@ -10,6 +10,10 @@
 /service-worker.js
   Cache-Control: no-cache
 
+# Version publiée, lue par les pages restées ouvertes : jamais en cache.
+/version.json
+  Cache-Control: no-store
+
 # Fichiers assemblés à la publication : leur nom contient l'empreinte de leur contenu,
 # ils peuvent donc rester un an en cache (un nouveau contenu porte un nouveau nom).
 /index-*

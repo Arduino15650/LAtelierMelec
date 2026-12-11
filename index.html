@@ -5,6 +5,7 @@
      est refusé et la connexion échouait. On garde alors la session en mémoire (perdue en fermant la page). */
   (function(){['sessionStorage','localStorage'].forEach(function(n){try{var s=window[n],k='__melec_test';s.setItem(k,'1');s.removeItem(k)}catch(e){try{var m={};Object.defineProperty(window,n,{configurable:true,value:{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}})}catch(e2){}}})})();</script>
 <meta charset="utf-8">
+<meta name="melec-version" content="dev">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="L’Atelier MELEC">
 <meta name="copyright" content="© L’Atelier MELEC. Tous droits réservés.">
@@ -401,7 +402,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
 <link rel="stylesheet" href="regles-communes.css?v=20261210-pastilles">
   <link rel="stylesheet" href="disjoncteurs.css?v=20261208">
   <link rel="stylesheet" href="pied-melec.css?v=20261210-pastilles">
-  <link rel="stylesheet" href="style-reseau.css?v=20261211-tel">
+  <link rel="stylesheet" href="style-reseau.css?v=20261211-maj">
   <link rel="stylesheet" href="texte-espace.css?v=20261211-ref">
 
 </head>
@@ -790,5 +791,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 </script>
 <script src="coupures.js?v=20261209j"></script>
+<script src="nouvelle-version.js?v=20261211"></script>
 </body>
 </html>
