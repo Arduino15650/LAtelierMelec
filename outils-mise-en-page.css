@@ -9,6 +9,9 @@
   font-family:var(--ff-b);font-size:calc(12.4px*var(--k));line-height:1.42;text-align:left;overflow:hidden;
   -webkit-font-smoothing:antialiased;letter-spacing:0;word-spacing:0;font-kerning:none;font-variant-ligatures:none;text-rendering:optimizeSpeed;text-transform:none;font-style:normal;white-space:normal;text-indent:0;font-weight:400}
 .od-page *{box-sizing:border-box;margin:0;padding:0;font-family:inherit;color:inherit;letter-spacing:inherit}
+/* Le site force la couleur de remplissage du texte (-webkit-text-fill-color, héritée à travers la zone isolée) :
+   sans cette ligne, les textes clairs de la colonne foncée du CV s'affichaient en noir, donc invisibles. */
+.od-page,.od-page *{-webkit-text-fill-color:currentcolor;text-shadow:none}
 .od-page h1,.od-page h2,.od-name,.od-h{font-family:var(--ff-h)}
 .od-page strong,.od-page b{font-weight:700}
 .od-p,.od-lp{margin:0 0 calc(3px*var(--k))}
