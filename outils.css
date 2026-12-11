@@ -266,7 +266,7 @@ html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.port
 html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane button.ot-swatch[aria-pressed="true"] { outline: 3px solid var(--eb-encre, #1b1b1b) !important; outline-offset: 2px !important; }
 html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-item-tools { background: transparent !important; background-image: none !important; border: 0 !important; padding: 0 !important; }
 /* Champs côte à côte : une seule colonne dès que le libellé ne tient plus (« Âge ou date de naissance (facultatif) »). */
-html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)) !important; }
+html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)) !important; }
 /* En-tête de rubrique sur petit téléphone : le nom passe à la ligne, les flèches restent dans le cadre. */
 html:not(#oc-a):not(#oc-b):not(#oc-c):not(#oc-d):not(#oc-e):not(#oc-f) body.portal-page #studentDashboard #studentToolsPane .ot-sec-head .ot-sec-name { min-width: 0 !important; flex: 1 1 0 !important; border-radius: 12px !important; overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; line-height: 1.25 !important; }
 @media (max-width: 440px) {
