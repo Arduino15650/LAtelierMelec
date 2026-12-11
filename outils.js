@@ -1300,7 +1300,9 @@
       const classFilter = context.classId ? '&class_id=eq.' + encodeURIComponent(context.classId) : '';
       students = await api.rest('student_profiles?select=user_id,last_name,first_name,class_id' + classFilter + '&order=last_name.asc,first_name.asc');
       const ids = students.map(s => s.user_id);
-      docs = !ids.length ? [] : await api.rest(TABLE + '?select=' + LIST_FIELDS + '&student_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=updated_at.desc');
+      const docsOf = fields => api.rest(TABLE + '?select=' + fields + '&student_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=updated_at.desc');
+      // Colonne du masquage absente (base pas encore à jour) : la liste reste utilisable, sans masquage.
+      docs = !ids.length ? [] : await docsOf(LIST_FIELDS + ',teacher_hidden_at').catch(error => { if (/teacher_hidden_at|42703/.test(error.message)) return docsOf(LIST_FIELDS); throw error; });
     } catch (error) {
       if (live()) fill(host, el('div', { class: 'teach-card' }, el('p', { text: 'CV et lettres indisponibles : ' + error.message })));
       return;
@@ -1309,11 +1311,21 @@
     const byId = new Map(students.map(s => [s.user_id, s]));
     const name = s => s ? s.last_name + ' ' + s.first_name : 'Élève inconnu';
     const className = id => context.classes?.find(c => c.id === id)?.name || '';
-    const shown = docs.filter(d => filter === 'all' || d.review_status === filter);
-    const counts = docs.reduce((acc, d) => { acc[d.review_status] = (acc[d.review_status] || 0) + 1; return acc; }, {});
+    // Documents masqués par l'enseignant (« nettoyer » sa liste) : ils restent intacts chez l'élève.
+    const hiddenDocs = docs.filter(d => d.teacher_hidden_at), visible = docs.filter(d => !d.teacher_hidden_at);
+    const shown = filter === 'hidden' ? hiddenDocs : visible.filter(d => filter === 'all' || d.review_status === filter);
+    const counts = visible.reduce((acc, d) => { acc[d.review_status] = (acc[d.review_status] || 0) + 1; return acc; }, {});
+    async function setHidden(rows, on) {
+      if (!rows.length) return;
+      try {
+        await api.rest(TABLE + '?id=in.(' + rows.map(r => encodeURIComponent(r.id)).join(',') + ')', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ teacher_hidden_at: on ? new Date().toISOString() : null }) });
+        status(on ? (rows.length > 1 ? rows.length + ' documents masqués' : 'Document masqué') + ' de votre liste. Les élèves gardent leurs documents ; un document renvoyé pour relecture réapparaît.' : (rows.length > 1 ? rows.length + ' documents réaffichés.' : 'Document réaffiché.'));
+        renderTeacher(host, context);
+      } catch (error) { status(/teacher_hidden_at|PGRST204|42703/.test(error.message) ? 'Le masquage sera disponible dès l’activation de sa colonne dans la base.' : error.message, true); }
+    }
     const viewer = el('div', { class: 'ot-teacher-viewer' });
-    const filters = el('div', { class: 'ot-doc-actions' }, [['submitted', 'À relire'], ['changes', 'À corriger'], ['approved', 'Validés'], ['draft', 'Brouillons'], ['all', 'Tous']].map(([value, label]) =>
-      el('button', { type: 'button', class: filter === value ? '' : 'subtle', 'aria-pressed': String(filter === value), text: label + ' (' + (value === 'all' ? docs.length : counts[value] || 0) + ')', onclick: () => { host.dataset.outilsFilter = value; renderTeacher(host, context); } })));
+    const filters = el('div', { class: 'ot-doc-actions' }, [['submitted', 'À relire'], ['changes', 'À corriger'], ['approved', 'Validés'], ['draft', 'Brouillons'], ['all', 'Tous'], ['hidden', 'Masqués']].map(([value, label]) =>
+      el('button', { type: 'button', class: filter === value ? '' : 'subtle', 'aria-pressed': String(filter === value), text: label + ' (' + (value === 'all' ? visible.length : value === 'hidden' ? hiddenDocs.length : counts[value] || 0) + ')', onclick: () => { host.dataset.outilsFilter = value; renderTeacher(host, context); } })));
     const table = el('div', { class: 'devis-table-wrap' }, el('table', { class: 'devis-table devis-teacher-table' },
       el('thead', {}, el('tr', {}, ['Élève', 'Document', 'Type', 'Modifié le', 'État', ''].map(text => el('th', { text })))),
       el('tbody', {}, shown.length ? shown.map(row => {
@@ -1322,7 +1334,8 @@
           el('td', {}, el('strong', { text: name(s) }), s?.class_id && !context.classId ? el('div', { class: 'devis-hint', text: className(s.class_id) }) : null),
           el('td', { text: row.title || '—' }), el('td', { text: KIND[row.kind] }), el('td', { text: dateFr.format(new Date(row.updated_at)) }),
           el('td', {}, statusChip(row.review_status)),
-          el('td', {}, el('button', { type: 'button', class: 'subtle', text: 'Ouvrir', onclick: () => openDoc(row, s) })));
+          el('td', {}, el('div', { class: 'ot-row-actions' }, el('button', { type: 'button', class: 'subtle', text: 'Ouvrir', onclick: () => openDoc(row, s) }),
+            el('button', { type: 'button', class: 'subtle', text: row.teacher_hidden_at ? 'Réafficher' : 'Masquer', title: row.teacher_hidden_at ? 'Remettre ce document dans votre liste' : 'Retirer de votre liste (le document de l’élève reste intact)', onclick: () => setHidden([row], !row.teacher_hidden_at) }))));
       }) : el('tr', {}, el('td', { colspan: 6, text: 'Aucun document dans cette catégorie.' })))));
     async function openDoc(summary, student) {
       fill(viewer, el('p', { text: 'Ouverture…' }));
@@ -1362,12 +1375,18 @@
         viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (error) { fill(viewer, el('p', { text: 'Document indisponible : ' + error.message })); }
     }
+    const label = { submitted: 'à relire', changes: 'à corriger', approved: 'validés', draft: 'brouillons', all: '' }[filter];
+    const cleanBar = !shown.length ? null : filter === 'hidden'
+      ? el('div', { class: 'ot-clean-bar' }, el('button', { type: 'button', class: 'subtle', text: 'Tout réafficher (' + shown.length + ')', onclick: () => setHidden(shown, false) }))
+      : el('div', { class: 'ot-clean-bar' }, el('button', { type: 'button', class: 'subtle', text: '🧹 Nettoyer : masquer ces ' + shown.length + ' document' + (shown.length > 1 ? 's' : '') + (label ? ' ' + label : ''), onclick: () => {
+          if (confirm('Masquer ' + shown.length + ' document' + (shown.length > 1 ? 's' : '') + ' de votre liste ? Les élèves gardent leurs CV et lettres. Vous pourrez les réafficher depuis « Masqués ».')) setHidden(shown, true);
+        } }), el('span', { class: 'teach-help', text: 'Seule votre liste change : les documents des élèves restent intacts.' }));
     const modelsBox = el('div', { class: 'teach-card ot-teacher ot-models' });
     teacherModels(modelsBox, viewer, status);
     fill(host, el('div', { class: 'teach-card ot-teacher' },
       el('div', { class: 'devis-toolbar' }, el('h2', { text: 'CV et lettres de motivation' }), el('button', { type: 'button', class: 'subtle', text: '↻ Actualiser', onclick: () => renderTeacher(host, context) })),
-      el('p', { class: 'teach-help', text: (context.classId ? 'Classe ' + className(context.classId) + ' · ' : 'Toutes les classes · ') + docs.length + ' document(s). Les élèves envoient leurs CV et lettres pour relecture : répondez par un commentaire, « À corriger » ou « Valider ».' }),
-      filters, table), modelsBox, viewer);
+      el('p', { class: 'teach-help', text: (context.classId ? 'Classe ' + className(context.classId) + ' · ' : 'Toutes les classes · ') + visible.length + ' document(s)' + (hiddenDocs.length ? ' (+ ' + hiddenDocs.length + ' masqué' + (hiddenDocs.length > 1 ? 's' : '') + ')' : '') + '. Les élèves envoient leurs CV et lettres pour relecture : répondez par un commentaire, « À corriger » ou « Valider ».' }),
+      filters, cleanBar, table), modelsBox, viewer);
   }
 
   // Document du site rempli avec ce qu'a lu outils-import.js (élève : import ; enseignant : modèle depuis un fichier).
