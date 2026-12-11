@@ -1,8 +1,9 @@
 // Bouton « Retour » en haut de page, commun aux espaces enseignant et élève.
 //
 // Règles :
-//  - il ramène à la page ou à l'étape précédente, jusqu'à l'accueil de l'espace, jamais à l'accueil du site ;
-//  - il apparaît dès qu'on a quitté l'accueil de l'espace (capsule, menu ou lien) et disparaît sur cet accueil ;
+//  - il ramène à la page ou à l'étape précédente, jamais à l'accueil du site ;
+//  - il apparaît dès qu'une étape précédente existe, y compris sur l'accueil de l'espace atteint par le logo,
+//    le titre ou la pastille « Accueil » : il ramène alors à la page quittée ;
 //  - revenir soi-même à la page d'origine (lien « Annuler », « ← Retour à… ») consomme l'étape.
 // Enseignant : bouton « ← Retour » de la barre haute. Élève : même bouton, dans l'en-tête.
 // Les autres modules alimentent l'historique avec window.MelecRetour (push / arrived / reset).
@@ -83,7 +84,7 @@
 
   if (teacher) {
     // Chaque changement de page (capsule, menu, lien interne) mémorise la page quittée, accueil enseignant compris.
-    // Revenir sur l'accueil enseignant (titre, pastille Accueil, retour) vide l'historique : le bouton y est masqué.
+    // Revenir sur l'accueil enseignant (logo, titre, pastille Accueil) garde l'historique : « Retour » ramène à la page quittée.
     // Le bouton ne quitte jamais l'espace : il ne ramène pas à l'accueil du site.
     window.addEventListener('melec-reset-selection', () => api.reset());
     let editorOpen = false;
@@ -98,7 +99,7 @@
       window.show = function (name) {
         const from = current();
         const before = location.href;
-        if (name === 'home') api.reset();
+        if (name === 'home') { if (!restoring && from !== 'home' && from !== 'editor') api.push(from, () => window.show(from)); }
         else if (!restoring && name !== from && !api.arrived(name) && from !== 'editor') api.push(from, () => window.show(from));
         editorOpen = false;
         shown = name;
@@ -117,8 +118,7 @@
         // L'adresse a déjà changé : l'étape du bouton « Retour » qui menait ici est consommée ;
         // en allant vers l'avant (bouton « suivant »), la rubrique quittée devient l'étape précédente.
         const from = shown;
-        if (name === 'home') api.reset();
-        else if (!api.arrived(name) && from !== name) api.push(from, () => window.show(from));
+        if (!api.arrived(name) && from !== name) api.push(from, () => window.show(from));
         fromBrowser = true;
         try { window.show(name); } finally { fromBrowser = false; }
       });
