@@ -23,6 +23,9 @@
 .od-contact-t{min-width:0;overflow-wrap: break-word}
 .od-contacts-line{display:flex;flex-wrap:wrap;gap:calc(2px*var(--k)) calc(16px*var(--k))}
 .od-contacts-line .od-contact{margin:0}
+/* Adresse sur plusieurs lignes : l'icône reste en face de la première ligne. */
+.od-contact-multi{align-items:flex-start}
+.od-contact-multi .od-ico{margin-top:calc(2px*var(--k))}
 .od-center{text-align:center;justify-content:center}
 .od-namebox{margin:0 0 calc(16px*var(--k))}
 .od-name{font-size:calc(32px*var(--k)*var(--name-k,1));line-height:1.22;font-weight:700;color:var(--a-ink);overflow-wrap: break-word}

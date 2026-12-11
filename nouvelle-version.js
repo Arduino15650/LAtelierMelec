@@ -25,9 +25,16 @@
     bandeau.className = 'melec-maj';
     bandeau.setAttribute('role', 'status');
     bandeau.innerHTML = '<span>Le site a été mis à jour.</span>' +
-      '<button type="button">Afficher la nouvelle version</button>';
+      '<button type="button">Afficher la nouvelle version</button>' +
+      '<button type="button" class="melec-maj-plus-tard" aria-label="Fermer : afficher la nouvelle version plus tard">Plus tard</button>';
     bandeau.querySelector('button').addEventListener('click', function () { location.reload(); });
+    // Le bandeau ne cache plus le bas du formulaire : la page gagne sa hauteur en bas, et « Plus tard » le ferme.
+    bandeau.querySelector('.melec-maj-plus-tard').addEventListener('click', function () {
+      bandeau.remove(); document.documentElement.style.removeProperty('--melec-maj-h'); document.body.classList.remove('melec-maj-ouvert');
+    });
     document.body.appendChild(bandeau);
+    document.documentElement.style.setProperty('--melec-maj-h', (bandeau.offsetHeight + 32) + 'px');
+    document.body.classList.add('melec-maj-ouvert');
   }
   function verifier(force) {
     var maintenant = Date.now();
