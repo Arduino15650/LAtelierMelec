@@ -5,6 +5,7 @@
      est refusé et la connexion échouait. On garde alors la session en mémoire (perdue en fermant la page). */
   (function(){['sessionStorage','localStorage'].forEach(function(n){try{var s=window[n],k='__melec_test';s.setItem(k,'1');s.removeItem(k)}catch(e){try{var m={};Object.defineProperty(window,n,{configurable:true,value:{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}})}catch(e2){}}})})();</script>
   <meta charset="utf-8">
+<meta name="melec-version" content="dev">
   <link rel="icon" href="icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="Espace élève de L&#39;Atelier MELEC : cours, TD, TP, référentiel et résultats du Bac Pro MELEC.">
   <meta name="theme-color" content="#071b34"><meta name="author" content="L’Atelier MELEC">
@@ -80,7 +81,7 @@
   <link rel="stylesheet" href="regles-communes.css?v=20261210-pastilles">
   <link rel="stylesheet" href="pied-melec.css?v=20261210-pastilles">
   <link rel="stylesheet" href="eleve-b.css?v=20261210-retour">
-  <link rel="stylesheet" href="style-reseau.css?v=20261211-tel">
+  <link rel="stylesheet" href="style-reseau.css?v=20261211-maj">
   <link rel="stylesheet" href="texte-espace.css?v=20261211-ref">
 </head>
 <body class="portal-page">
@@ -171,6 +172,7 @@ var o=new MutationObserver(sync);o.observe(auth,{attributes:true,attributeFilter
     }
   </script>
 <script src="coupures.js?v=20261209j"></script>
+<script src="nouvelle-version.js?v=20261211"></script>
 </body>
 </html>
 
