@@ -845,10 +845,10 @@
         el('div', { class: 'ot-docs-head' }, el('h3', {}, title, el('span', { class: 'ot-count', text: String(rows.length) })), el('div', { class: 'ot-doc-actions' }, buttons)),
         rows.length ? el('div', { class: 'ot-doc-list' }, rows.map(docRow)) : emptyBox);
       const docsBox = el('div', { class: 'ot-docs' },
-        column('otCvList', 'Mes CV', cvs, [el('button', { type: 'button', class: 'subtle', text: '＋ Depuis un exemple', onclick: () => showLibrary('examples') }), el('button', { type: 'button', class: 'subtle', text: '＋ CV vierge', onclick: () => createDoc('cv') })],
-          empty('Aucun CV pour l’instant. Partez d’un des ' + (EX?.EXAMPLES.length || 0) + ' exemples : vous n’aurez plus qu’à remplacer les informations par les vôtres.', el('button', { type: 'button', class: 'portal-button', text: 'Choisir un exemple', onclick: () => showLibrary('examples') }))),
-        column('otLmList', 'Mes lettres de motivation', lms, [el('button', { type: 'button', class: 'subtle', text: '＋ Nouvelle lettre', onclick: () => createDoc('lm') }), el('button', { type: 'button', class: 'subtle', text: '＋ Depuis un exemple', onclick: () => showLibrary('letters') })],
-          empty('Aucune lettre pour l’instant. Elle reprendra vos coordonnées et les couleurs de votre CV.', el('button', { type: 'button', class: 'portal-button', text: 'Écrire une lettre', onclick: () => createDoc('lm') }))));
+        column('otCvList', 'Mes CV', cvs, [el('button', { type: 'button', class: 'subtle', text: '＋ Depuis un exemple', onclick: () => showLibrary('examples') }), el('button', { type: 'button', class: 'subtle', text: '＋ CV vierge', onclick: () => createDoc('cv') }), el('button', { type: 'button', class: 'subtle', text: '⤒ Importer mon CV', title: 'Reprendre un CV existant (PDF ou Word)', onclick: () => importDoc('cv') })],
+          empty('Aucun CV pour l’instant. Partez d’un des ' + (EX?.EXAMPLES.length || 0) + ' exemples : vous n’aurez plus qu’à remplacer les informations par les vôtres.', el('button', { type: 'button', class: 'portal-button', text: 'Choisir un exemple', onclick: () => showLibrary('examples') }), el('button', { type: 'button', class: 'subtle', text: 'J’ai déjà un CV (PDF, Word)', onclick: () => importDoc('cv') }))),
+        column('otLmList', 'Mes lettres de motivation', lms, [el('button', { type: 'button', class: 'subtle', text: '＋ Nouvelle lettre', onclick: () => createDoc('lm') }), el('button', { type: 'button', class: 'subtle', text: '＋ Depuis un exemple', onclick: () => showLibrary('letters') }), el('button', { type: 'button', class: 'subtle', text: '⤒ Importer ma lettre', title: 'Reprendre une lettre existante (PDF ou Word)', onclick: () => importDoc('lm') })],
+          empty('Aucune lettre pour l’instant. Elle reprendra vos coordonnées et les couleurs de votre CV.', el('button', { type: 'button', class: 'portal-button', text: 'Écrire une lettre', onclick: () => createDoc('lm') }), el('button', { type: 'button', class: 'subtle', text: 'J’ai déjà une lettre (PDF, Word)', onclick: () => importDoc('lm') }))));
       const steps = el('section', { class: 'ot-guide' }, el('h3', { text: 'Le parcours en 4 étapes' }), el('ol', { class: 'ot-steps' },
         [['Je remplis mes informations', 'Identité, photo, formation, PFMP, compétences, langues, permis, loisirs.'],
           ['Je choisis un modèle', 'Un exemple ou un modèle de la bibliothèque ; je change l’organisation et les couleurs quand je veux.'],
@@ -1082,6 +1082,117 @@
     async function duplicate(row) {
       try { const full = await loadDoc(row.id); if (!full) return; await createDoc(full.kind, full.data, 'Copie de ' + (full.title || KIND[full.kind])); notify('Copie créée : adaptez-la à la nouvelle candidature.'); }
       catch (error) { notify('Copie impossible : ' + error.message); }
+    }
+    // Import d'un CV ou d'une lettre existants (PDF ou Word) : lecture dans le navigateur, puis choix de la présentation.
+    function importDoc(kind) {
+      const input = el('input', { type: 'file', accept: '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document', hidden: true });
+      input.addEventListener('change', async () => {
+        const file = input.files[0];
+        input.remove();
+        if (!file) return;
+        const IMP = window.MelecOutilsImport;
+        notify('Lecture de « ' + file.name + ' »…');
+        try {
+          if (!IMP) throw new Error('module d’import absent, rechargez la page.');
+          const res = await IMP.readFile(file, kind);
+          await showImport(kind, res.data, file.name.replace(/\.[^.]+$/, ''));
+        } catch (error) { notify('Import impossible : ' + error.message); }
+      });
+      document.body.append(input);
+      input.click();
+    }
+    const LAYOUT_KEYS = ['layout', 'photoShape', 'levelStyle', 'density', 'photoSize', 'photoBorder', 'fit'];
+    function importedData(kind, found, who) {
+      const d = kind === 'cv' ? R.newCv(who) : R.newLetter(who);
+      const p = found.person || {};
+      for (const k of Object.keys(d.person)) if (p[k]) d.person[k] = p[k];
+      if (!d.person.email) d.person.email = who.email || '';
+      if (kind === 'cv') {
+        for (const [id, part] of Object.entries(found.sections || {})) if (d.sections[id]) Object.assign(d.sections[id], part, { on: true });
+      } else {
+        for (const k of ['company', 'contact', 'service', 'address', 'city', 'country']) if (found.recipient?.[k]) d.recipient[k] = found.recipient[k];
+        for (const k of ['place', 'date', 'object', 'ref', 'ps', 'pj']) if (found[k]) d[k] = found[k];
+        for (const [id, text] of Object.entries(found.blocks || {})) if (d.blocks[id]) { d.blocks[id].text = text; d.blocks[id].on = true; }
+        d.show.objet = Boolean(found.object) || d.show.objet; d.show.ref = Boolean(found.ref); d.show.ps = Boolean(found.ps);
+      }
+      return R.clean(kind, d);
+    }
+    function importSummary(kind, found, d) {
+      const rows = [];
+      const name = [d.person.first, d.person.last].filter(Boolean).join(' ');
+      rows.push([Boolean(found.person?.first || found.person?.last), 'Nom : ' + (name || 'à compléter')]);
+      rows.push([Boolean(found.person?.email || found.person?.phone), 'Coordonnées : ' + ([found.person?.email, [found.person?.phone, found.person?.city].filter(Boolean).join(' · ')].filter(Boolean).join('\n') || 'à compléter')]);
+      if (kind === 'cv') {
+        const count = (id, one, many) => { const s = found.sections?.[id]; const n = s ? (s.items || s.tags || s.levels || [s.text]).length : 0; rows.push([n > 0, n ? n + ' ' + (n > 1 ? many : one) : many[0].toUpperCase() + many.slice(1) + ' : rien trouvé, à compléter']); };
+        rows.push([Boolean(found.person?.title), 'Titre : ' + (found.person?.title || 'à compléter')]);
+        rows.push([Boolean(found.sections?.profil), found.sections?.profil ? 'Profil repris' : 'Profil : à écrire']);
+        count('experiences', 'expérience', 'expériences'); count('formation', 'formation', 'formations');
+        count('competences', 'compétence', 'compétences'); count('langues', 'langue', 'langues');
+        const others = ['habilitations', 'savoiretre', 'logiciels', 'permis', 'interets', 'projets', 'engagement', 'references', 'liens'].filter(id => found.sections?.[id]);
+        if (others.length) rows.push([true, 'Aussi : ' + others.map(id => R.CV_SECTIONS.find(x => x.id === id).label.toLowerCase()).join(', ')]);
+      } else {
+        rows.push([Boolean(found.recipient?.company || found.recipient?.contact), 'Destinataire : ' + ([found.recipient?.company, found.recipient?.contact].filter(Boolean).join(', ') || 'à compléter')]);
+        rows.push([Boolean(found.object), 'Objet : ' + (found.object || 'à compléter')]);
+        const n = Object.keys(found.blocks || {}).filter(id => !['appel', 'politesse'].includes(id)).length;
+        rows.push([n > 0, n ? n + ' paragraphe' + (n > 1 ? 's' : '') + ' repris' : 'Paragraphes : rien trouvé, à écrire']);
+        rows.push([Boolean(found.blocks?.politesse), found.blocks?.politesse ? 'Formule de politesse reprise' : 'Formule de politesse : à choisir']);
+      }
+      return el('ul', { class: 'ot-checklist', 'data-coupures': '' }, rows.map(([ok, text]) => el('li', { class: ok ? 'ok' : 'todo' }, el('span', { class: 'ot-check-mark', 'aria-hidden': 'true', text: ok ? '✓' : '!' }), el('span', { text }))));
+    }
+    async function showImport(kind, found, fileName) {
+      const ticket = await prepare();
+      const who = await whoAmI();
+      if (teacherModelsList === null) { try { teacherModelsList = await api.rest(MODELS_TABLE + '?select=id,kind,title,description,data,updated_at&published=is.true&order=updated_at.desc'); } catch { teacherModelsList = []; } }
+      const cvs = docs.filter(d => d.kind === 'cv');
+      const latest = cvs[0] ? await loadDoc(cvs[0].id).catch(() => null) : null;
+      if (ticket !== requestId) return;
+      const base = importedData(kind, found, who);
+      const pickStyle = (src, keys) => Object.fromEntries(keys.filter(k => k in src).map(k => [k, src[k]]));
+      // Présentations proposées : modèles de l'enseignant, style du CV actuel, puis un choix varié de la bibliothèque.
+      const choices = [];
+      for (const m of (teacherModelsList || []).filter(m => m.kind === kind)) {
+        const src = R.clean(kind, m.data);
+        choices.push([m.title || 'Modèle de l’enseignant', 'Modèle de l’enseignant', { ...pickStyle(src, [...R.STYLE_KEYS, ...LAYOUT_KEYS]), ...(kind === 'cv' ? { order: src.order } : {}) }]);
+      }
+      if (kind === 'cv') {
+        if (latest) choices.push(['Comme mon CV « ' + (latest.title || 'CV') + ' »', 'Mon style actuel', pickStyle(latest.data, [...R.STYLE_KEYS, ...LAYOUT_KEYS])]);
+        if (EX) {
+          const seen = new Set();
+          for (const l of R.LAYOUTS) {
+            const m = EX.MODELS.find(x => x.layout === l.id && !seen.has(x.cat) && x.cat === EX.MODEL_CATS[seen.size % EX.MODEL_CATS.length]) || EX.MODELS.find(x => x.layout === l.id);
+            if (!m) continue;
+            seen.add(m.cat); if (seen.size >= EX.MODEL_CATS.length) seen.clear();
+            choices.push([m.name, m.cat + (m.ats ? ' · ATS ✓' : ''), m.style]);
+            if (choices.length >= 10) break;
+          }
+        }
+      } else {
+        const look = latest ? pickStyle(latest.data, R.STYLE_KEYS) : {};
+        for (const l of R.LETTER_LAYOUTS) choices.push([l.name, latest ? 'Assortie à votre CV' : l.hint, { ...look, layout: l.id }]);
+      }
+      if (!choices.length) choices.push(['Présentation par défaut', '', {}]);
+      const grid = el('div', { class: 'ot-lib-grid' });
+      fill(content,
+        el('div', { class: 'ot-toolbar' }, el('button', { type: 'button', text: '← Mes outils', onclick: () => showHome() }), el('strong', { text: kind === 'cv' ? 'Importer mon CV' : 'Importer ma lettre' })),
+        el('div', { class: 'ot-group ot-import' }, el('h3', { text: 'Lu dans « ' + fileName + ' »' }), importSummary(kind, found, base),
+          el('p', { class: 'ot-help', text: 'La lecture automatique d’un fichier est approchée : une information peut être mal placée ou manquer. Après avoir choisi la présentation, relisez chaque rubrique et complétez au fur et à mesure.' })),
+        el('h3', { class: 'ot-import-h', text: 'Choisissez la présentation' }), grid);
+      notify('');
+      await PDF.loadFonts();
+      for (const [name, sub, style] of choices) {
+        if (ticket !== requestId) return;
+        const data = R.clean(kind, { ...JSON.parse(JSON.stringify(base)), ...style });
+        const slot = el('div', { class: 'ot-thumb' });
+        const info = el('div', { class: 'ot-lib-info' }, el('strong', { text: name }), sub ? el('small', { text: sub }) : null,
+          el('button', { type: 'button', class: 'portal-button', text: kind === 'cv' ? 'Créer mon CV ainsi' : 'Créer ma lettre ainsi', onclick: async () => {
+            if (!await createDoc(kind, data, (kind === 'cv' ? 'CV importé · ' : 'Lettre importée · ') + fileName)) return;
+            message.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            notify((kind === 'cv' ? 'CV importé.' : 'Lettre importée.') + ' Vérifiez chaque rubrique : la lecture automatique peut mal placer une information. Complétez ce qui manque, puis lancez le correcteur.');
+          } }));
+        info.querySelectorAll('strong, small').forEach(n => { n.setAttribute('data-coupures', ''); n.textContent = n.textContent.replace(/ · /g, '\u00a0· '); });
+        grid.append(el('div', { class: 'ot-lib-card' }, slot, info));
+        await thumb(slot, data, kind, 200);
+      }
     }
     // Copie traduite : le traducteur est créé dès le clic (le navigateur l'exige pour télécharger sa langue).
     async function translateCopy(row, lang, progress) {
