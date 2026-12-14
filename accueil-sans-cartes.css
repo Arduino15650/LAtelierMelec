@@ -1,0 +1,90 @@
+/* Accueil « sans cartes » (14/12/2026) : même style que les espaces enseignant et élève.
+   Plus de coffrets crème ni de cartes blanches : sections sur le fond vert, séparées par de simples filets ;
+   contours blancs 2 px sur capsules, boutons et champs ; encadrés légers 1 px ; effet électrique au survol ; barre de cuivre sous les titres. */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body { --as-txt: #e8f1ec; --as-sub: #b9d3cc; --as-line: rgba(232, 241, 236, .35); --as-blue: #62d6ff; }
+
+/* 1. Sections : plus de fond crème, d'ombre ni de bande hachurée */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer, #referentiel, #contact) > .wrap, html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau.reseau {
+  background: transparent !important; box-shadow: none !important; border-radius: 0 !important; color: var(--as-txt) !important;
+  border-top: 1px solid var(--as-line) !important; padding-top: 26px !important;
+}
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer, #referentiel, #contact) > .wrap::before, html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau.reseau::before, html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-bande { display: none !important; }
+
+/* 2. Textes clairs partout (les pastilles de couleur gardent leur fond) */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) :is(h2, h3, h4, h5, p, span, small, b, strong, label, li, div, a, dt, dd, em, td, th, output, legend, figcaption, i) { color: var(--as-txt) !important; -webkit-text-fill-color: currentColor !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) :is(.rs-sur, .eyebrow, .act-hint, .rs-source, small, .meta, .chelp) { color: var(--as-sub) !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) .sec-head h2 em, html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau h2 em { color: #ff9a3c !important; -webkit-text-fill-color: #ff9a3c !important; }
+
+/* 3. Filets : tous les traits noirs deviennent des filets clairs */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) *:not(svg *) { border-color: var(--as-line) !important; }
+
+/* 4. Barre de cuivre électrique sous chaque titre de section */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) :is(.sec-head, .rs-plan > .rs-entete) { position: relative !important; padding-bottom: 16px !important; margin-bottom: 18px !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) .sec-head::after {
+  content: "" !important; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent 0 40%, #fff3b0 48%, #fff 50%, #fff3b0 52%, transparent 60% 100%) 0 0/260px 100% repeat-x, linear-gradient(#d08a4a, #9c5a22) !important;
+  box-shadow: 0 0 8px rgba(255, 179, 0, .6); animation: as-cuivre 1.8s linear infinite;
+}
+@keyframes as-cuivre { to { background-position: 260px 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) .sec-head::after { animation: none !important; } }
+
+/* 5. Encadrés légers (1 px + effet électrique au survol) : chiffres du référentiel, cadran, note */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #referentiel .figures { background: transparent !important; border: 0 !important; gap: 10px !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #referentiel .figures > div, html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer .meter .face, html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer .meter :is(.lcd, [class*="lcd"], .note, .score) {
+  background: transparent !important; background-image: none !important; border: 1px solid var(--as-line) !important; border-radius: 10px !important; box-shadow: none !important;
+  transition: border-color .2s, box-shadow .2s;
+}
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #referentiel .figures > div:hover, html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer .meter .face:hover { border-color: var(--as-blue) !important; box-shadow: 0 0 0 1px var(--as-blue), 0 0 16px rgba(98, 214, 255, .45) !important; }
+
+/* 6. Champs : contour blanc 2 px, jaune au focus */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #contact :is(input, textarea, select) { background: rgba(4, 30, 27, .55) !important; color: var(--as-txt) !important; -webkit-text-fill-color: var(--as-txt) !important; border: 2px solid #e8f1ec !important; border-radius: 8px !important; box-shadow: none !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #contact :is(input, textarea)::placeholder { color: rgba(232, 241, 236, .55) !important; -webkit-text-fill-color: rgba(232, 241, 236, .55) !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #contact :is(input, textarea, select):focus { border-color: #ffd500 !important; outline: none !important; box-shadow: 0 0 0 3px rgba(255, 213, 0, .25) !important; }
+
+/* 7. Boutons et capsules : contour blanc 2 px, texte blanc ; survol = bleu + halo ; actif = jaune plein */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) :is(button, .tag, .act-pill, .btn, [type="submit"]):not(.rs-nom):not([role="radio"]):not([class*="lvl"]):not([class*="niv"]) {
+  background: transparent !important; background-image: none !important; color: var(--as-txt) !important; -webkit-text-fill-color: var(--as-txt) !important;
+  border: 2px solid #e8f1ec !important; border-radius: 999px !important; box-shadow: none !important; transition: border-color .2s, box-shadow .2s, background .2s;
+}
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) :is(button, .act-pill, [type="submit"]):is(:hover, :focus-visible) { border-color: var(--as-blue) !important; box-shadow: 0 0 0 1px var(--as-blue), 0 0 16px rgba(98, 214, 255, .5) !important; outline: none !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) :is(button, .act-pill):is(.on, .active, [aria-pressed="true"], [aria-selected="true"]) { background: #ffd500 !important; border-color: #ffd500 !important; color: #10201b !important; -webkit-text-fill-color: #10201b !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body :is(#evaluer,#reseau,#referentiel,#contact) :is(button, .act-pill):is(.on, .active, [aria-pressed="true"], [aria-selected="true"]) * { color: #10201b !important; -webkit-text-fill-color: #10201b !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #contact [type="submit"], html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #contact .cactions button { min-height: 44px !important; padding: 0 22px !important; font-weight: 800 !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-plan > .rs-entete::after {
+  content: "" !important; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent 0 40%, #fff3b0 48%, #fff 50%, #fff3b0 52%, transparent 60% 100%) 0 0/260px 100% repeat-x, linear-gradient(#d08a4a, #9c5a22) !important;
+  box-shadow: 0 0 8px rgba(255, 179, 0, .6); animation: as-cuivre 1.8s linear infinite;
+}
+
+/* 8. Rectangles (pas d'ovale) pour les blocs de plusieurs lignes : activités du réseau, unités U2/U31/U32 */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-liste :is(button, li > *), html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #referentiel #unitPills .act-pill { border-radius: 10px !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-liste button { border-width: 1px !important; }
+
+/* 9. Niveaux NE à N4 : contour clair ; le niveau choisi garde sa couleur */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer #critList button[role="radio"] { border: 2px solid #e8f1ec !important; border-radius: 8px !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer #critList button[role="radio"][aria-checked="false"] { background: transparent !important; color: #e8f1ec !important; -webkit-text-fill-color: #e8f1ec !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer #critList button[role="radio"][aria-checked="true"] { border-color: transparent !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer #critList button[role="radio"]:is(:hover, :focus-visible) { border-color: #62d6ff !important; box-shadow: 0 0 0 1px #62d6ff, 0 0 14px rgba(98, 214, 255, .5) !important; outline: none !important; }
+
+/* 10. Réseau : la ligne noire (C2) et les traits noirs deviennent clairs ; pastilles foncées cerclées */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-ligne[style*="#1a1a1a"] { --c: #e8f1ec !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-capsule { background: #e8f1ec !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body  :is(.rs-nom, [class*="chip"], [class*="code"]) { box-shadow: 0 0 0 1px rgba(232, 241, 236, .55) !important; }
+/* Cadran : traits sombres en clair, arcs colorés conservés */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer svg :is([stroke="#14263d"], [stroke="#14110f"], [stroke="#111"], [stroke="#000"]) { stroke: #e8f1ec !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #evaluer svg text { fill: #e8f1ec !important; }
+
+/* 11. Disjoncteurs Q1 / Q2 : plus de carte blanche ; encadré clair, survol électrique */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body .dj-zone .dj-porte {
+  background: #0a3531 !important; background-image: none !important; color: #e8f1ec !important;
+  border: 2px solid #e8f1ec !important; border-radius: 12px !important; box-shadow: none !important;
+}
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body .dj-zone .dj-porte :is(b, .dj-sous, .dj-etat, .dj-etat span) { color: #e8f1ec !important; -webkit-text-fill-color: #e8f1ec !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body .dj-zone .dj-porte .dj-repere { background: transparent !important; color: #e8f1ec !important; border: 1px solid rgba(232, 241, 236, .6) !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body .dj-zone .dj-porte:is(:hover, :focus-visible) { border-color: #62d6ff !important; box-shadow: 0 0 0 1px #62d6ff, 0 0 20px rgba(98, 214, 255, .5) !important; outline: none !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-detail button:not(#as-z):not(#as-y) { border-radius: 10px !important; border-width: 1px !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-ligne[style*="#1a1a1a"] .rs-nom, html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body #reseau .rs-nom[style*="#1a1a1a"] { color: #10201b !important; -webkit-text-fill-color: #10201b !important; }
+
+/* 12. Pied de page : capsules à contour blanc 2 px comme dans les espaces */
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body .pied-melec .pm-site { background: transparent !important; color: #e8f1ec !important; border: 2px solid #e8f1ec !important; box-shadow: none !important; }
+html:not(#as-a):not(#as-b):not(#as-c):not(#as-d):not(#as-e):not(#as-f):not(#as-g):not(#as-h):not(#as-i):not(#as-j):not(#as-k):not(#as-l) body .pied-melec .pm-site:is(:hover, :focus-visible) { border-color: #62d6ff !important; box-shadow: 0 0 0 1px #62d6ff, 0 0 16px rgba(98, 214, 255, .5) !important; outline: none !important; }
