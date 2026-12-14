@@ -221,6 +221,63 @@
     return out;
   }
 
+  // ───── Correcteur local (Grammalecte, dans le navigateur) ─────
+  // Tout se passe sur le poste de l'élève (correcteur-worker.js) : rien n'est envoyé, aucun accord à
+  // demander, pas de limite quand toute la classe vérifie en même temps. Français seulement.
+  const LOCAL = (() => {
+    let worker = null, seq = 0, broken = '';
+    const waiting = new Map();
+    const fail = message => { broken = message; for (const p of waiting.values()) p.reject(new Error(message)); waiting.clear(); try { worker?.terminate(); } catch { /* déjà arrêté */ } worker = null; };
+    function start() {
+      if (worker || broken || typeof Worker === 'undefined') return;
+      try {
+        worker = new Worker('correcteur-worker.js');
+        worker.onmessage = e => { const p = waiting.get(e.data?.id); if (!p) return; waiting.delete(e.data.id); if (e.data.error) fail('Le correcteur n’a pas pu se charger (' + e.data.error + '). Rechargez la page.'); else p.resolve(e.data.results); };
+        worker.onerror = () => fail('Le correcteur n’a pas pu se charger. Rechargez la page ; le soulignement rouge du navigateur reste actif dans les champs.');
+      } catch { broken = 'Correcteur indisponible sur ce navigateur.'; }
+    }
+    return {
+      start,
+      check(texts) {
+        start();
+        if (!worker) return Promise.reject(new Error(broken || 'Correcteur indisponible sur ce navigateur.'));
+        return new Promise((resolve, reject) => { const id = ++seq; waiting.set(id, { resolve, reject }); worker.postMessage({ id, texts }); });
+      }
+    };
+  })();
+  const LOCAL_KIND = {
+    spell: ['spell', 'Orthographe'], tu: ['spell', 'Trait d’union'], mc: ['spell', 'Mot composé'],
+    conj: ['grammar', 'Conjugaison'], infi: ['grammar', 'Conjugaison'], imp: ['grammar', 'Conjugaison'], vmode: ['grammar', 'Conjugaison'], ppas: ['grammar', 'Participe passé'],
+    gn: ['grammar', 'Accord'], conf: ['grammar', 'Confusion de mots'], loc: ['grammar', 'Expression'], maj: ['grammar', 'Majuscule'], minis: ['grammar', 'Majuscule'],
+    neg: ['grammar', 'Négation'], inte: ['grammar', 'Question'], eleu: ['grammar', 'Élision'], date: ['grammar', 'Date'],
+    virg: ['punct', 'Ponctuation'], poncfin: ['punct', 'Ponctuation'], esp: ['punct', 'Espaces'], nbsp: ['punct', 'Espaces'],
+    bs: ['style', 'Style'], pleo: ['style', 'Style'], redon1: ['style', 'Répétition'], redon2: ['style', 'Répétition']
+  };
+  // Mots que l'élève a ajoutés à son dictionnaire (noms d'entreprises, de villes…), gardés sur ce poste.
+  const WORDS_KEY = 'melec-correcteur-mots-v1';
+  const myWords = {
+    list() { try { return JSON.parse(localStorage.getItem(WORDS_KEY) || '[]'); } catch { return []; } },
+    has(word) { return this.list().includes(word); },
+    add(word) { try { const l = this.list(); if (!l.includes(word)) { l.push(word); localStorage.setItem(WORDS_KEY, JSON.stringify(l.slice(-300))); } } catch { /* stockage indisponible */ } }
+  };
+  async function checkLocal(fields) {
+    const values = fields.map(f => f.get() || '');
+    if (!values.some(v => v.trim())) return [];
+    const results = await LOCAL.check(values);
+    const out = [];
+    results.forEach((list, i) => {
+      const value = values[i], f = fields[i];
+      for (const m of list || []) {
+        const wrong = value.slice(m.start, m.end);
+        if (!wrong.trim() || /^\[.*\]$/.test(wrong) || /\[[^\]]*$/.test(value.slice(0, m.start))) continue; // passage à compléter
+        if (m.kind === 'spell' && myWords.has(wrong)) continue;
+        const [cls, label] = LOCAL_KIND[m.kind] || ['grammar', 'Grammaire'];
+        out.push({ field: f, offset: m.start, length: m.end - m.start, wrong, message: m.message, replacements: m.suggestions || [], cls, label, rule: m.rule, local: true });
+      }
+    });
+    return out;
+  }
+
   // ───── Éditeur (élève) ─────
   function createEditor(ctx) {
     // ctx : { doc, onChange(), onStructure(), cvList(), loadDoc(id), notify(text) }
@@ -228,7 +285,9 @@
     let data = doc.data;
     docLang = R.clean(doc.kind, data).lang;
     let tab = 'content', openSection = doc.kind === 'cv' ? 'profil' : 'moi', themeFilter = '';
-    let spell = { state: 'idle', items: [], error: '', ignored: new Set() };
+    let spell = { state: 'idle', items: [], error: '', ignored: new Set(), lt: { state: 'idle', items: [], error: '' } };
+    const localOn = () => data.lang === 'fr';
+    let spellTab = null;
     const panel = el('div', { class: 'ot-panel' });
     const stageScale = el('div', { class: 'ot-scale' });
     const pageHost = el('div', { class: 'ot-page-host' });
@@ -267,14 +326,15 @@
     const repaint = debounce(paint, 220);
     const resize = new ResizeObserver(debounce(() => paint(), 150));
     resize.observe(stage);
-    const changed = () => { data = R.clean(doc.kind, data); doc.data = data; docLang = data.lang; ctx.onChange(); repaint(); };
+    const changed = () => { data = R.clean(doc.kind, data); doc.data = data; docLang = data.lang; ctx.onChange(); repaint(); if (localOn()) recheck(); };
     const set = (fn) => { fn(data); changed(); };
     const restructure = (fn) => { fn(data); changed(); drawPanel(); };
 
     // Onglets du panneau
     function drawPanel() {
-      const tabs = el('div', { class: 'ot-tabs', role: 'tablist' }, [['content', 'Contenu'], ['look', 'Apparence'], ['spell', 'Correcteur' + (spell.items.length ? ' (' + spell.items.length + ')' : '')]].map(([id, label]) =>
-        el('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; drawPanel(); } })));
+      const tabs = el('div', { class: 'ot-tabs', role: 'tablist' }, [['content', 'Contenu'], ['look', 'Apparence'], ['spell', spellLabel()]].map(([id, label]) =>
+        el('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), 'data-tab': id, text: label, onclick: () => { tab = id; drawPanel(); } })));
+      spellTab = tabs.querySelector('[data-tab="spell"]');
       const body = tab === 'look' ? look() : tab === 'spell' ? spellPanel() : doc.kind === 'cv' ? cvContent() : lmContent();
       fill(panel, tabs, body);
     }
@@ -610,7 +670,7 @@
     // ── Correcteur
     function spellFields() {
       const out = [];
-      const add = (label, get, setter) => out.push({ label, get, set: setter });
+      const add = (label, get, setter, open = '') => out.push({ label, get, set: setter, open });
       if (doc.kind === 'cv') {
         add('Titre sous le nom', () => data.person.title, v => { data.person.title = v; });
         for (const id of data.order) {
@@ -618,69 +678,133 @@
           if (!x.on) continue;
           const name = (x.title || '').trim() || s.label;
           const sec = () => data.sections[id];
-          if (x.title) add(name + ' · titre', () => sec().title, v => { sec().title = v; });
-          if (s.type === 'text') add(name, () => sec().text, v => { sec().text = v; });
-          if (s.type === 'list') x.items.forEach((item, i) => { for (const k of ['title', 'desc']) add(name + ' · ' + (i + 1) + (k === 'desc' ? ' (missions)' : ''), () => sec().items[i]?.[k] || '', v => { sec().items[i][k] = v; }); });
-          if (s.type === 'refs') x.items.forEach((item, i) => add(name, () => sec().items[i]?.role || '', v => { sec().items[i].role = v; }));
-          if (s.type === 'tags') x.tags.forEach((t, i) => add(name, () => sec().tags[i] || '', v => { sec().tags[i] = v; }));
-          if (s.type === 'levels') x.levels.forEach((l, i) => add(name, () => sec().levels[i]?.label || '', v => { sec().levels[i].label = v; }));
+          if (x.title) add(name + ' · titre', () => sec().title, v => { sec().title = v; }, id);
+          if (s.type === 'text') add(name, () => sec().text, v => { sec().text = v; }, id);
+          if (s.type === 'list') x.items.forEach((item, i) => { for (const k of ['title', 'desc']) add(name + ' · ' + (i + 1) + (k === 'desc' ? ' (missions)' : ''), () => sec().items[i]?.[k] || '', v => { sec().items[i][k] = v; }, id); });
+          if (s.type === 'refs') x.items.forEach((item, i) => add(name, () => sec().items[i]?.role || '', v => { sec().items[i].role = v; }, id));
+          if (s.type === 'tags') x.tags.forEach((t, i) => add(name, () => sec().tags[i] || '', v => { sec().tags[i] = v; }, id));
+          if (s.type === 'levels') x.levels.forEach((l, i) => add(name, () => sec().levels[i]?.label || '', v => { sec().levels[i].label = v; }, id));
         }
       } else {
         add('Objet', () => data.object, v => { data.object = v; });
         for (const id of data.order) {
           const b = R.LETTER_BLOCKS.find(x => x.id === id);
-          if (data.blocks[id].on) add(b.label, () => data.blocks[id].text, v => { data.blocks[id].text = v; });
+          if (data.blocks[id].on) add(b.label, () => data.blocks[id].text, v => { data.blocks[id].text = v; }, id);
         }
         if (data.show.ps) add('P.-S.', () => data.ps, v => { data.ps = v; });
       }
       return out;
     }
-    async function runSpell() {
-      spell = { ...spell, state: 'busy', error: '', items: [] };
+    // Vérification locale : à l'ouverture puis après chaque pause de frappe. Le panneau n'est redessiné
+    // que si l'onglet Correcteur est affiché (sinon seul son compteur change : la saisie n'est pas interrompue).
+    let localTicket = 0;
+    async function runLocal() {
+      if (!localOn()) return;
+      const ticket = ++localTicket;
+      if (spell.state !== 'done') { spell.state = 'busy'; if (tab === 'spell') drawPanel(); }
+      try {
+        const items = await checkLocal(spellFields());
+        if (ticket !== localTicket) return;
+        spell.items = items.filter(m => !spell.ignored.has(m.rule + '|' + m.wrong));
+        spell.state = 'done'; spell.error = '';
+      } catch (error) { if (ticket !== localTicket) return; spell.state = 'error'; spell.error = error.message; spell.items = []; }
+      if (tab === 'spell') drawPanel(); else if (spellTab) spellTab.textContent = spellLabel();
+    }
+    const recheck = debounce(runLocal, 900);
+    function spellLabel() {
+      const n = localOn() ? spell.items.length : spell.lt.items.length;
+      return 'Correcteur' + (n ? ' (' + n + ')' : localOn() && spell.state === 'done' ? ' ✓' : '');
+    }
+    async function runLt() {
+      spell.lt = { state: 'busy', items: [], error: '' };
       drawPanel();
       try {
         const items = await checkTexts(spellFields(), data.lang);
-        spell.items = items.filter(m => !spell.ignored.has(m.rule + '|' + m.wrong));
-        spell.state = 'done';
-      } catch (error) { spell.state = 'error'; spell.error = error.message; }
+        spell.lt.items = items.filter(m => !spell.ignored.has(m.rule + '|' + m.wrong));
+        spell.lt.state = 'done';
+      } catch (error) { spell.lt.state = 'error'; spell.lt.error = error.message; }
       drawPanel();
     }
     function applyFix(item, value) {
       const text = item.field.get();
-      if (text.slice(item.offset, item.offset + item.length) !== item.wrong) { ctx.notify('Ce passage a changé : relancez la vérification.'); return; }
+      if (text.slice(item.offset, item.offset + item.length) !== item.wrong) { ctx.notify('Ce passage a changé : la vérification est relancée.'); runLocal(); return; }
       item.field.set(text.slice(0, item.offset) + value + text.slice(item.offset + item.length));
       const delta = value.length - item.length;
-      spell.items = spell.items.filter(m => m !== item);
-      for (const m of spell.items) if (m.field === item.field && m.offset > item.offset) m.offset += delta;
+      for (const list of [spell.items, spell.lt.items]) {
+        const i = list.indexOf(item);
+        if (i >= 0) list.splice(i, 1);
+        for (const m of list) if (m.field === item.field && m.offset > item.offset) m.offset += delta;
+      }
       changed(); drawPanel();
     }
+    const dropItem = m => { spell.items = spell.items.filter(x => x !== m); spell.lt.items = spell.lt.items.filter(x => x !== m); drawPanel(); };
+    // « Voir dans le texte » : ouvre la rubrique dans Contenu et sélectionne le passage dans son champ.
+    function showInText(m) {
+      const value = m.field.get();
+      tab = 'content';
+      if (m.field.open) openSection = m.field.open;
+      drawPanel();
+      const scope = (m.field.open && panel.querySelector('.ot-sec[data-id="' + m.field.open + '"]')) || panel;
+      const box = [...scope.querySelectorAll('textarea, input:not([type=checkbox]):not([type=range]):not([type=file])')].find(x => x.value === value);
+      if (!box) return;
+      box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      box.focus({ preventScroll: true });
+      try { box.setSelectionRange(m.offset, m.offset + m.length); } catch { /* champ sans sélection */ }
+    }
+    function spellList(items) {
+      return el('div', { class: 'ot-spell' }, items.map(m => {
+        const text = m.field.get();
+        const from = Math.max(0, text.lastIndexOf(' ', Math.max(0, m.offset - 40)));
+        const to = text.indexOf(' ', Math.min(text.length, m.offset + m.length + 40));
+        const end = to < 0 ? text.length : to;
+        return el('div', { class: 'ot-spell-item k-' + m.cls },
+          el('span', { class: 'ot-spell-where', text: m.label + ' · ' + m.field.label }),
+          el('p', { class: 'ot-spell-ctx' }, (from > 0 ? '…' : '') + text.slice(from, m.offset).trimStart(), el('mark', { text: m.wrong }), text.slice(m.offset + m.length, end) + (end < text.length ? '…' : '')),
+          el('p', { class: 'ot-spell-msg', text: m.message }),
+          el('div', { class: 'ot-spell-fix' }, m.replacements.map(v => el('button', { type: 'button', class: 'ot-fix', text: '✓ ' + (v || '(supprimer)'), onclick: () => applyFix(m, v) })),
+            el('button', { type: 'button', class: 'subtle', text: 'Voir dans le texte', onclick: () => showInText(m) }),
+            m.local && m.cls === 'spell' && m.label === 'Orthographe' ? el('button', { type: 'button', class: 'subtle', text: 'Ajouter au dictionnaire', title: '« ' + m.wrong + ' » est correct (nom propre, sigle…) : ne plus le signaler sur ce poste', onclick: () => { myWords.add(m.wrong); spell.items = spell.items.filter(x => !(x.local && x.cls === 'spell' && x.wrong === m.wrong)); drawPanel(); } }) : null,
+            el('button', { type: 'button', class: 'subtle', text: 'Ignorer', onclick: () => { spell.ignored.add(m.rule + '|' + m.wrong); dropItem(m); } })));
+      }));
+    }
+    const summary = items => {
+      const counts = items.reduce((acc, m) => { acc[m.label] = (acc[m.label] || 0) + 1; return acc; }, {});
+      return el('p', { class: 'ot-help', text: items.length + ' point' + (items.length > 1 ? 's' : '') + ' à revoir : ' + Object.entries(counts).map(([k, n]) => k.toLowerCase() + ' ' + n).join(', ') + '.' });
+    };
+    // Second avis facultatif (LanguageTool, service externe) : seulement avec l'accord de l'élève.
+    function ltBlock(asMain) {
+      const lt = spell.lt;
+      const consent = el('label', { class: 'ot-check' }, el('input', { type: 'checkbox', checked: ltConsent.get(), onchange: e => { ltConsent.set(e.target.checked); drawPanel(); } }),
+        el('span', { text: 'J’accepte que le texte de mon document (sans mon nom ni mes coordonnées) soit envoyé à LanguageTool pour être corrigé.' }));
+      const button = el('button', { type: 'button', class: 'portal-button', disabled: lt.state === 'busy' || !ltConsent.get(), text: lt.state === 'busy' ? 'Vérification en cours…' : asMain ? (lt.state === 'idle' ? 'Vérifier mon document' : 'Relancer la vérification') : 'Demander un second avis', onclick: runLt });
+      const result = lt.state === 'error' ? el('p', { class: 'ot-warn', text: lt.error })
+        : lt.state === 'done' && !lt.items.length ? el('p', { class: 'ot-ok', text: asMain ? 'Aucune faute détectée. Relisez quand même à voix haute : aucun correcteur ne remplace une relecture.' : 'LanguageTool ne signale rien de plus.' })
+        : lt.items.length ? [summary(lt.items), spellList(lt.items)] : null;
+      return [consent, button, result];
+    }
     function spellPanel() {
+      if (!localOn()) {
+        return [el('div', { class: 'ot-group' }, el('h3', { text: 'Correcteur d’orthographe et de grammaire' }),
+          el('p', { class: 'ot-help', text: 'Pour un document en anglais ou en espagnol, la vérification passe par le service LanguageTool (Union européenne) ; votre nom et vos coordonnées ne sont pas envoyés. Rien n’est envoyé tant que vous n’avez pas coché la case ci-dessous et cliqué sur le bouton.' }),
+          ltBlock(true))];
+      }
       const head = el('div', { class: 'ot-group' }, el('h3', { text: 'Correcteur d’orthographe et de grammaire' }),
-        el('p', { class: 'ot-help', text: 'Vérifie l’orthographe, les accords, la conjugaison, la ponctuation et les tournures de tout le document. Cliquez sur une proposition pour corriger. Le texte des rubriques est analysé par le service LanguageTool (Union européenne) ; votre nom et vos coordonnées ne sont pas envoyés. Rien n’est envoyé tant que vous n’avez pas coché la case ci-dessous et cliqué sur le bouton.' }),
-        el('label', { class: 'ot-check' }, el('input', { type: 'checkbox', checked: ltConsent.get(), onchange: e => { ltConsent.set(e.target.checked); drawPanel(); } }),
-          el('span', { text: 'J’accepte que le texte de mon document (sans mon nom ni mes coordonnées) soit envoyé à LanguageTool pour être corrigé.' })),
-        el('button', { type: 'button', class: 'portal-button', disabled: spell.state === 'busy' || !ltConsent.get(), text: spell.state === 'busy' ? 'Vérification en cours…' : spell.state === 'idle' ? 'Vérifier mon document' : 'Relancer la vérification', onclick: runSpell }));
-      if (spell.state === 'error') return [head, el('p', { class: 'ot-warn', text: spell.error })];
-      if (spell.state === 'done' && !spell.items.length) return [head, el('p', { class: 'ot-ok', text: 'Aucune faute détectée. Relisez quand même à voix haute : aucun correcteur ne remplace une relecture.' })];
-      if (!spell.items.length) return [head];
-      const counts = spell.items.reduce((acc, m) => { acc[m.label] = (acc[m.label] || 0) + 1; return acc; }, {});
-      return [head, el('p', { class: 'ot-help', text: spell.items.length + ' point(s) à revoir : ' + Object.entries(counts).map(([k, n]) => k.toLowerCase() + ' ' + n).join(', ') + '.' }),
-        el('div', { class: 'ot-spell' }, spell.items.map(m => {
-          const text = m.field.get();
-          const from = Math.max(0, text.lastIndexOf(' ', Math.max(0, m.offset - 40)));
-          const to = text.indexOf(' ', Math.min(text.length, m.offset + m.length + 40));
-          const end = to < 0 ? text.length : to;
-          return el('div', { class: 'ot-spell-item k-' + m.cls },
-            el('span', { class: 'ot-spell-where', text: m.label + ' · ' + m.field.label }),
-            el('p', { class: 'ot-spell-ctx' }, (from > 0 ? '…' : '') + text.slice(from, m.offset).trimStart(), el('mark', { text: m.wrong }), text.slice(m.offset + m.length, end) + (end < text.length ? '…' : '')),
-            el('p', { class: 'ot-spell-msg', text: m.message }),
-            el('div', { class: 'ot-spell-fix' }, m.replacements.map(v => el('button', { type: 'button', class: 'ot-fix', text: '✓ ' + (v || '(supprimer)'), onclick: () => applyFix(m, v) })),
-              el('button', { type: 'button', class: 'subtle', text: 'Ignorer', onclick: () => { spell.ignored.add(m.rule + '|' + m.wrong); spell.items = spell.items.filter(x => x !== m); drawPanel(); } })));
-        }))];
+        el('p', { class: 'ot-help', text: 'Le correcteur relit tout le document pendant que vous écrivez : orthographe, accords, conjugaison, participes passés, confusions (a/à, et/est, ces/ses/c’est, ou/où…), majuscules et ponctuation. Il fonctionne dans votre navigateur : votre texte n’est envoyé nulle part. Cliquez sur une proposition pour corriger, ou sur « Voir dans le texte » pour corriger vous-même.' }),
+        el('button', { type: 'button', class: 'portal-button', disabled: spell.state === 'busy', text: spell.state === 'busy' ? 'Vérification en cours…' : 'Vérifier à nouveau', onclick: () => runLocal() }));
+      const second = el('details', { class: 'ot-group ot-second' }, el('summary', { text: 'Second avis (facultatif) : LanguageTool, service en ligne' }),
+        el('p', { class: 'ot-help', text: 'Un autre correcteur peut repérer d’autres tournures. Il envoie le texte des rubriques à LanguageTool (Union européenne) ; votre nom et vos coordonnées ne sont pas envoyés.' }), ltBlock(false));
+      if (spell.lt.state !== 'idle') second.open = true;
+      let body;
+      if (spell.state === 'busy' || spell.state === 'idle') body = el('p', { class: 'ot-help', text: 'Chargement du correcteur… (quelques secondes la première fois, ensuite immédiat)' });
+      else if (spell.state === 'error') body = el('p', { class: 'ot-warn', text: spell.error });
+      else if (!spell.items.length) body = el('p', { class: 'ot-ok', text: 'Aucune faute détectée. Relisez quand même à voix haute : aucun correcteur ne remplace une relecture.' });
+      else body = [summary(spell.items), spellList(spell.items)];
+      return [head, body, second];
     }
 
     drawPanel();
     paint();
+    if (localOn()) runLocal();
     return {
       node: el('div', { class: 'ot-editor' }, panel, preview),
       layoutInfo: () => lastLayout,
