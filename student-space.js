@@ -104,6 +104,11 @@
       } catch { prefetchedTp = ''; }
     }, 1000 + Math.random() * 40000); // Préchargement étalé sur 40 s : toute la classe ne télécharge pas le PDF à la même seconde.
   }
+  // Heure de référence des TP : celle du serveur. Le démarrage d'un TP est daté par la base (now()) ;
+  // l'écart avec l'horloge de ce poste est mémorisé pour que le temps restant reste juste sur un poste mal réglé.
+  let ecartHorloge = 0;
+  try { ecartHorloge = Number(sessionStorage.getItem('melec-ecart-horloge')) || 0; } catch { /* stockage indisponible */ }
+  const maintenant = () => Date.now() + ecartHorloge;
   function tpEnd(assignment) {
     if (assignment.validated_at) return 0;
     return assignment.reactivated_at
@@ -265,7 +270,7 @@
       tpItemsKey = nextItemsKey;
       tpItemsLoadedAt = Date.now();
     }
-    activeTp = assignments.find(row => tpEnd(row) > Date.now()) || null;
+    activeTp = assignments.find(row => tpEnd(row) > maintenant()) || null;
     if (previousActiveId !== activeTp?.id) {
       clearDocumentCache();
       // TP terminé, retiré, validé ou supprimé : ses documents ne restent pas sur le poste.
@@ -290,7 +295,7 @@
       const heading = document.createElement('h3'); heading.textContent = item.title; card.append(heading);
       const info = document.createElement('p'); info.className = 'portal-small'; card.append(info);
       if (row.id === activeTp?.id) {
-        info.textContent = 'Temps restant : ' + formatDuration(tpEnd(row) - Date.now());
+        info.textContent = 'Temps restant : ' + formatDuration(tpEnd(row) - maintenant());
         const open = document.createElement('button'); open.type='button'; open.textContent='Ouvrir les documents du TP';
         open.onclick = () => openTpFiles(item,card); card.append(open);
       } else if (!row.started_at) {
@@ -303,6 +308,11 @@
               method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({started_at:new Date().toISOString()})
             });
             if (!Array.isArray(changed) || changed.length !== 1) throw new Error('Le démarrage du TP n’a pas été confirmé. Actualisez la page.');
+            const heureServeur = Date.parse(changed[0].started_at);
+            if (Number.isFinite(heureServeur)) {
+              ecartHorloge = heureServeur - Date.now();
+              try { sessionStorage.setItem('melec-ecart-horloge', String(ecartHorloge)); } catch { /* stockage indisponible */ }
+            }
             clearTpViewer(); await loadTpAssignments();
             updateLearningLock(); switchContentTab('tp');
             const current = tpItems.find(candidate => candidate.id === row.tp_id) || {id:row.tp_id,title:row.tp_title};
@@ -319,7 +329,7 @@
     return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(number => String(number).padStart(2,'0')).join(':');
   }
   async function openTpFiles(item,card) {
-    if (!activeTp || activeTp.tp_id !== item.id || tpEnd(activeTp) <= Date.now()) return openDashboard();
+    if (!activeTp || activeTp.tp_id !== item.id || tpEnd(activeTp) <= maintenant()) return openDashboard();
     clearTpViewer();
     const assets = await api.rest('learning_assets?item_id=eq.' + encodeURIComponent(item.id) + '&select=id,object_path,file_name,mime_type,asset_role');
     const viewer = document.createElement('div'); viewer.id='studentTpViewer'; viewer.className='student-tp-viewer';
@@ -330,7 +340,7 @@
       for (const asset of files) {
         const button = document.createElement('button'); button.type='button'; button.textContent=asset.file_name;
         button.onclick = async () => {
-          if (tpEnd(activeTp) <= Date.now()) { clearTpViewer(); await openDashboard(); return; }
+          if (tpEnd(activeTp) <= maintenant()) { clearTpViewer(); await openDashboard(); return; }
           const opened = viewer.querySelector('.student-pdf-mount');
           if (opened?.dataset.assetId === asset.id) {
             try { await tpPdfCleanup?.flush?.(); }
@@ -343,7 +353,7 @@
           const showProgress = (received, total) => { if (total) button.textContent = 'Chargement… ' + Math.min(99, Math.floor(received * 100 / total)) + ' % · ' + asset.file_name; };
           try {
             const blob = await loadDocument(asset, showProgress);
-            if (!viewer.isConnected || !activeTp || tpEnd(activeTp) <= Date.now()) throw new Error('L’accès à ce TP a expiré.');
+            if (!viewer.isConnected || !activeTp || tpEnd(activeTp) <= maintenant()) throw new Error('L’accès à ce TP a expiré.');
             await tpPdfCleanup?.flush?.();
             tpPdfCleanup?.(); tpPdfCleanup = null;
             viewer.querySelector('.student-pdf-mount')?.remove();
@@ -356,7 +366,7 @@
             }
             const mount = document.createElement('div'); mount.className='student-pdf-mount'; mount.dataset.assetId=asset.id; group.append(mount);
             try {
-              const mayRead = () => Boolean(activeTp && tpEnd(activeTp) > Date.now());
+              const mayRead = () => Boolean(activeTp && tpEnd(activeTp) > maintenant());
               if (role === 'technical') {
                 tpPdfCleanup = await MelecStudentPdf.render(blob,mount,mayRead);
               } else {
@@ -370,7 +380,7 @@
                 const existing = await api.rest(responsePath + '&select=answers');
                 const draft = readDraft();
                 const saveEntries = async entries => {
-                  if (!activeTp || activeTp.tp_id !== item.id || tpEnd(activeTp) <= Date.now()) throw new Error('Le temps du TP est écoulé.');
+                  if (!activeTp || activeTp.tp_id !== item.id || tpEnd(activeTp) <= maintenant()) throw new Error('Le temps du TP est écoulé.');
                   writeDraft(entries);
                   // Une seule écriture « créer ou remplacer » : pas de conflit si l'élève a ouvert le
                   // document dans deux onglets. Chaque élève n'écrit que sa propre ligne (règles RLS).
@@ -451,7 +461,7 @@
   };
   setInterval(() => {
     if (!activeTp) return;
-    const remaining = tpEnd(activeTp) - Date.now();
+    const remaining = tpEnd(activeTp) - maintenant();
     const info = $('studentTpList').querySelector('.student-tp-card .portal-small');
     if (info) info.textContent = remaining > 0 ? 'Temps restant : ' + formatDuration(remaining) : 'Temps écoulé · TP verrouillé.';
     if (remaining <= 0) { clearTpViewer(); clearDocumentCache(); forgetStoredDocuments(); activeTp=null; selectedContentTab='tp'; openDashboard().catch(error => message($('studentTpNotice'),error.message,true)); }
