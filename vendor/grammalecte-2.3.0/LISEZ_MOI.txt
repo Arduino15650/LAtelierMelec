@@ -1,0 +1,14 @@
+Grammalecte 2.3.0 — correcteur grammatical et orthographique du français
+Auteur : Olivier R. et contributeurs — https://grammalecte.net
+Licence : GNU GPL version 3 (texte complet dans LICENSE.txt). Le dictionnaire
+(graphspell/_dictionaries/fr-allvars.json) est issu du dictionnaire Dicollecte (MPL 2.0).
+
+Utilisation dans L'Atelier MELEC : correcteur des CV et lettres de motivation de l'espace élève.
+Il tourne dans le navigateur (correcteur-worker.js, à la racine du site) : aucun texte n'est envoyé.
+
+Fichiers repris SANS MODIFICATION de la version JavaScript de Grammalecte (extension WebExtension),
+construite le 14/12/2026 à partir du code source publié par le projet
+(miroir : https://github.com/Pofilo/grammalecte, dernière révision du 15/12/2025) avec :
+    python3 make.py fr -b -d -js
+Seuls les fichiers nécessaires au moteur ont été gardés (ni thésaurus, ni interface, ni tests).
+Pour reconstruire : même commande, puis recopier _build/webext/fr/grammalecte/{text.js,fr/*,graphspell/*}.
