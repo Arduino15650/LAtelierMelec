@@ -1,6 +1,6 @@
 // Retours à la ligne maîtrisés (08/12/2026) : une phrase faite d'éléments séparés par « · »
 // passe à la ligne entre deux éléments entiers, jamais au milieu d'un élément, et le « · »
-// reste collé à l'élément qui le suit (jamais seul en fin de ligne).
+// reste collé à l'élément qui le précède : jamais en début de ligne.
 // Les deux derniers mots d'un texte restent ensemble et un mot composé court ne se coupe pas.
 // Un nombre reste aussi collé au mot qui le suit (« 5 activités », « 0 % »).
 (function () {
@@ -60,10 +60,10 @@
         var frag = document.createDocumentFragment();
         morceaux.forEach(function (m, i) {
           var s = document.createElement('span');
-          // un élément long (une phrase) se coupe normalement : seul le « · » reste collé à son premier mot
+          // un élément long (une phrase) se coupe normalement ; le « · » reste collé à la fin de l'élément qui le précède (jamais en début de ligne, règle du 11/12/2026)
           s.className = m.length > 28 ? 'seg seg-long' : 'seg';
           s.setAttribute('data-coupures', '');
-          s.textContent = (i > 0 ? '·\u00a0' : '') + insecables(m);
+          s.textContent = insecables(m) + (i < morceaux.length - 1 ? '\u00a0·' : '');
           frag.appendChild(s);
           if (i < morceaux.length - 1) frag.appendChild(document.createTextNode(' '));
         });
