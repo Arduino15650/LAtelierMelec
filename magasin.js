@@ -254,7 +254,7 @@
       } else values.forEach(v => s.append(option(v, v, state[key] === v)));
       return s;
     };
-    const search = el('input', { type: 'search', 'data-fk': 'search', placeholder: 'Référence, désignation…', value: state.search, oninput: () => { state.search = search.value; onChange(true); } });
+    const search = el('input', { type: 'search', 'data-fk': 'search', placeholder: 'Référence, nom…', value: state.search, oninput: () => { state.search = search.value; onChange(true); } });
     const selected = state.type || state.category || state.supplier;
     return el('section', { class: 'mg-filter-panel' },
       el('div', { class: 'mg-filter-heading' }, el('span', {}, el('b', { 'aria-hidden': 'true', text: '⚙' }), ' Explorer le magasin'), el('small', { text: lists.hint || 'Votre inventaire apparaît après une sélection' })),
