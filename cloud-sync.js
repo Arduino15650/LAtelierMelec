@@ -234,7 +234,9 @@
     const [teacher, remote] = await Promise.all([ensureTeacher().then(() => null, error => error), cloudRevision()]);
     if (teacher) {
       if (await enterTeamMode()) return;
-      throw new Error('Accès réservé à l’enseignant et à l’équipe du magasin. Utilisez l’espace élève si vous êtes inscrit comme élève.');
+      const refus = new Error('Accès réservé à l’enseignant et à l’équipe du magasin. Utilisez l’espace élève si vous êtes inscrit comme élève.');
+      refus.compteNonEnseignant = true;
+      throw refus;
     }
     if (!remote) {
       showImport();
@@ -466,6 +468,15 @@
       byId('cloudLoginPane').hidden = false;
       retryButton.hidden = true;
       gateMessage('La session a réellement expiré. Reconnectez-vous ; vos brouillons locaux sont conservés.', 'error');
+      return;
+    }
+    if (error && error.compteNonEnseignant) {
+      // Session valide mais d'un compte qui n'est pas enseignant (souvent le compte élève ouvert dans le même
+      // navigateur) : réessayer ne servirait à rien. On propose de se connecter avec le compte enseignant.
+      byId('cloudLoginPane').hidden = false;
+      retryButton.hidden = true;
+      byId('cloudSignOutGate').hidden = true;
+      gateMessage('Ce navigateur est connecté avec un compte qui n’est pas enseignant (par exemple un compte élève). Connectez-vous avec le compte enseignant ; l’espace élève reste accessible depuis l’accueil.', 'error');
       return;
     }
     byId('cloudLoginPane').hidden = true;
