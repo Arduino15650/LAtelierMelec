@@ -461,12 +461,12 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
           <span class="window"></span>
           <span class="spec">230/400V~ 6000</span>
         </button>
-        <span class="hint" id="hint">Basculez le levier</span>
+        <span class="hint" id="hint">Installation hors tension</span>
       </div>
       <div class="readout" aria-live="polite">
         <div class="row"><span>U</span><b class="u" id="uVal">0 V</b></div>
-        <div class="row"><span>f</span><b>50 Hz</b></div>
-        <div class="row"><span>IΔn</span><b>30 mA</b></div>
+        <div class="row"><span>f</span><b id="fVal">0 Hz</b></div>
+        <div class="row"><span>IΔn</span><b id="iVal">0 mA</b></div>
         <div class="state"><span class="lamp off" id="stLamp"></span><span id="stTxt">Hors tension</span></div>
       </div>
     </div>
@@ -682,9 +682,11 @@ function setLive(on){
   br.setAttribute('aria-pressed',String(on));
   br.setAttribute('aria-label','Disjoncteur général : '+(on?'couper':'remettre')+' la tension');
   $('#uVal').textContent=on?'230 V':'0 V';
+  $('#fVal').textContent=on?'50 Hz':'0 Hz';
+  $('#iVal').textContent=on?'30 mA':'0 mA';
   $('#stLamp').className='lamp '+(on?'on':'off');
   $('#stTxt').textContent=on?'Sous tension':'Hors tension';
-  $('#hint').textContent=on?'Installation alimentée':'Basculez le levier';
+  $('#hint').textContent=on?'Installation alimentée':'Installation hors tension';
   kick();
 }
 br.addEventListener('click',()=>setLive(!live));
