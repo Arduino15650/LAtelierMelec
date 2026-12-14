@@ -404,6 +404,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
   <link rel="stylesheet" href="pied-melec.css?v=20261210-pastilles">
   <link rel="stylesheet" href="style-reseau.css?v=20261211-maj">
   <link rel="stylesheet" href="texte-espace.css?v=20261211-ref">
+  <link rel="stylesheet" href="accueil-sans-cartes.css?v=20261214">
 
 </head>
 <body>
@@ -427,7 +428,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
   <canvas id="circuit" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-copy">
-      <p class="eyebrow">Bac Pro MELEC · Métiers de l’électricité</p>
+      <p class="eyebrow">Bac Pro MELEC&nbsp;· Métiers de l’électricité</p>
       <h1 id="h-title"><span class="l1">L’Atelier</span><span class="l2"><span class="tw">MEL</span><span class="tr">EC</span><svg class="bolt" viewBox="0 0 32 46" aria-hidden="true"><path d="M20 1 4 26h10l-3 19 17-27H17l3-17z"/></svg></span></h1>
       <nav class="entries dj-zone" aria-label="Accès aux espaces">
         <div class="dj-rangee dj-n2">
@@ -451,7 +452,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
     </div>
     <div class="board">
       <div class="rail-plate">
-        <span class="rep">Q0 · Général</span>
+        <span class="rep">Q0&nbsp;· Général</span>
         <button class="breaker" id="mainBreaker" type="button" aria-pressed="false" aria-label="Disjoncteur général : mettre la page sous tension">
           <span class="brand-l">MELEC</span>
           <span class="rating">C16</span>
@@ -477,14 +478,14 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="rs-sur">La note · une compétence par ligne</p>
+        <p class="rs-sur">La note&nbsp;· une compétence par ligne</p>
         <h2 id="t2">Évaluer par compétences, <em>la note suit</em></h2>
       </div>
     </div>
     <div class="eval">
       <div class="sheet">
         <div class="sheet-h">
-          <div><strong>Mise en service d’un tableau divisionnaire</strong><small>Fiche d’exemple · tâche T3-1 · épreuve E31 (U31) · CCF formatif</small></div>
+          <div><strong>Mise en service d’un tableau divisionnaire</strong><small>Fiche d’exemple&nbsp;· tâche T3-1&nbsp;· épreuve E31 (U31)&nbsp;· CCF formatif</small></div>
           <span class="tag">Élève de démonstration</span>
         </div>
         <div id="critList"></div>
@@ -514,7 +515,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
   <div class="rs-corps">
     <div class="rs-plan">
       <div class="rs-entete">
-      <p class="rs-sur">Le réseau · une ligne par compétence</p>
+      <p class="rs-sur">Le réseau&nbsp;· une ligne par compétence</p>
       <h2 id="reseau-titre">13 compétences, 5 activités</h2>
       </div>
       <div class="rs-plan-corps">
@@ -531,7 +532,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="rs-sur">Le référentiel · arrêté du 1er mars 2024</p>
+        <p class="rs-sur">Le référentiel&nbsp;· arrêté du 1er mars 2024</p>
         <h2 id="t4">Le référentiel 2024, <em>câblé dans l’outil</em></h2>
       </div>
     </div>
@@ -546,9 +547,9 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
           <p class="mx-hint" id="mxHint">Faites glisser le tableau pour voir toutes les compétences →</p>
           <div class="mx-wrap"><table class="mx" id="matrix"></table></div>
           <div class="legend">
-            <span><i style="background:var(--b1)"></i>B1 · U2</span>
-            <span><i style="background:var(--b2)"></i>B2 · U31</span>
-            <span><i style="background:var(--b3)"></i>B3 · U32</span>
+            <span><i style="background:var(--b1)"></i>B1&nbsp;· U2</span>
+            <span><i style="background:var(--b2)"></i>B2&nbsp;· U31</span>
+            <span><i style="background:var(--b3)"></i>B3&nbsp;· U32</span>
             <span><b class="mono">2</b> compétence essentielle</span>
             <span><b class="mono">1</b> compétence secondaire</span>
           </div>
@@ -567,7 +568,7 @@ section.row-sec{padding-block:clamp(36px,4.5vw,56px)}
   <div class="wrap contact-grid">
     <div class="sec-head">
       <div>
-        <p class="rs-sur">Contact · réponse de l’enseignant par e-mail</p>
+        <p class="rs-sur">Contact&nbsp;· réponse de l’enseignant par e-mail</p>
         <h2 id="contactTitle">Une question ? <em>Écrivez à l’enseignant</em></h2>
       </div>
     </div>
@@ -694,7 +695,7 @@ const C=id=>MELEC.competencies.find(c=>c.id===id);
 // Conforme au BO : une fiche E31 n’évalue que des compétences de l’unité U31 (C10 est évaluée en E2).
 const crits=[{id:'C2',w:1,v:'2'},{id:'C5',w:2,v:'3'},{id:'C6',w:2,v:'2'},{id:'C7',w:2,v:'1'}];
 const levels=[['ne','NE','Non évalué'],['0','N1','Niveau 1'],['1','N2','Niveau 2'],['2','N3','Niveau 3'],['3','N4','Niveau 4']];
-$('#critList').innerHTML=crits.map((c,i)=>`<div class="crit"><div class="c-l"><span class="code">${c.id}</span><span class="t">${esc(C(c.id).label)}<span class="w">Poids ${c.w} · ${c.w===2?'essentielle':'secondaire'} · ${C(c.id).unit}</span></span></div><div class="levels" role="radiogroup" aria-label="Niveau pour ${c.id}">${levels.map(l=>`<button type="button" role="radio" data-r="${i}" data-v="${l[0]}" aria-checked="${c.v===l[0]}" title="${l[2]}">${l[1]}</button>`).join('')}</div></div>`).join('');
+$('#critList').innerHTML=crits.map((c,i)=>`<div class="crit"><div class="c-l"><span class="code">${c.id}</span><span class="t">${esc(C(c.id).label)}<span class="w">Poids ${c.w}&nbsp;· ${c.w===2?'essentielle':'secondaire'}&nbsp;· ${C(c.id).unit}</span></span></div><div class="levels" role="radiogroup" aria-label="Niveau pour ${c.id}">${levels.map(l=>`<button type="button" role="radio" data-r="${i}" data-v="${l[0]}" aria-checked="${c.v===l[0]}" title="${l[2]}">${l[1]}</button>`).join('')}</div></div>`).join('');
 $('#critList').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const c=crits[+b.dataset.r];c.v=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));computeNote()});
 $('#critList').addEventListener('keydown',e=>{const b=e.target.closest('button[data-r]');if(!b||!['ArrowRight','ArrowLeft'].includes(e.key))return;e.preventDefault();const sib=[...b.parentNode.children];let k=sib.indexOf(b)+(e.key==='ArrowRight'?1:-1);k=(k+sib.length)%sib.length;sib[k].focus();sib[k].click()});
 (function scale(){
@@ -730,7 +731,7 @@ const unitName={U2:'Préparation',U31:'Réalisation et mise en service',U32:'Mai
 const actName=id=>({A1:'Préparation',A2:'Réalisation',A3:'Mise en service',A4:'Maintenance',A5:'Communication'})[id];
 const tasksOfAct=(u,aid)=>(MELEC.unitActivities[u].find(x=>x[0]===aid)||[,[]])[1];
 const compsOfTasks=ts=>{const ids=new Set();ts.forEach(t=>Object.keys(MELEC.links[t]||{}).forEach(c=>ids.add(c)));return comps.filter(c=>ids.has(c.id))};
-$('#unitPills').innerHTML=MELEC.blocks.map(b=>`<button type="button" class="act-pill" data-u="${b.unit}" aria-expanded="false" aria-controls="actPanel" style="--bc:${blockColor[b.id]}"><b>${b.unit}</b><span>${esc(unitName[b.unit])}</span><small>Épreuve ${b.epreuve} · ${MELEC.unitActivities[b.unit].length} activité${MELEC.unitActivities[b.unit].length>1?'s':''}</small><small>Compétences ${b.competencies.join(', ')}</small></button>`).join('');
+$('#unitPills').innerHTML=MELEC.blocks.map(b=>`<button type="button" class="act-pill" data-u="${b.unit}" aria-expanded="false" aria-controls="actPanel" style="--bc:${blockColor[b.id]}"><b>${b.unit}</b><span>${esc(unitName[b.unit])}</span><small>Épreuve ${b.epreuve}&nbsp;· ${MELEC.unitActivities[b.unit].length} activité${MELEC.unitActivities[b.unit].length>1?'s':''}</small><small>Compétences ${b.competencies.join(', ')}</small></button>`).join('');
 const mxEl=$('#matrix'),panel=$('#actPanel'),mxWrap=document.querySelector('.mx-wrap');
 let openU='',openA='';
 function mark(cls,c,t){mxEl.querySelectorAll('.'+cls).forEach(e=>e.classList.remove(cls));$('#compPills').querySelectorAll('.'+cls).forEach(e=>e.classList.remove(cls));
@@ -741,7 +742,7 @@ function openUnit(u){
   $('#unitPills').querySelectorAll('.act-pill').forEach(b=>{const on=b.dataset.u===openU;b.classList.toggle('on',on);b.setAttribute('aria-expanded',String(on))});
   panel.hidden=!openU;$('#actHint').hidden=!!openU;
   if(!openU){mxEl.innerHTML='';return}
-  $('#actPills').innerHTML=`<span class="eyebrow">Activités de l’unité ${openU}</span>`+MELEC.unitActivities[openU].map(([aid,ts])=>`<button type="button" class="sub-pill" data-a="${aid}"><b>${aid}</b>${esc(actName(aid))}<small>${ts.map(t=>t.replace('T','T ')).join(' · ')}</small></button>`).join('');
+  $('#actPills').innerHTML=`<span class="eyebrow">Activités de l’unité ${openU}</span>`+MELEC.unitActivities[openU].map(([aid,ts])=>`<button type="button" class="sub-pill" data-a="${aid}"><b>${aid}</b>${esc(actName(aid))}<small>${ts.map(t=>t.replace('T','T ')).join('&nbsp;· ')}</small></button>`).join('');
   openActivity(MELEC.unitActivities[openU][0][0]);
 }
 function openActivity(aid){
@@ -752,11 +753,11 @@ function openActivity(aid){
   const evalList=all.filter(c=>unitComps.includes(c.id)),other=all.filter(c=>!unitComps.includes(c.id)),list=[...evalList,...other];
   const ep=MELEC.blocks.find(b=>b.unit===openU).epreuve;
   const pill=(c,on)=>`<button type="button" class="comp-pill${on?' certif':' hors'}" data-c="${c.id}" style="--bc:${blockColor[c.block]}" title="${on?'Évaluée en '+openU+' (épreuve '+ep+')':'Mobilisée ici, évaluée en '+c.unit+' (épreuve '+MELEC.blocks.find(b=>b.unit===c.unit).epreuve+')'}"><b>${c.id}</b>${esc(c.label)}${on?'':`<small>${c.unit}</small>`}</button>`;
-  $('#compPills').innerHTML=`<span class="eyebrow">Compétences évaluées en ${openU} · épreuve ${ep}</span>`+evalList.map(c=>pill(c,true)).join('')
-    +(other.length?`<span class="eyebrow eyebrow-hors">Aussi mobilisées par ${aid} · non évaluées en ${ep} (évaluées dans leur propre épreuve)</span>`+other.map(c=>pill(c,false)).join(''):'');
-  let mx=`<thead><tr><th class="corner">${aid} · tâche \\ compétence</th>${list.map(c=>`<th style="--bc:${blockColor[c.block]}" class="${unitComps.includes(c.id)?'certif':'hors'}"><button class="cbtn" type="button" data-c="${c.id}" title="${esc(c.label)}">${c.id}</button></th>`).join('')}</tr></thead><tbody>`;
+  $('#compPills').innerHTML=`<span class="eyebrow">Compétences évaluées en ${openU}&nbsp;· épreuve ${ep}</span>`+evalList.map(c=>pill(c,true)).join('')
+    +(other.length?`<span class="eyebrow eyebrow-hors">Aussi mobilisées par ${aid}&nbsp;· non évaluées en ${ep} (évaluées dans leur propre épreuve)</span>`+other.map(c=>pill(c,false)).join(''):'');
+  let mx=`<thead><tr><th class="corner">${aid}&nbsp;· tâche \\ compétence</th>${list.map(c=>`<th style="--bc:${blockColor[c.block]}" class="${unitComps.includes(c.id)?'certif':'hors'}"><button class="cbtn" type="button" data-c="${c.id}" title="${esc(c.label)}">${c.id}</button></th>`).join('')}</tr></thead><tbody>`;
   ts.forEach(tid=>{const t=T(tid);
-    mx+=`<tr data-t="${t.id}"><th scope="row"><button class="tbtn" type="button" data-t="${t.id}"><b>${t.id.replace('T','T ')}</b><span>${esc(t.label)}</span></button></th>${list.map(c=>{const w=(MELEC.links[t.id]||{})[c.id];return `<td class="cell w${w||0}${unitComps.includes(c.id)?'':' hors'}" data-c="${c.id}" data-t="${t.id}" style="--bc:${blockColor[c.block]}">${w?`<i title="${t.id} · ${c.id} · poids ${w} (${w===2?'essentielle':'secondaire'})">${w}</i>`:''}</td>`}).join('')}</tr>`;
+    mx+=`<tr data-t="${t.id}"><th scope="row"><button class="tbtn" type="button" data-t="${t.id}"><b>${t.id.replace('T','T ')}</b><span>${esc(t.label)}</span></button></th>${list.map(c=>{const w=(MELEC.links[t.id]||{})[c.id];return `<td class="cell w${w||0}${unitComps.includes(c.id)?'':' hors'}" data-c="${c.id}" data-t="${t.id}" style="--bc:${blockColor[c.block]}">${w?`<i title="${t.id}&nbsp;· ${c.id}&nbsp;· poids ${w} (${w===2?'essentielle':'secondaire'})">${w}</i>`:''}</td>`}).join('')}</tr>`;
   });
   mxEl.innerHTML=mx+'</tbody>';
   mxEl.style.minWidth=(240+list.length*44)+'px';
@@ -765,9 +766,9 @@ function openActivity(aid){
 function showComp(id){const c=C(id);mark('sel',id,null);
   const here=tasksOfAct(openU,openA).filter(t=>(MELEC.links[t]||{})[id]),main=MELEC.mainTasks[id]||[];
   const ep=MELEC.blocks.find(b=>b.unit===openU).epreuve,evalHere=c.unit===openU;
-  $('#inspector').innerHTML=`<span class="eyebrow">${evalHere?`Compétence évaluée en ${openU} (épreuve ${ep})`:`Compétence mobilisée en ${openU}, non évaluée en ${ep} · évaluée en ${c.unit} (épreuve ${MELEC.blocks.find(b=>b.unit===c.unit).epreuve})`}</span><h3><span class="code" style="background:color-mix(in srgb,${blockColor[c.block]} 22%,transparent);color:var(--ink)">${c.id}</span> ${esc(c.label)}</h3><h4>Tâches de l’activité ${openA} qui la mobilisent</h4><div class="chips">${here.map(t=>`<button type="button" class="tag tag-btn" data-task="${t}">${t.replace('T','T ')} · poids ${MELEC.links[t][id]}</button>`).join('')||'<span class="tag">Aucune</span>'}</div><h4>Critères d’évaluation (${c.criteria.length})</h4><ul>${c.criteria.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><details class="insp-more"><summary>Principales tâches mobilisant la compétence (BO) · ${main.length}</summary><ul>${main.map(t=>`<li><b>${t.replace('T','T ')}</b> ${esc(T(t).label)}</li>`).join('')}</ul></details>`}
+  $('#inspector').innerHTML=`<span class="eyebrow">${evalHere?`Compétence évaluée en ${openU} (épreuve ${ep})`:`Compétence mobilisée en ${openU}, non évaluée en ${ep}&nbsp;· évaluée en ${c.unit} (épreuve ${MELEC.blocks.find(b=>b.unit===c.unit).epreuve})`}</span><h3><span class="code" style="background:color-mix(in srgb,${blockColor[c.block]} 22%,transparent);color:var(--ink)">${c.id}</span> ${esc(c.label)}</h3><h4>Tâches de l’activité ${openA} qui la mobilisent</h4><div class="chips">${here.map(t=>`<button type="button" class="tag tag-btn" data-task="${t}">${t.replace('T','T ')}&nbsp;· poids ${MELEC.links[t][id]}</button>`).join('')||'<span class="tag">Aucune</span>'}</div><h4>Critères d’évaluation (${c.criteria.length})</h4><ul>${c.criteria.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><details class="insp-more"><summary>Principales tâches mobilisant la compétence (BO)&nbsp;· ${main.length}</summary><ul>${main.map(t=>`<li><b>${t.replace('T','T ')}</b> ${esc(T(t).label)}</li>`).join('')}</ul></details>`}
 function showTask(id){const t=T(id),l=MELEC.links[id]||{};mark('sel',null,id);
-  $('#inspector').innerHTML=`<span class="eyebrow">Tâche · ${openU} · ${t.activity} ${esc(actName(t.activity))}</span><h3><span class="code">${t.id.replace('T','T ')}</span> ${esc(t.label)}</h3><div class="meta"><span class="tag">Autonomie ${t.autonomy.toLowerCase()}</span><span class="tag">${Object.keys(l).length} compétences</span></div><h4>Compétences mobilisées</h4><ul>${Object.entries(l).sort((x,y)=>y[1]-x[1]).map(([cid,w])=>`<li><button type="button" class="tag tag-btn" data-comp="${cid}">${cid} · poids ${w}</button> ${esc(C(cid).label)}</li>`).join('')}</ul>`}
+  $('#inspector').innerHTML=`<span class="eyebrow">Tâche&nbsp;· ${openU}&nbsp;· ${t.activity} ${esc(actName(t.activity))}</span><h3><span class="code">${t.id.replace('T','T ')}</span> ${esc(t.label)}</h3><div class="meta"><span class="tag">Autonomie ${t.autonomy.toLowerCase()}</span><span class="tag">${Object.keys(l).length} compétences</span></div><h4>Compétences mobilisées</h4><ul>${Object.entries(l).sort((x,y)=>y[1]-x[1]).map(([cid,w])=>`<li><button type="button" class="tag tag-btn" data-comp="${cid}">${cid}&nbsp;· poids ${w}</button> ${esc(C(cid).label)}</li>`).join('')}</ul>`}
 $('#unitPills').addEventListener('click',e=>{const b=e.target.closest('.act-pill');if(b)openUnit(b.dataset.u)});
 $('#actPills').addEventListener('click',e=>{const b=e.target.closest('.sub-pill');if(b)openActivity(b.dataset.a)});
 $('#compPills').addEventListener('click',e=>{const b=e.target.closest('.comp-pill');if(b)showComp(b.dataset.c)});
