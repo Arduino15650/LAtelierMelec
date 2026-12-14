@@ -430,3 +430,6 @@ html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g
 @keyframes sc-cuivre { to { background-position: 260px 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o) #studentDashboard > #studentContentTabs::after { animation: none !important; } }
 @media print { html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o) #studentDashboard > #studentContentTabs::after { display: none !important; } }
+
+/* Mes outils, petits téléphones : boutons PDF / Dupliquer / Supprimer sur une seule ligne chacun */
+@media (max-width: 420px) { html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o) #studentDashboard .ot-doc .ot-doc-actions > button:not(.ot-open) { font-size: 13px !important; padding-inline: 4px !important; letter-spacing: 0 !important; } }
