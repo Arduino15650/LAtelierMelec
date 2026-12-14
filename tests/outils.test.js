@@ -202,7 +202,8 @@ test('export Word : bibliothèque et licence présentes, script chargé dans l�
   assert.ok(fs.statSync(path.join(root, 'docx.min.js')).size > 100000);
   assert.match(fs.readFileSync(path.join(root, 'DOCX-LICENSE.txt'), 'utf8'), /MIT/);
   const html = fs.readFileSync(path.join(root, 'eleve.html'), 'utf8');
-  const word = html.indexOf('outils-word.js'), main = html.indexOf('src="outils.js');
+  // Chargés après la connexion (window.MELEC_LAZY), dans l'ordre de la liste.
+  const word = html.indexOf('outils-word.js'), main = html.indexOf('"outils.js');
   assert.ok(word > 0 && word < main, 'outils-word.js avant outils.js');
   const code = fs.readFileSync(path.join(root, 'outils-word.js'), 'utf8');
   assert.match(code, /window\.MelecOutilsWord = \{ build/);
