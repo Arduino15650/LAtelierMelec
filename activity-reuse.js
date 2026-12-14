@@ -31,7 +31,7 @@
   function applyTones(){
     document.querySelectorAll('#activitiesView .activity-card').forEach(card=>{
       const action=card.querySelector('button[onclick^="grade("]')?.getAttribute('onclick')||'';
-      const id=action.match(/grade\('([^']+)'\)/)?.[1];
+      const id=action.match(/grade\(['"]([^'"]+)['"]\)/)?.[1];
       const activity=state.activities.find(item=>item.id===id);
       if(activity)card.dataset.tone=String(tone(familyId(activity)));
     });
