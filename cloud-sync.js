@@ -24,7 +24,11 @@
   let serial = 0;
   // Collègue de l'équipe magasin sans compte enseignant : la page n'ouvre que le magasin.
   let teamMode = false;
+  // Onglet mis en pause parce que l'espace a été ouvert dans un autre onglet du même navigateur.
+  let paused = false;
   const originalSave = save;
+  const tabId = Math.random().toString(36).slice(2);
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('melec-espace-enseignant') : null;
 
   function status(message, error) {
     syncStatus.textContent = message;
@@ -48,6 +52,83 @@
     document.documentElement.classList.remove('cloud-resuming');
     retryButton.hidden = true;
     status('Synchronisé');
+    // Un seul onglet actif à la fois : les autres onglets de ce compte se mettent en pause.
+    if (channel && userId) channel.postMessage({ type: 'actif', userId, tabId });
+  }
+  // Deux onglets qui modifient chacun leur copie créaient deux versions différentes et bloquaient l'espace :
+  // l'onglet le plus ancien se met en pause dès qu'un autre onglet ouvre l'espace.
+  function pause() {
+    if (paused) return;
+    paused = true;
+    clearTimeout(timer);
+    lock();
+    byId('cloudLoginPane').hidden = true;
+    byId('cloudImportPane').hidden = true;
+    byId('cloudConflict').hidden = true;
+    byId('cloudUseHere').hidden = false;
+    gateMessage('Votre espace est ouvert dans un autre onglet. Cet onglet est en pause pour ne pas créer deux versions différentes de vos données.');
+  }
+  if (channel) channel.onmessage = event => {
+    const message = event.data || {};
+    if (message.type === 'actif' && message.tabId !== tabId && message.userId && message.userId === userId && !conflicted) pause();
+  };
+  // Deux versions existent (copie de ce poste non envoyée, et version en ligne plus récente) :
+  // la personne choisit celle à garder ; l'autre est d'abord téléchargée dans un fichier de secours.
+  function showConflict() {
+    conflicted = true;
+    clearTimeout(timer);
+    lock();
+    document.documentElement.classList.remove('cloud-resuming');
+    byId('cloudLoginPane').hidden = true;
+    byId('cloudImportPane').hidden = true;
+    byId('cloudConflict').hidden = false;
+    byId('cloudSignOutGate').hidden = false;
+    gateMessage('Deux versions de vos données existent : celle enregistrée en ligne et celle de ce poste, qui n’a pas pu être envoyée. Choisissez celle à garder : l’autre sera d’abord enregistrée dans un fichier de secours.', 'error');
+  }
+  function downloadBackup(data, origin) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'latelier-secours-' + origin + '-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }
+  async function keepCloud() {
+    const pending = readPending();
+    if (pending) downloadBackup(pending.data, 'ce-poste');
+    try {
+      localStorage.removeItem(pendingKey());
+      localStorage.removeItem(REVISION_PREFIX + userId);
+    } catch { /* la version en ligne est relue de toute façon */ }
+    conflicted = false;
+    byId('cloudConflict').hidden = true;
+    byId('cloudSignOutGate').hidden = true;
+    await begin();
+  }
+  async function keepLocal() {
+    const pending = readPending();
+    if (!pending) return keepCloud();
+    if (!confirm('Remplacer la version en ligne par celle de ce poste ? La version en ligne sera d’abord enregistrée dans un fichier de secours.')) return;
+    gateMessage('Enregistrement de la version de ce poste…');
+    const row = await cloudRow();
+    if (!row) throw new Error('Sauvegarde cloud introuvable.');
+    downloadBackup(row.data, 'en-ligne');
+    const current = Number(row.revision);
+    const rows = await api('melec_state?user_id=eq.' + encodeURIComponent(userId) + '&revision=eq.' + current + '&select=revision', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify({ data: pending.data, revision: current + 1, updated_at: new Date().toISOString() })
+    });
+    if (!rows || rows.length !== 1) throw new Error('La version en ligne vient encore de changer. Choisissez à nouveau.');
+    revision = Number(rows[0].revision);
+    try { localStorage.removeItem(pendingKey()); } catch { /* déjà enregistrée en ligne */ }
+    conflicted = false;
+    byId('cloudConflict').hidden = true;
+    byId('cloudSignOutGate').hidden = true;
+    installData(pending.data);
+    unlock();
   }
   function pendingKey() { return PENDING_PREFIX + userId; }
   function readPending() {
@@ -163,10 +244,7 @@
     const pending = readPending();
     if (pending) {
       if (pending.revision !== revision) {
-        document.documentElement.classList.remove('cloud-resuming');
-        conflicted = true;
-        gateMessage('Deux versions différentes existent. Vos changements locaux sont conservés dans ce navigateur. Ne réimportez pas : contactez-nous avant de continuer.', 'error');
-        byId('cloudSignOutGate').hidden = false;
+        showConflict();
         return;
       }
       installData(pending.data);
@@ -217,8 +295,7 @@
     const pending = readPending();
     if (!pending) return;
     if (pending.revision !== revision) {
-      conflicted = true;
-      status('Conflit : données locales préservées. Rechargez sans modifier.', true);
+      showConflict();
       return;
     }
     sending = true;
@@ -233,8 +310,7 @@
           updated_at: new Date().toISOString() })
       });
       if (!rows || rows.length !== 1) {
-        conflicted = true;
-        status('Une autre version existe. Données locales préservées.', true);
+        showConflict();
         return;
       }
       revision = Number(rows[0].revision);
@@ -281,7 +357,7 @@
   }
   save = function () {
     try { if (userId) localStorage.removeItem(REVISION_PREFIX + userId); } catch { /* ne pas bloquer la sauvegarde */ }
-    if (teamMode) return;
+    if (teamMode || paused) return;
     if (!ready || !userId) { originalSave(); return; }
     // Une seule sérialisation de l'état : même contenu que originalSave() puis
     // JSON.stringify({ data: state, revision }), deux fois moins de calcul à chaque clic.
@@ -377,6 +453,10 @@
   }
   byId('cloudSignOut').addEventListener('click', () => signOut(false));
   byId('cloudSignOutGate').addEventListener('click', () => signOut(true));
+  const conflictError = error => gateMessage(error.message, 'error');
+  byId('cloudKeepCloud').addEventListener('click', () => keepCloud().catch(conflictError));
+  byId('cloudKeepLocal').addEventListener('click', () => keepLocal().catch(conflictError));
+  byId('cloudUseHere').addEventListener('click', () => window.location.reload());
   retryButton.addEventListener('click', () => {retryButton.hidden = true;begin().catch(handleResumeError);});
   function handleResumeError(error) {
     document.documentElement.classList.remove('cloud-resuming');

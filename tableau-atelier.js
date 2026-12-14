@@ -84,7 +84,7 @@
       return `<li class="ta-ligne ta-${b.etat}">
         <span class="ta-levier" aria-hidden="true"><span></span></span>
         <span class="ta-ligne-txt"><b>${titre(a.title||'Activité sans titre')}</b><span class="ta-etat"><i aria-hidden="true"></i>${ETATS[b.etat]} · ${b.evalues}/${b.pupils} élèves${a.className?` · ${echapper(a.className)}`:''}</span><span class="ta-jauge" aria-hidden="true"><span style="width:${pct}%"></span></span></span>
-        <button type="button" class="ta-evaluer" onclick="grade('${echapper(a.id)}')" aria-label="Évaluer ${echapper(a.title||'l’activité')}">Évaluer ›</button>
+        <button type="button" class="ta-evaluer" onclick="grade(${echapper(JSON.stringify(String(a.id??'')))})" aria-label="Évaluer ${echapper(a.title||'l’activité')}">Évaluer ›</button>
       </li>`;
     }).join('');
     const compteur=(liste,etat,libelle)=>`<div class="ta-compteur ta-${etat}"><b>${liste.length}</b><span><i aria-hidden="true"></i>${libelle}</span></div>`;
