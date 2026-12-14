@@ -174,7 +174,7 @@
     const companies = () => cache.companies;
     const sectors = [...new Set(companies().flatMap(c => c.data.secteurs || []))].sort(collator.compare);
     const cities = [...new Set(companies().map(c => c.data.ville).filter(Boolean))].sort(collator.compare);
-    const search = el('input', { type: 'search', placeholder: 'Nom, adresse, ville, métier, SIRET…', 'aria-label': 'Rechercher une entreprise', oninput: event => { state.query = event.target.value; state.page = 1; clearTimeout(typing); typing = setTimeout(draw, 160); } });
+    const search = el('input', { type: 'search', placeholder: 'Nom, ville, métier, SIRET…', 'aria-label': 'Rechercher une entreprise', oninput: event => { state.query = event.target.value; state.page = 1; clearTimeout(typing); typing = setTimeout(draw, 160); } });
     const sectorSelect = el('select', { 'aria-label': 'Secteur', onchange: event => { state.sector = event.target.value; state.page = 1; draw(); } }, option('', 'Tous les secteurs'), sectors.map(s => option(s)));
     const citySelect = el('select', { 'aria-label': 'Ville', onchange: event => { state.city = event.target.value; state.page = 1; draw(); } }, option('', 'Toutes les villes'), cities.map(s => option(s)));
     const availability = options.teacher ? el('select', { 'aria-label': 'Disponibilité', onchange: event => { state.availability = event.target.value; state.page = 1; draw(); } },
@@ -269,7 +269,7 @@
       line('Téléphone', d.telephone, d.telephone ? 'tel:' + d.telephone.replace(/\s/g, '') : null), line('Portable', d.portable),
       line('E-mail', d.email, d.email ? 'mailto:' + d.email : null),
       line('Site web', d.siteWeb, d.siteWeb ? (/^https?:/i.test(d.siteWeb) ? d.siteWeb : 'https://' + d.siteWeb) : null),
-      line('Responsable', [d.contactNom, d.contactFonction].filter(Boolean).join(' · ')), line('Tél. responsable', d.contactTelephone), line('E-mail responsable', d.contactEmail),
+      line('Responsable', [d.contactNom, d.contactFonction].filter(Boolean).join('\u00a0· ')), line('Tél. responsable', d.contactTelephone), line('E-mail responsable', d.contactEmail),
       line('Carte', placeLabel(d)),
       line('Accueil des stagiaires', d.acceptation), line('Capacité', d.capacite ? String(d.capacite) : ''), line('SIRET', d.siret), line('APE', d.ape));
   }
@@ -310,7 +310,7 @@
     p_method: values.method, p_contact: values.contact, p_notes: values.notes, p_start: values.start, p_end: values.end }) });
   function reportLine(r, label, onEdit) {
     return el('div', { class: 'pfmp-report' },
-      el('div', { class: 'pfmp-report-head' }, el('span', { class: statusClass(r.status), text: r.status }), el('b', { text: label }), el('span', { class: 'pfmp-muted', text: dateFr(r.date) + (r.method ? ' · ' + r.method : '') })),
+      el('div', { class: 'pfmp-report-head' }, el('span', { class: statusClass(r.status), text: r.status }), el('b', { text: label }), el('span', { class: 'pfmp-muted', text: dateFr(r.date) + (r.method ? '\u00a0· ' + r.method : '') })),
       r.contact ? el('p', { class: 'pfmp-muted', text: 'Interlocuteur : ' + r.contact }) : null,
       el('p', { class: 'pfmp-notes', text: r.notes }),
       r.status === 'Accepté' && (r.start_date || r.end_date) ? el('p', { class: 'pfmp-muted', text: 'PFMP du ' + dateFr(r.start_date) + ' au ' + dateFr(r.end_date) }) : null,
@@ -380,7 +380,7 @@
           el('button', { type: 'button', class: 'warn', text: 'Supprimer l’entreprise', onclick: remove })));
       function editReport(r) {
         const picker = r.id ? null : field('Élève *', el('select', { required: true, id: 'pfmpStudentPick' }, option('', 'Choisir un élève…'),
-          students.filter(s => !s.blocked_at).map(s => option(s.user_id, s.last_name + ' ' + s.first_name + (className(s.class_id) ? ' · ' + className(s.class_id) : '')))));
+          students.filter(s => !s.blocked_at).map(s => option(s.user_id, s.last_name + ' ' + s.first_name + (className(s.class_id) ? '\u00a0· ' + className(s.class_id) : '')))));
         fill(body, reportForm(r, async values => {
           const student = r.student_id || picker.querySelector('select').value;
           if (!student) throw new Error('Choisissez l’élève.');
@@ -570,7 +570,7 @@
               } else missed++;
             } catch { missed++; }
             done++;
-            geoStatus.textContent = 'Localisation : ' + done + ' / ' + todo.length + ' · ' + placed + ' placée(s) · ' + missed + ' adresse(s) non reconnue(s)';
+            geoStatus.textContent = 'Localisation : ' + done + ' / ' + todo.length + '\u00a0· ' + placed + ' placée(s) · ' + missed + ' adresse(s) non reconnue(s)';
           }
         };
         await Promise.all([worker(), worker(), worker(), worker()]);
@@ -674,7 +674,7 @@
           followup.visit_date ? el('p', { text: 'Visite en entreprise : ' + dateFr(followup.visit_date) }) : null,
           followup.appreciation ? el('p', { class: 'pfmp-notes', text: followup.appreciation }) : null) : null,
         el('section', { class: 'pfmp-panel' }, el('h3', { text: 'Mon entreprise' }),
-          company ? el('div', {}, el('p', {}, el('b', { text: companyName(company) }), ' · ' + [company.data.codePostal, company.data.ville].filter(Boolean).join(' ')),
+          company ? el('div', {}, el('p', {}, el('b', { text: companyName(company) }), '\u00a0· ' + [company.data.codePostal, company.data.ville].filter(Boolean).join(' ')),
             accepted?.start_date ? el('p', { text: 'PFMP du ' + dateFr(accepted.start_date) + ' au ' + dateFr(accepted.end_date) }) : null,
             el('button', { type: 'button', text: 'Voir la fiche', onclick: () => openCompany(company, detail) }))
             : el('p', { class: 'portal-small', text: 'Pas encore d’entreprise. Cherchez ci-dessous, contactez les entreprises et notez chaque démarche. Quand une entreprise accepte, elle vous est réservée.' })),

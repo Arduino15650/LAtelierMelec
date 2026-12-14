@@ -245,7 +245,7 @@
       el('section', { class: 'su-note' }, el('strong', { text: 'Référentiel officiel MELEC 2024' }),
         el('p', { text: 'E31 regroupe désormais réalisation et mise en service (coefficient 7). E32 couvre la maintenance d’une installation (coefficient 2).' })),
       el('section', { class: 'su-exam-cards' }, K.exams.map(e => el('article', {}, el('header', {}, el('span', { text: e.label }), el('b', { text: 'Coef. ' + e.coefficient })),
-        el('h4', { text: e.title }), el('p', { text: e.competencies.map(c => c.code).join(' · ') }), el('small', { text: plural(e.competencies.length, 'compétence') })))),
+        el('h4', { text: e.title }), el('p', { text: e.competencies.map(c => c.code).join('\u00a0· ') }), el('small', { text: plural(e.competencies.length, 'compétence') })))),
       el('section', { class: 'su-levels' }, el('h4', { text: 'Niveaux d’acquisition · N1 à N4' }),
         el('div', {}, K.levels.map((l, i) => el('article', { style: `border-top-color:${l.color};--su-niveau:${l.color}` }, el('header', {}, el('span', { style: `background:${l.color}`, text: l.code }), el('b', { text: l.title }), el('small', { text: Math.round(l.factor * 100) + '%' })), el('p', { text: K.levelDescriptions[i] }))))));
   }
@@ -299,7 +299,7 @@
           el('button', { type: 'button', class: 'su-primary', text: '+ Créer la liste', onclick: () => { if (teacherClass) { peopleClass = teacherClass; personDraft.className = teacherClass; go('professeurs'); } } }),
           el('p', { class: 'su-sep', text: 'Importer pour ajouter ou mettre à jour sans doublon' }),
           el('button', { type: 'button', text: '+ Importer Excel (enseignants)', onclick: () => pickFile('.xlsx,.xls,.csv', importTeachers) }))),
-      el('h4', { class: 'su-section', text: `Classes créées · ${S.schoolYear}` }),
+      el('h4', { class: 'su-section', text: `Classes créées\u00a0· ${S.schoolYear}` }),
       el('section', { class: 'su-class-cards' }, S.classes.length ? S.classes.map(c => el('article', {},
         el('div', {}, el('span', { text: 'Classe' }), el('b', { text: c })),
         el('p', {}, el('span', { text: 'Nombre d’élèves' }), el('b', { text: S.students.filter(s => s.className === c).length })),
@@ -338,7 +338,7 @@
     keys.forEach(([k]) => { inputs[k] = el('input', { type: k === 'email' ? 'email' : 'text' }); });
     const tutorClass = classSelect(personDraft.className || '', v => { personDraft.className = v; personDraft.pfmpId = ''; personDraft.studentIds = []; render(); }, 'Choisir une classe');
     const pfmpSel = el('select', { disabled: !personDraft.className || null, onchange: e => { personDraft.pfmpId = e.target.value; } }, option('', 'Choisir une PFMP'),
-      S.pfmps.filter(p => p.className === personDraft.className).map(p => option(p.id, `${p.name} · ${p.startDate} au ${p.endDate}`, p.id === personDraft.pfmpId)));
+      S.pfmps.filter(p => p.className === personDraft.className).map(p => option(p.id, `${p.name}\u00a0· ${p.startDate} au ${p.endDate}`, p.id === personDraft.pfmpId)));
     const picks = S.students.filter(s => s.className === personDraft.className).sort(byName).map(st => el('label', { class: 'su-check' },
       el('input', { type: 'checkbox', checked: (personDraft.studentIds || []).includes(st.id) || null, onchange: e => { const set = new Set(personDraft.studentIds || []); e.target.checked ? set.add(st.id) : set.delete(st.id); personDraft.studentIds = [...set]; } }),
       el('span', { text: `${st.lastName} ${st.firstName}` })));
@@ -369,7 +369,7 @@
     // Entreprise choisie dans l'annuaire PFMP du site : coordonnées et contact repris sans ressaisie.
     let companyPick = null;
     if (isTutor) {
-      const list = el('datalist', { id: 'suCompanyList' }), search = el('input', { type: 'search', list: 'suCompanyList', placeholder: 'Raison sociale, ville… (annuaire PFMP)' });
+      const list = el('datalist', { id: 'suCompanyList' }), search = el('input', { type: 'search', list: 'suCompanyList', placeholder: 'Nom ou ville' });
       let rows = [];
       search.addEventListener('change', () => {
         const d = rows.find(r => r.label === search.value)?.data;
@@ -404,7 +404,7 @@
           el('button', { type: 'button', text: '⤓ Modèle Excel', onclick: () => template().catch(error => alert(error.message)) }),
           el('button', { type: 'button', class: 'su-primary', text: '+ Importer Excel', onclick: () => pickFile('.xlsx,.xls,.csv', importTutors) })) : null,
       el('section', { class: 'su-filter' }, isTutor
-        ? field('Afficher les informations d’un élève', el('select', { onchange: e => { tutorStudent = e.target.value; render(); } }, option('', 'Choisir un élève'), tutorStudents.map(s => option(s.id, `${s.lastName} ${s.firstName} · ${s.className}`, s.id === tutorStudent))))
+        ? field('Afficher les informations d’un élève', el('select', { onchange: e => { tutorStudent = e.target.value; render(); } }, option('', 'Choisir un élève'), tutorStudents.map(s => option(s.id, `${s.lastName} ${s.firstName}\u00a0· ${s.className}`, s.id === tutorStudent))))
         : field('Afficher l’équipe pédagogique de la classe', classSelect(peopleClass, v => { peopleClass = v; render(); })),
         el('small', { text: isTutor ? (tutorStudent ? plural(list.length, 'entreprise') + ' trouvée(s)' : tutorStudents.length ? 'Les détails restent masqués jusqu’à la sélection d’un élève.' : 'Aucun élève n’est encore associé à une entreprise.') : (peopleClass ? plural(list.length, 'enseignant') : '') })),
       (isTutor ? tutorStudent : peopleClass) ? table(isTutor ? ['Structure d’accueil', 'Raison sociale', 'Adresse de l’entreprise', 'Téléphone entreprise', 'Nom du tuteur', 'Prénom du tuteur', 'PFMP', 'Classe', 'Élève(s)', 'E-mail', 'Téléphone du tuteur', '']
@@ -449,7 +449,7 @@
             el('button', { type: 'button', class: 'su-icon', text: '✎', 'aria-label': 'Modifier ' + period.name, onclick: () => { periodDraft = { ...period }; render(); } }),
             el('button', { type: 'button', class: 'su-icon danger', text: '🗑', 'aria-label': 'Supprimer ' + period.name, onclick: () => { if (confirm(`Supprimer définitivement la période « ${period.name} » ?`)) mutate(x => ({ ...x, periods: x.periods.filter(i => i.id !== period.id), activities: x.activities.map(a => a.periodId === period.id ? { ...a, periodId: '' } : a) })); } }))))),
         el('article', { class: 'su-card' }, el('h4', { text: editingActivity ? 'Modifier l’activité' : 'Nouvelle activité' }), el('p', { class: 'su-muted', text: 'La sélection multiple des élèves est autorisée.' }),
-          el('div', { class: 'su-fields' }, field('Titre de l’activité', el('input', { value: d.title, placeholder: 'Ex. Câblage d’un tableau électrique', oninput: e => { d.title = e.target.value; } })),
+          el('div', { class: 'su-fields' }, field('Titre de l’activité', el('input', { value: d.title, placeholder: 'Ex. Câblage TGBT', oninput: e => { d.title = e.target.value; } })),
             field('Date', el('input', { type: 'date', value: d.date, oninput: e => { d.date = e.target.value; } })),
             field('Période', el('select', { onchange: e => { d.periodId = e.target.value; } }, option('', 'Sans période'), S.periods.map(x => option(x.id, x.name, x.id === d.periodId)))),
             field('Classe', classSelect(d.className, v => { d.className = v; d.studentIds = []; render(); })),
@@ -463,11 +463,11 @@
           el('div', { class: 'su-actions' }, editingActivity ? el('button', { type: 'button', text: 'Annuler', onclick: () => { editingActivity = ''; activityDraft = emptyActivity(); render(); } }) : null,
             el('button', { type: 'button', class: 'su-primary', text: editingActivity ? 'Enregistrer les modifications' : '✓ Créer l’activité', onclick: saveActivity })))),
       el('h4', { class: 'su-section', text: 'Activités créées' }),
-      el('section', { class: 'su-filter' }, field('Afficher les détails d’une activité', el('select', { onchange: e => { activityDetails = e.target.value; render(); } }, option('', 'Choisir une activité'), S.activities.map(a => option(a.id, `${a.title} · ${a.className}`, a.id === activityDetails)))),
+      el('section', { class: 'su-filter' }, field('Afficher les détails d’une activité', el('select', { onchange: e => { activityDetails = e.target.value; render(); } }, option('', 'Choisir une activité'), S.activities.map(a => option(a.id, `${a.title}\u00a0· ${a.className}`, a.id === activityDetails)))),
         el('small', { text: S.activities.length ? plural(S.activities.length, 'activité') + ' enregistrée(s)' : 'Aucune activité créée.' })),
       shown.length ? shown.map(a => { const period = S.periods.find(x => x.id === a.periodId);
-        return el('article', { class: 'su-card su-activity' }, el('header', {}, el('div', {}, el('small', { text: `${period?.name || 'Sans période'} · ${a.date || 'Date non renseignée'}` }), el('h4', { text: a.title }),
-            el('p', { text: `${a.className} · ${plural(a.studentIds.length, 'élève')} · ${a.examKeys.map(examLabel).filter(Boolean).join(' · ')}` })),
+        return el('article', { class: 'su-card su-activity' }, el('header', {}, el('div', {}, el('small', { text: `${period?.name || 'Sans période'}\u00a0· ${a.date || 'Date non renseignée'}` }), el('h4', { text: a.title }),
+            el('p', { text: `${a.className}\u00a0· ${plural(a.studentIds.length, 'élève')}\u00a0· ${a.examKeys.map(examLabel).filter(Boolean).join('\u00a0· ')}` })),
             el('div', {}, el('button', { type: 'button', class: 'su-icon', text: '✎', 'aria-label': 'Modifier', onclick: () => { editingActivity = a.id; activityDraft = { title: a.title, description: a.description, date: a.date, periodId: a.periodId, className: a.className, studentIds: [...a.studentIds], examKeys: [...a.examKeys] }; render(); } }),
               el('button', { type: 'button', class: 'su-icon danger', text: '🗑', 'aria-label': 'Supprimer', onclick: () => { if (!confirm(`Supprimer définitivement l’activité « ${a.title} » et toutes ses évaluations ?`)) return;
                 rpc('suivi_purge', { p_kind: 'activity', p_id: a.id }).catch(error => say(error.message, true)); activityDetails = '';
@@ -481,10 +481,10 @@
   function evaluationHub() {
     const a = S.activities.find(x => x.id === S.selectedActivity);
     if (!a) return el('div', { class: 'su-page' }, heading('ÉVALUATIONS', 'E2 · E31 · E32', 'Choisissez d’abord une activité en atelier.'), el('button', { type: 'button', class: 'su-primary', text: '← Voir les activités', onclick: () => go('activites') }));
-    return el('div', { class: 'su-page' }, heading('ÉVALUATIONS', 'E2 · E31 · E32', `Activité : ${a.title} · ${a.className}`),
-      el('section', { class: 'su-card' }, el('strong', { text: 'Élèves concernés' }), el('p', { text: a.studentIds.map(id => S.students.find(s => s.id === id)).filter(Boolean).map(s => `${s.lastName} ${s.firstName}`).join(' · ') })),
+    return el('div', { class: 'su-page' }, heading('ÉVALUATIONS', 'E2 · E31 · E32', `Activité : ${a.title}\u00a0· ${a.className}`),
+      el('section', { class: 'su-card' }, el('strong', { text: 'Élèves concernés' }), el('p', { text: a.studentIds.map(id => S.students.find(s => s.id === id)).filter(Boolean).map(s => `${s.lastName} ${s.firstName}`).join('\u00a0· ') })),
       el('section', { class: 'su-exam-cards' }, K.exams.filter(e => a.examKeys.includes(e.key)).map(e => el('button', { type: 'button', class: 'su-exam-link', onclick: () => go('exam', e.key) },
-        el('header', {}, el('span', { text: e.label }), el('b', { text: 'Coef. ' + e.coefficient })), el('h4', { text: e.title }), el('p', { text: e.competencies.map(c => c.code).join(' · ') }), el('small', { text: plural(e.competencies.length, 'compétence') + ' →' })))),
+        el('header', {}, el('span', { text: e.label }), el('b', { text: 'Coef. ' + e.coefficient })), el('h4', { text: e.title }), el('p', { text: e.competencies.map(c => c.code).join('\u00a0· ') }), el('small', { text: plural(e.competencies.length, 'compétence') + ' →' })))),
       el('button', { type: 'button', text: '← Retour aux activités', onclick: () => go('activites') }));
   }
 
@@ -492,10 +492,10 @@
   function examPage() {
     const exam = K.exams.find(e => e.key === examKey) || K.exams[0];
     const pfmp = S.pfmps.find(p => p.id === S.selectedPfmp);
-    const activity = S.activities.find(a => a.id === S.selectedActivity) || (pfmp ? { id: pfmp.id, title: `PFMP · ${pfmp.name}`, className: pfmp.className, studentIds: Object.keys(pfmp.assignments), examKeys: K.exams.map(e => e.key) } : undefined);
+    const activity = S.activities.find(a => a.id === S.selectedActivity) || (pfmp ? { id: pfmp.id, title: `PFMP\u00a0· ${pfmp.name}`, className: pfmp.className, studentIds: Object.keys(pfmp.assignments), examKeys: K.exams.map(e => e.key) } : undefined);
     const slot = pfmp ? K.pfmpEvaluationSlot(exam.key, pfmp.id) : K.evaluationSlot(exam.key, activity?.id);
     const pickable = S.selectedActivity ? S.students.filter(s => activity?.studentIds.includes(s.id)) : pfmp ? S.students.filter(s => pfmp.assignments[s.id]) : S.students;
-    const picker = field('Élève à évaluer', el('select', { onchange: e => { S.selected = e.target.value; render(); } }, option('', 'Sélectionner un élève'), pickable.sort(byName).map(st => option(st.id, `${st.lastName} ${st.firstName} · ${st.className}`, st.id === S.selected))));
+    const picker = field('Élève à évaluer', el('select', { onchange: e => { S.selected = e.target.value; render(); } }, option('', 'Sélectionner un élève'), pickable.sort(byName).map(st => option(st.id, `${st.lastName} ${st.firstName}\u00a0· ${st.className}`, st.id === S.selected))));
     const back = () => go(S.selectedActivity ? 'evaluations' : 'pfmp');
     const st = S.students.find(x => x.id === S.selected);
     if (!st) return el('div', { class: 'su-page' }, heading(exam.label, exam.title, 'Sélectionnez un élève pour commencer l’évaluation.', picker), el('button', { type: 'button', text: '← Retour', onclick: back }));
@@ -516,7 +516,7 @@
     const choiceRow = (text, id, fieldName, disabled) => el('div', { class: 'su-choice' }, el('p', { text }), el('div', {}, ['NE', ...K.levels.map(l => l.code)].map((code, j) =>
       el('button', { type: 'button', disabled: disabled || null, class: ev[fieldName][id] === code ? 'sel' : '', style: j ? `--level:${K.levels[j - 1].color}` : null, text: code, onclick: () => toggleChoice(fieldName, id, code) }))));
     return el('div', { class: 'su-page su-exam' },
-      heading(exam.label, exam.title, `${st.lastName} ${st.firstName} · ${st.className}${activity ? ' · ' + activity.title : ''}`,
+      heading(exam.label, exam.title, `${st.lastName} ${st.firstName}\u00a0· ${st.className}${activity ? '\u00a0· ' + activity.title : ''}`,
         el('div', { class: 'su-actions' }, el('button', { type: 'button', text: S.selectedActivity ? '← Épreuves de l’élève' : '← Retour à la PFMP', onclick: back }), picker,
           el('button', { type: 'button', text: '⎙ Imprimer', onclick: () => print() }), el('button', { type: 'button', text: '⤓ PDF', onclick: () => exportExamPdf(exam, st, activity, ev, total).catch(error => alert(error.message)) }))),
       locked ? el('p', { class: 'su-warn', role: 'status', text: 'Évaluation verrouillée : l’attestation est signée ou verrouillée. Le responsable doit d’abord la déverrouiller.' }) : null,
@@ -542,10 +542,10 @@
       el('section', { class: 'su-card su-fields' }, field('Appréciation', el('textarea', { disabled: locked || null, value: ev.appreciation || '', oninput: e => patch({ appreciation: e.target.value }, false) }), 'su-wide'),
         field('Date d’évaluation', el('input', { type: 'date', disabled: locked || null, value: ev.date || '', onchange: e => patch({ date: e.target.value }) })),
         field('Évaluateurs / jury', el('select', { disabled: locked || null, onchange: e => patch({ jury: e.target.value }) }, option('', 'Sélectionner dans l’équipe pédagogique'),
-          jury.map(p => option(`${p.firstName} ${p.lastName}`, `${p.firstName} ${p.lastName}${p.className ? ' · ' + p.className : ''}`, ev.jury === `${p.firstName} ${p.lastName}`))))),
-      el('nav', { class: 'su-exam-nav' }, prev ? el('button', { type: 'button', text: `← ${prev.label} · ${prev.title}`, onclick: () => go('exam', prev.key) }) : el('span'),
+          jury.map(p => option(`${p.firstName} ${p.lastName}`, `${p.firstName} ${p.lastName}${p.className ? '\u00a0· ' + p.className : ''}`, ev.jury === `${p.firstName} ${p.lastName}`))))),
+      el('nav', { class: 'su-exam-nav' }, prev ? el('button', { type: 'button', text: `← ${prev.label}\u00a0· ${prev.title}`, onclick: () => go('exam', prev.key) }) : el('span'),
         el('button', { type: 'button', text: S.selectedActivity ? 'Toutes les épreuves' : 'Suivi de la PFMP', onclick: back }),
-        next ? el('button', { type: 'button', class: 'su-primary', text: `${next.label} · ${next.title} →`, onclick: () => go('exam', next.key) })
+        next ? el('button', { type: 'button', class: 'su-primary', text: `${next.label}\u00a0· ${next.title} →`, onclick: () => go('exam', next.key) })
           : pfmp ? el('button', { type: 'button', class: 'su-primary', disabled: !canOpenAttestation || null, title: canOpenAttestation ? 'Ouvrir l’attestation de stage' : 'Renseignez chaque compétence, tâche et critère des épreuves affectées à l’élève, ainsi que la date et le jury.',
               text: 'Attestation de stage ' + (canOpenAttestation ? '→' : '🔒'), onclick: () => go('attestations') }) : el('span')));
   }
@@ -573,7 +573,7 @@
           el('div', { class: 'su-logo' }, el('span', { text: 'Logo de l’établissement' }), h.logoDataUrl ? el('img', { src: h.logoDataUrl, alt: 'Logo de l’établissement' }) : el('b', { text: 'Ajouter un logo' }),
             el('div', { class: 'su-actions' }, el('button', { type: 'button', text: h.logoDataUrl ? 'Remplacer' : 'Choisir une image', onclick: () => pickFile('image/png,image/jpeg,image/webp', file => optimizeLogo(file).then(url => setHeader({ logoDataUrl: url }, true)).catch(error => alert(error.message))) }),
               h.logoDataUrl ? el('button', { type: 'button', class: 'danger', text: 'Retirer', onclick: () => setHeader({ logoDataUrl: '' }, true) }) : null)),
-          el('div', { class: 'su-fields' }, field('Nom du lycée', el('input', { value: h.schoolName, placeholder: 'Ex. Lycée Professionnel…', oninput: e => setHeader({ schoolName: e.target.value }, false) })),
+          el('div', { class: 'su-fields' }, field('Nom du lycée', el('input', { value: h.schoolName, placeholder: 'Ex. Lycée P. Curie', oninput: e => setHeader({ schoolName: e.target.value }, false) })),
             field('Adresse complète', el('textarea', { rows: 2, value: h.address, placeholder: 'Numéro, voie, code postal et ville', oninput: e => setHeader({ address: e.target.value }, false) }), 'su-wide'),
             field('Contact téléphonique', el('input', { type: 'tel', value: h.phone, placeholder: 'Ex. 02 00 00 00 00', oninput: e => setHeader({ phone: e.target.value }, false) })),
             field('E-mail DDFPT', el('input', { type: 'email', value: h.ddfptEmail, placeholder: 'ddfpt@etablissement.fr', oninput: e => setHeader({ ddfptEmail: e.target.value }, false) })))),
@@ -586,7 +586,7 @@
           el('button', { type: 'button', class: 'su-primary', text: editingPfmp ? 'Enregistrer les modifications' : '✓ Créer la PFMP', onclick: savePfmp }))) : null,
       S.pfmps.length ? S.pfmps.map(pfmp => {
         const students = S.students.filter(s => pfmp.assignments[s.id]).sort(byName), teachers = S.teachers.filter(t => !t.className || t.className === pfmp.className);
-        return el('article', { class: 'su-card su-pfmp' }, el('header', {}, el('div', {}, el('h4', { text: pfmp.name }), el('span', { text: `${dateFr(pfmp.startDate)} → ${dateFr(pfmp.endDate)}` }), el('p', { text: `${pfmp.className} · ${plural(students.length, 'élève')}` })),
+        return el('article', { class: 'su-card su-pfmp' }, el('header', {}, el('div', {}, el('h4', { text: pfmp.name }), el('span', { text: `${dateFr(pfmp.startDate)} → ${dateFr(pfmp.endDate)}` }), el('p', { text: `${pfmp.className}\u00a0· ${plural(students.length, 'élève')}` })),
             admin ? el('div', {}, el('button', { type: 'button', class: 'su-icon', text: '✎', 'aria-label': 'Modifier ' + pfmp.name, onclick: () => { editingPfmp = pfmp.id; pfmpDraft = { name: pfmp.name, startDate: pfmp.startDate, endDate: pfmp.endDate, className: pfmp.className }; render(); root.scrollIntoView(); } }),
               el('button', { type: 'button', class: 'su-icon danger', text: '🗑', 'aria-label': 'Supprimer ' + pfmp.name, onclick: () => { if (!confirm(`Supprimer définitivement la PFMP « ${pfmp.name} » et toutes ses évaluations ?`)) return;
                 rpc('suivi_purge', { p_kind: 'pfmp', p_id: pfmp.id }).catch(error => say(error.message, true));
@@ -601,10 +601,10 @@
               return [el('span', {}, el('b', { text: st.lastName + ' ' }), st.firstName),
                 admin ? el('select', { onchange: e => updateAssignment(pfmp.id, st.id, { teacherId: e.target.value }) }, option('', 'Choisir un enseignant'), teachers.map(t => option(t.id, `${t.lastName} ${t.firstName}`, t.id === a.teacherId)))
                   : el('b', { text: teacher ? `${teacher.lastName} ${teacher.firstName}` : 'Enseignant' }),
-                admin ? el('details', { class: 'su-multi' }, el('summary', { text: selected.length ? selected.map(e => e.label).join(' · ') : 'Choisir les épreuves' }),
+                admin ? el('details', { class: 'su-multi' }, el('summary', { text: selected.length ? selected.map(e => e.label).join('\u00a0· ') : 'Choisir les épreuves' }),
                     el('div', {}, K.exams.map(e => el('label', { class: 'su-check' }, el('input', { type: 'checkbox', checked: a.examKeys.includes(e.key) || null,
-                      onchange: ev => updateAssignment(pfmp.id, st.id, { examKeys: ev.target.checked ? [...a.examKeys, e.key] : a.examKeys.filter(k => k !== e.key) }) }), el('span', { text: `${e.label} · ${e.title}` })))))
-                  : el('span', { text: selected.length ? selected.map(e => e.label).join(' · ') : 'Aucune épreuve attribuée' }),
+                      onchange: ev => updateAssignment(pfmp.id, st.id, { examKeys: ev.target.checked ? [...a.examKeys, e.key] : a.examKeys.filter(k => k !== e.key) }) }), el('span', { text: `${e.label}\u00a0· ${e.title}` })))))
+                  : el('span', { text: selected.length ? selected.map(e => e.label).join('\u00a0· ') : 'Aucune épreuve attribuée' }),
                 el('div', { class: 'su-pfmp-actions' }, selected.map((e, i) => el('button', { type: 'button', onclick: () => launch(pfmp, st.id, e.key) }, el('b', { text: e.label + ' ' }), scores[i] == null ? 'Évaluer' : scores[i].toFixed(2) + '/20')),
                   average != null ? el('strong', { text: `PFMP : ${average.toFixed(2)}/20` }) : null)];
             }))));
@@ -637,7 +637,7 @@
       const item = S.attestations.find(a => a.pfmpId === pair.pfmp.id && a.studentId === pair.student.id), ready = K.attestationIsReady(S, pair.pfmp, pair.student.id);
       const signed = Boolean(item?.signedAt), locked = Boolean(item?.adminLocked || (!ready && !item?.manualUnlocked));
       return el('article', { class: 'su-card su-att-card' }, el('span', { class: 'su-status ' + (signed ? 'signed' : 'pending'), text: signed ? 'Signée et complétée' : ready || item?.manualUnlocked ? 'À compléter' : 'Évaluations incomplètes' }),
-        el('h4', { text: `${pair.student.lastName} ${pair.student.firstName}` }), el('p', { text: `${pair.student.className} · ${pair.pfmp.name}` }),
+        el('h4', { text: `${pair.student.lastName} ${pair.student.firstName}` }), el('p', { text: `${pair.student.className}\u00a0· ${pair.pfmp.name}` }),
         el('div', { class: 'su-actions' }, el('button', { type: 'button', text: 'Ouvrir', onclick: () => { S.selectedPfmp = pair.pfmp.id; S.selectedActivity = ''; S.selected = pair.student.id; signMessage = ''; render(); } }),
           admin ? el('button', { type: 'button', text: locked ? '🔓 Déverrouiller' : '🔒 Verrouiller', onclick: () => toggleLock(pair) }) : null,
           item?.signedAt ? el('button', { type: 'button', class: 'su-primary', text: '⤓ PDF', onclick: () => exportAttestationPdf(item, pair.student, pair.pfmp).catch(error => alert(error.message)) }) : null,
@@ -646,7 +646,7 @@
     return el('div', { class: 'su-page' }, heading('PAGE 08', 'Attestations de stage', admin ? 'Suivez les attestations, leur complétude et leur signature électronique.' : 'Une attestation devient accessible après l’évaluation complète de toutes les épreuves affectées à l’élève.'),
       pairs.length ? el('section', { class: 'su-card su-fields' },
         field('1. Classe', el('select', { onchange: e => { attClass = e.target.value; attPfmp = ''; attStudent = ''; render(); } }, option('', 'Choisir une classe'), classes.map(c => option(c, c, c === attClass)))),
-        field('2. Période PFMP', el('select', { disabled: !attClass || null, onchange: e => { attPfmp = e.target.value; attStudent = ''; render(); } }, option('', 'Choisir une PFMP'), S.pfmps.filter(p => p.className === attClass).map(p => option(p.id, `${p.name} · ${dateFr(p.startDate)} au ${dateFr(p.endDate)}`, p.id === attPfmp)))),
+        field('2. Période PFMP', el('select', { disabled: !attClass || null, onchange: e => { attPfmp = e.target.value; attStudent = ''; render(); } }, option('', 'Choisir une PFMP'), S.pfmps.filter(p => p.className === attClass).map(p => option(p.id, `${p.name}\u00a0· ${dateFr(p.startDate)} au ${dateFr(p.endDate)}`, p.id === attPfmp)))),
         field('3. Élève', el('select', { disabled: !attPfmp || null, onchange: e => { attStudent = e.target.value; render(); } }, option('', admin ? 'Tous les élèves de cette PFMP' : 'Choisir un élève'), studentsFor.map(s => option(s.id, `${s.lastName} ${s.firstName}`, s.id === attStudent)))),
         el('small', { text: plural(visible.length, 'attestation') + ' affichée(s)' })) : null,
       visible.length ? el('section', { class: 'su-att-list' }, visible.map(card))
@@ -681,11 +681,11 @@
         version = ''; render();
       } catch (error) { show('La signature n’a pas pu aboutir : ' + error.message); signButton.disabled = false; }
     } });
-    return el('div', { class: 'su-page' }, heading('ATTESTATION', 'Attestation de stage', `${pair.student.lastName} ${pair.student.firstName} · ${pair.student.className}`,
+    return el('div', { class: 'su-page' }, heading('ATTESTATION', 'Attestation de stage', `${pair.student.lastName} ${pair.student.firstName}\u00a0· ${pair.student.className}`,
         el('button', { type: 'button', text: '← Toutes les attestations', onclick: () => { S.selected = ''; S.selectedPfmp = ''; signMessage = ''; render(); } })),
       el('section', { class: 'su-card su-att-form' + (editable ? ' editable' : ' locked') },
         el('header', {}, el('div', {}, el('b', { text: pair.pfmp.name }), el('span', { text: ` Du ${dateFr(pair.pfmp.startDate)} au ${dateFr(pair.pfmp.endDate)}` })), el('span', { class: 'su-status ' + (current.signedAt ? 'signed' : 'pending'), text: status })),
-        el('div', { class: 'su-att-head' }, el('p', { text: [h.schoolName, h.address].filter(Boolean).join(' · ') || 'En-tête de l’établissement à compléter dans PFMP' }), el('p', { text: [h.phone, h.ddfptEmail].filter(Boolean).join(' · ') }), el('h4', { text: 'Attestation de formation en milieu professionnel' })),
+        el('div', { class: 'su-att-head' }, el('p', { text: [h.schoolName, h.address].filter(Boolean).join('\u00a0· ') || 'En-tête de l’établissement à compléter dans PFMP' }), el('p', { text: [h.phone, h.ddfptEmail].filter(Boolean).join('\u00a0· ') }), el('h4', { text: 'Attestation de formation en milieu professionnel' })),
         el('fieldset', {}, el('legend', { text: 'La structure d’accueil' }),
           field('La structure d’accueil *', input('hostStructure', {}, adminEditable), 'su-wide'), field('Raison sociale *', input('companyName', {}, adminEditable)), field('Téléphone *', input('companyPhone', { type: 'tel' }, adminEditable)),
           field('Adresse / Code postal / Ville *', input('companyAddress', {}, adminEditable), 'su-wide')),
@@ -701,7 +701,7 @@
         editable ? el('section', { class: 'su-sign' }, el('div', {}, el('h4', { text: 'Signature électronique obligatoire' }),
             el('p', { text: admin ? 'Saisissez le code actuel de Microsoft Authenticator pour valider et signer définitivement le document.' : 'Saisissez le code actuel de Microsoft Authenticator pour signer définitivement et transmettre le document.' })), code, signButton) : null,
         message,
-        current.signedAt ? el('footer', { class: 'su-actions' }, el('span', {}, '✓ Signée par ', el('b', { text: current.signedBy }), ` · ${new Date(current.signedAt).toLocaleString('fr-FR')}`),
+        current.signedAt ? el('footer', { class: 'su-actions' }, el('span', {}, '✓ Signée par ', el('b', { text: current.signedBy }), `\u00a0· ${new Date(current.signedAt).toLocaleString('fr-FR')}`),
           el('button', { type: 'button', class: 'su-primary', text: '⤓ Télécharger le PDF', onclick: () => exportAttestationPdf(current, pair.student, pair.pfmp).catch(error => alert(error.message)) }),
           admin ? el('button', { type: 'button', class: 'su-primary', text: '⎙ Imprimer l’attestation', onclick: () => exportAttestationPdf(current, pair.student, pair.pfmp, 'print').catch(error => alert(error.message)) }) : null) : null));
   }
@@ -786,17 +786,17 @@
   async function exportExamPdf(exam, st, activity, ev, total) {
     const Pdf = await jsPDF(), doc = new Pdf();
     let y = addLines(doc, `${exam.label} — ${exam.title}`, 20, 18, 'bold');
-    y = addLines(doc, `${st.lastName} ${st.firstName} · ${st.className}`, y + 3, 12, 'bold');
+    y = addLines(doc, `${st.lastName} ${st.firstName}\u00a0· ${st.className}`, y + 3, 12, 'bold');
     if (activity) y = addLines(doc, `Activité : ${activity.title}`, y);
     y = addLines(doc, `Note automatique pondérée : ${total.toFixed(2)} /20`, y + 3, 13, 'bold');
     exam.competencies.forEach(c => { const r = K.competencyResult(ev, c);
       y = addLines(doc, `${c.code} — ${c.title} (${r.evaluated ? (r.factor * 20).toFixed(2) + '/20' : r.excluded ? 'Non évalué' : 'À évaluer'})`, y + 5, 12, 'bold');
       const v3 = ev.scoring === 'v3', placed = v3 ? K.tasksCriteria(c) : K.criteriaByTask(c), notes = ev.notes || {}, keyOf = (i, j) => v3 ? K.taskCriterionKey(c, i, j) : K.criterionKey(c, j);
-      c.tasks.forEach((t, i) => { y = addLines(doc, `${ev.tasks[`${c.code}-task-${i}`] || '—'} · ${t}`, y, 9, 'bold');
-        placed.byTask[i].forEach(j => { y = addLines(doc, `      ${ev.criteria[keyOf(i, j)] || '—'} · ${c.criteria[j]}`, y, 9); const cn = (notes[`crit-${keyOf(i, j)}`] || '').trim(); if (cn) y = addLines(doc, `            Précision : ${cn}`, y, 9); });
+      c.tasks.forEach((t, i) => { y = addLines(doc, `${ev.tasks[`${c.code}-task-${i}`] || '—'}\u00a0· ${t}`, y, 9, 'bold');
+        placed.byTask[i].forEach(j => { y = addLines(doc, `      ${ev.criteria[keyOf(i, j)] || '—'}\u00a0· ${c.criteria[j]}`, y, 9); const cn = (notes[`crit-${keyOf(i, j)}`] || '').trim(); if (cn) y = addLines(doc, `            Précision : ${cn}`, y, 9); });
         const note = (notes[K.taskNoteKey(c, i)] || '').trim(); if (note) y = addLines(doc, `      Précision : ${note}`, y, 9); });
-      if (placed.common.length) { y = addLines(doc, 'Commun à toutes les tâches :', y, 9, 'bold'); placed.common.forEach(j => { y = addLines(doc, `      ${ev.criteria[K.criterionKey(c, j)] || '—'} · ${c.criteria[j]}`, y, 9); }); }
-      if (K.hasLegacy(ev, c)) { y = addLines(doc, 'Ancienne grille :', y, 9); c.legacyCriteria.forEach((t, i) => { y = addLines(doc, `${ev.criteria[K.legacyKey(c, i)] || '—'} · ${t}`, y, 9); }); } });
+      if (placed.common.length) { y = addLines(doc, 'Commun à toutes les tâches :', y, 9, 'bold'); placed.common.forEach(j => { y = addLines(doc, `      ${ev.criteria[K.criterionKey(c, j)] || '—'}\u00a0· ${c.criteria[j]}`, y, 9); }); }
+      if (K.hasLegacy(ev, c)) { y = addLines(doc, 'Ancienne grille :', y, 9); c.legacyCriteria.forEach((t, i) => { y = addLines(doc, `${ev.criteria[K.legacyKey(c, i)] || '—'}\u00a0· ${t}`, y, 9); }); } });
     if (ev.appreciation) { y = addLines(doc, 'Appréciation', y + 5, 12, 'bold'); addLines(doc, ev.appreciation, y, 10); }
     doc.save(`${exam.key}-${K.pdfName(st.lastName + '-' + st.firstName)}.pdf`);
   }
