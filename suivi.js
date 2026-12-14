@@ -247,7 +247,7 @@
       el('section', { class: 'su-exam-cards' }, K.exams.map(e => el('article', {}, el('header', {}, el('span', { text: e.label }), el('b', { text: 'Coef. ' + e.coefficient })),
         el('h4', { text: e.title }), el('p', { text: e.competencies.map(c => c.code).join(' · ') }), el('small', { text: plural(e.competencies.length, 'compétence') })))),
       el('section', { class: 'su-levels' }, el('h4', { text: 'Niveaux d’acquisition · N1 à N4' }),
-        el('div', {}, K.levels.map((l, i) => el('article', { style: `border-top-color:${l.color}` }, el('header', {}, el('span', { style: `background:${l.color}`, text: l.code }), el('b', { text: l.title }), el('small', { text: Math.round(l.factor * 100) + '%' })), el('p', { text: K.levelDescriptions[i] }))))));
+        el('div', {}, K.levels.map((l, i) => el('article', { style: `border-top-color:${l.color};--su-niveau:${l.color}` }, el('header', {}, el('span', { style: `background:${l.color}`, text: l.code }), el('b', { text: l.title }), el('small', { text: Math.round(l.factor * 100) + '%' })), el('p', { text: K.levelDescriptions[i] }))))));
   }
 
   // ───────── 02 Classes ─────────
