@@ -53,7 +53,7 @@
     let visible = 0;
     root.querySelectorAll('.activity-card[data-activity-group-id]').forEach(function (card) {
       const action = card.querySelector('button[onclick^="grade("]');
-      const id = action && action.getAttribute('onclick').match(/grade\('([^']+)'\)/);
+      const id = action && action.getAttribute('onclick').match(/grade\(['"]([^'"]+)['"]\)/);
       const activity = id && state.activities.find(function (entry) { return entry.id === id[1]; });
       const pupils = activity ? assignedStudents(activity, card.dataset.activityGroupId) : [];
       const shown = Boolean(activity) && (selection === 'all' ||
