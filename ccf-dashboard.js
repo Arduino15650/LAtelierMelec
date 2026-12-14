@@ -92,7 +92,7 @@
     document.querySelectorAll('#activitiesView .online-activity-card').forEach(card=>{
       const editButton=card.querySelector('button[onclick^="editActivity("]');
       if(!editButton)return;
-      const match=editButton.getAttribute('onclick').match(/editActivity\('([^']+)'\)/);
+      const match=editButton.getAttribute('onclick').match(/editActivity\(['"]([^'"]+)['"]\)/);
       if(!match)return;
       // Un seul bouton « Modifier » : il ouvre l'activité avec le groupe de la carte déjà choisi
       // (l'ancien bouton « Associer des élèves » faisait la même chose).
