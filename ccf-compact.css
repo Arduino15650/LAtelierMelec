@@ -3,7 +3,7 @@
 #ccfView .ccf-submenu{min-height:42px;padding:8px 16px;border:1px solid #7caede;border-radius:999px;background:#dcecff;color:#123d67;font:700 14px/1.2 Inter,"Segoe UI",Arial,sans-serif;cursor:pointer}
 #ccfView .ccf-submenu:hover,#ccfView .ccf-submenu:focus-visible{background:#c4e1ff;outline:2px solid #e5a13a;outline-offset:2px}
 #ccfView .ccf-submenu.active{background:#155e9e;color:#fff;border-color:#155e9e}
-#ccfView .ccf-compact-filters{display:grid;grid-template-columns:minmax(170px,1fr) minmax(220px,1.4fr) minmax(190px,1.1fr);gap:12px;align-items:start;padding:15px!important;margin-bottom:12px;overflow:visible!important}
+#ccfView .ccf-compact-filters{display:grid;grid-template-columns:minmax(220px,1.4fr) minmax(190px,1.1fr);gap:12px;align-items:start;padding:15px!important;margin-bottom:12px;overflow:visible!important}
 #ccfView .ccf-compact-filters .field{min-width:0}
 #ccfView .ccf-compact-filters :is(select,summary){min-width:0;max-width:100%}
 #ccfView .ccf-compact-groups .scope-choices{display:flex;flex-wrap:wrap;gap:6px}
@@ -41,5 +41,5 @@
 #ccfView .char-count{margin-top:2px;font-size:12px}
 #ccfView .ccf-scroll-hint{display:none;margin:0 0 6px;color:#dcecff;font-size:12px}
 #ccfView .ccf-empty{padding:16px;color:#173b5d}
-@media(max-width:900px){#ccfView .ccf-compact-filters{grid-template-columns:repeat(2,minmax(0,1fr))}#ccfView .ccf-compact-students{grid-column:1/-1}#ccfView .ccf-scroll-hint{display:block}}
+@media(max-width:900px){#ccfView .ccf-compact-filters{grid-template-columns:repeat(2,minmax(0,1fr))}#ccfView .ccf-scroll-hint{display:block}}
 @media(max-width:600px){#ccfView .ccf-submenus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#ccfView .ccf-submenu:first-child{grid-column:1/-1}#ccfView .ccf-submenu{min-width:0;padding:8px}#ccfView .ccf-compact-filters{grid-template-columns:minmax(0,1fr);padding:11px!important}#ccfView .ccf-compact-students{grid-column:auto}#ccfView .ccf-student-picker-body{width:100%;max-height:min(300px,45dvh)}#ccfView .ccf-compact-table th,#ccfView .ccf-compact-table td{padding:7px 8px}}
