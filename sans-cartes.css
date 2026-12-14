@@ -1,0 +1,223 @@
+/* Sans cartes (14/12/2026) : les coffrets blancs/crème des espaces enseignant et élève sont supprimés.
+   Le contenu est posé directement sur le fond vert de l'atelier et structuré par des filets fins,
+   des en-têtes de section et une grille serrée. Seuls les tableaux de données gardent une surface
+   sombre légère. Les documents à imprimer (fiche, contrat, PDF) restent blancs.
+   Chargé en dernier sur enseignant.html et eleve.html. Préfixe :not(#sc-…) = priorité sur les feuilles précédentes. */
+:root {
+  --sc-texte: #edf3ef;
+  --sc-doux: #b3cbc2;
+  --sc-filet: rgba(237, 243, 239, .16);
+  --sc-filet-fort: rgba(237, 243, 239, .34);
+  --sc-surface: rgba(3, 20, 17, .55);
+  --sc-survol: rgba(237, 243, 239, .05);
+  --sc-accent: #ffb25e;
+  --sc-champ: rgba(237, 243, 239, .07);
+}
+
+/* 1. Plus aucune carte : fond, ombre, arrondi et contour retirés */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(
+  .panel, .teach-card, .activity-card, .portal-panel, .student-pane, .bo-note, .referential-section, .referential-section-body,
+  .block-card, .task-line, .tableau-atelier, .ta-coffret, .ta-cote, .cloud-card, .excel-import, .grade-picker, .student-feedback,
+  .summary-panel, .empty, .su-page section, .su-page article, .su-page .su-card, .student-group-item, .student-group-item-body,
+  .group-assignment, .portal-list > *, .student-tp-card, .aud, .aud-carte, .aud-bloc, .mag-panel, .magasin-panel, .period-panel,
+  .criteria-box, .ta-ligne, .ta-comp, .ta-afficheur, .ta-compteur, .stats, .stat, .teach-head, .teach-row.teach-class-inline, .activity-group, .activity-class, .class-card, .classes-list > *, .access-panel, .access-card, .devis-card,
+  .outils-carte, .tools-card, .pfmp-card, [class*="-card"]:not(button):not(.ccf-pill):not(.score-card), [class*="-coffret"]
+):not(.print-sheet):not(.contract-document):not(.print-sheet *):not(.contract-document *) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+}
+/* Bandes jaunes/noires et reflets posés sur les anciennes cartes : retirés */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(.panel, .teach-card, .tableau-atelier, .student-pane, .activity-card, .portal-panel, .su-page article, [class*="-card"]:not(button))::before,
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(.panel, .teach-card, .tableau-atelier, .student-pane, .activity-card, .portal-panel, [class*="-card"]:not(button))::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* 2. Sections : séparées par un filet, sans marge perdue */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content > .view > :is(.panel, .teach-card, .bo-note, .referential-section, section), #studentDashboard > .student-pane) {
+  margin: 0 !important;
+  padding: 18px 0 20px !important;
+  border-top: 1px solid var(--sc-filet-fort) !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(.panel, .teach-card) :is(.panel, .teach-card, article, .block-card, .task-line, .activity-card) {
+  padding: 12px 0 !important;
+  border-top: 1px solid var(--sc-filet) !important;
+}
+
+/* 3. Texte clair partout dans le contenu (les pastilles, boutons, champs et documents gardent leurs couleurs) */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(h2, h3, h4, h5, h6, p, li, dt, dd, th, td, label, summary, legend, figcaption, small, strong, b, em, i, span, div, a, output, time, caption):not(button, button *, select, option, input, textarea, [class*="lcd"], [class*="lcd"] *, [class*="pill"], [class*="pill"] *, [class*="badge"], [class*="badge"] *, [class*="chip"], [class*="chip"] *, .tag, .tag *, .code, .unit, .su-levels header span, .attitudes span, .ta-barre *, .ta-legende i, .print-sheet *, .contract-document *, .score-badge, .page-head h1, .page-head h1 *, svg *, canvas, [data-sc-garde], [data-sc-garde] *) {
+  color: var(--sc-texte) !important;
+  -webkit-text-fill-color: var(--sc-texte) !important;
+  text-shadow: none !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(small, .meta, .muted, .hint, [class*="-hint"], [class*="-help"], .field-help, .official-reference, .activities-description, th, .ta-compteur span, .summary-meta, figcaption):not(button *, [class*="pill"] *, [class*="badge"] *, .print-sheet *, .contract-document *) {
+  color: var(--sc-doux) !important;
+  -webkit-text-fill-color: var(--sc-doux) !important;
+}
+
+/* 4. En-têtes de section : capitales espacées, accent orange, filet dessous */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(.panel-title, .panel > h2, .teach-card > h2, .teach-card > header h2, .ta-surtitre, .ta-cote > h2, .classes-title, .student-pane > h2) {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font: 800 13px/1.3 "Archivo", system-ui, sans-serif !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase !important;
+  color: var(--sc-accent) !important;
+  -webkit-text-fill-color: var(--sc-accent) !important;
+}
+
+/* 5. Champs : sombres, contour clair, texte clair */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea):not(.print-sheet *, .contract-document *) {
+  background: var(--sc-champ) !important;
+  background-image: none !important;
+  color: var(--sc-texte) !important;
+  -webkit-text-fill-color: var(--sc-texte) !important;
+  border: 1px solid var(--sc-filet-fort) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--sc-accent) 50%), linear-gradient(135deg, var(--sc-accent) 50%, transparent 50%) !important;
+  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50% !important;
+  background-size: 6px 6px !important;
+  background-repeat: no-repeat !important;
+  background-color: var(--sc-champ) !important;
+  padding-right: 34px !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) option { color: #14110f !important; -webkit-text-fill-color: #14110f !important; background: #fff !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(input, textarea)::placeholder { color: #8fa9a0 !important; -webkit-text-fill-color: #8fa9a0 !important; opacity: 1; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(input, select, textarea):focus-visible { outline: 2px solid var(--sc-accent) !important; outline-offset: 1px; }
+
+/* 6. Boutons secondaires blancs : contour clair sur fond transparent (le jaune principal et les onglets actifs restent) */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(.button, button:not([class]), .portal-button.secondary, .button.secondary, .button.ghost):not(.primary, .active, [aria-pressed="true"], [aria-selected="true"], [aria-current], .danger, .print-sheet *, .contract-document *) {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--sc-texte) !important;
+  -webkit-text-fill-color: var(--sc-texte) !important;
+  border: 1px solid var(--sc-filet-fort) !important;
+  box-shadow: none !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(.button, button:not([class])):not(.primary, .active, [aria-pressed="true"], [aria-selected="true"], [aria-current], .danger):hover {
+  background: var(--sc-survol) !important;
+  border-color: var(--sc-texte) !important;
+}
+
+/* 7. Tableaux : seule surface conservée, sombre et légère, lignes à filets */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(.table-wrap, table):not(.print-sheet *, .contract-document *) {
+  background: var(--sc-surface) !important;
+  border: 1px solid var(--sc-filet) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) .table-wrap table { border: 0 !important; background: none !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(th, td):not(.print-sheet *, .contract-document *) {
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sc-filet) !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) th:not(.print-sheet *, .contract-document *) {
+  font: 800 12px/1.3 "Archivo", system-ui, sans-serif !important;
+  letter-spacing: .1em !important;
+  text-transform: uppercase !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(thead, thead tr):not(.print-sheet *, .contract-document *) { background: rgba(237, 243, 239, .05) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) tbody tr:not(.print-sheet *, .contract-document *) { background: none !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) tbody tr:hover { background: var(--sc-survol) !important; }
+
+/* 8. Listes repliables (référentiel, groupes) : lignes à filet au lieu de barres blanches */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) details > summary {
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 14px 0 !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) details > summary > span:last-child:not(:first-child):not(.unit, .ref-comp-badge, .code) {
+  font: 700 13px/1.3 "Archivo", system-ui, sans-serif !important;
+  color: var(--sc-doux) !important;
+  -webkit-text-fill-color: var(--sc-doux) !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(.referential-section, .student-group-item) {
+  padding: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--sc-filet-fort) !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) .referential-section:first-of-type { border-top: 1px solid var(--sc-filet-fort) !important; }
+
+/* 9. Espace : en-têtes de page et accueil resserrés (plus de bandeau vide) */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body main.shell .content .page-head { margin-bottom: 14px !important; padding-bottom: 0 !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .home-screen { padding-top: 18px !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .home-hero { min-height: 0 !important; height: auto !important; padding: 0 !important; margin: 0 0 16px !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier { padding: 0 !important; margin: 0 !important; border-top: 1px solid var(--sc-filet-fort) !important; }
+
+/* 10. Effets électriques au survol : la ligne survolée « s'allume » (barre de courant à gauche,
+   balayage lumineux), les boutons s'entourent d'un halo, les filets de section se chargent. */
+@keyframes sc-courant { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+@keyframes sc-etincelle { 0%, 100% { opacity: .55; } 45% { opacity: 1; } 50% { opacity: .35; } 55% { opacity: 1; } }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(tbody tr, details > summary, .portal-list > *, .student-tp-card, .activity-card, .ta-activite, .ta-ligne, .block-card, .task-line, .su-page article, .student-group-item, .aud-carte) {
+  position: relative;
+  transition: box-shadow .18s ease, background-color .18s ease;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(tbody tr, details > summary, .portal-list > *, .student-tp-card, .activity-card, .ta-activite, .ta-ligne, .block-card, .task-line, .su-page article, .student-group-item, .aud-carte):hover {
+  background-color: rgba(98, 214, 255, .06) !important;
+  background-image: linear-gradient(90deg, transparent 0, rgba(98, 214, 255, .16) 45%, rgba(255, 213, 0, .14) 55%, transparent 100%) !important;
+  background-size: 40% 100% !important;
+  background-repeat: no-repeat !important;
+  animation: sc-courant 1.1s linear infinite;
+  box-shadow: inset 3px 0 0 #ffd500, inset 0 -1px 0 rgba(98, 214, 255, .75), 0 6px 22px -14px rgba(98, 214, 255, .9) !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(button, .button, a.button):not(:disabled) {
+  transition: box-shadow .16s ease, border-color .16s ease, transform .16s ease;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) :is(button, .button, a.button):not(:disabled):hover {
+  box-shadow: 0 0 0 1px #ffd500, 0 0 12px rgba(255, 213, 0, .55), 0 0 26px rgba(98, 214, 255, .35) !important;
+  border-color: #ffd500 !important;
+  transform: translateY(-1px);
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content > .view > :is(.panel, .teach-card, .bo-note, section), #studentDashboard > .student-pane) {
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content > .view > :is(.panel, .teach-card, .bo-note, section), #studentDashboard > .student-pane):hover {
+  border-top-color: rgba(98, 214, 255, .9) !important;
+  box-shadow: 0 -1px 0 rgba(98, 214, 255, .5), 0 -8px 18px -12px rgba(98, 214, 255, .9) !important;
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content > .view > :is(.panel, .teach-card, section), #studentDashboard > .student-pane):hover :is(.panel-title, .panel > h2, .teach-card > h2, .student-pane > h2, .ta-surtitre) {
+  text-shadow: 0 0 10px rgba(255, 178, 94, .75) !important;
+  animation: sc-etincelle 1.6s ease-in-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) * { animation: none !important; transform: none !important; }
+}
+
+/* 11. Cas particuliers relevés au contrôle */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .ta-toutes { color: var(--sc-accent) !important; -webkit-text-fill-color: var(--sc-accent) !important; background: none !important; border: 0 !important; border-bottom: 1px solid var(--sc-accent) !important; border-radius: 0 !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body main.shell .content :is(.ref-comp-badge, .unit, .code) { background: #ffd500 !important; color: #14110f !important; -webkit-text-fill-color: #14110f !important; border: 0 !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body main.shell .content .attitudes span { background: none !important; border: 1px solid var(--sc-filet-fort) !important; color: var(--sc-texte) !important; -webkit-text-fill-color: var(--sc-texte) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #studentsView .student-groups-panel .group-member-row,
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #studentsView .group-member-row { background: var(--sc-champ) !important; border: 1px solid var(--sc-filet-fort) !important; border-radius: 6px !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #studentsView .group-member-row span { color: var(--sc-texte) !important; -webkit-text-fill-color: var(--sc-texte) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #studentsView .group-member-row.already-linked { background: none !important; border-style: dashed !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #studentsView .group-member-row.already-linked span { color: var(--sc-doux) !important; -webkit-text-fill-color: var(--sc-doux) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #studentsView .group-member-row:has(input:checked) { background: #ffd500 !important; border-color: #ffd500 !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #studentsView .group-member-row:has(input:checked) span { color: #14110f !important; -webkit-text-fill-color: #14110f !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body main.shell .content .student-group-chip { background: rgba(98, 214, 255, .14) !important; border: 1px solid rgba(98, 214, 255, .55) !important; color: var(--sc-texte) !important; -webkit-text-fill-color: var(--sc-texte) !important; }
+/* Accueil : lignes « à reprendre » et cadrans sans fond, aiguilles claires */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-lignes { gap: 0 !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-ligne { border-bottom: 1px solid var(--sc-filet) !important; padding: 12px 8px !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-comp { border: 1px solid var(--sc-filet) !important; border-radius: 8px !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier :is(.ta-grad, .ta-aiguille) { stroke: var(--sc-texte) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-axe { fill: var(--sc-texte) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-jauge { background: rgba(237, 243, 239, .14) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-barre { border-color: rgba(237, 243, 239, .5) !important; box-shadow: 0 0 18px -6px rgba(98, 214, 255, .6) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-barre span + span { border-left-color: rgba(0, 0, 0, .35) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-compteurs { border-color: var(--sc-filet-fort) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-compteurs > * { border-left-color: var(--sc-filet) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier :is(.ta-surtitre, .ta-cote h2, .ta-ajour, .ta-rien) { border-bottom-color: var(--sc-filet-fort) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-compteur b { color: var(--sc-texte) !important; -webkit-text-fill-color: var(--sc-texte) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier .ta-comp:hover { border-color: #62d6ff !important; box-shadow: 0 0 0 1px rgba(98, 214, 255, .5), 0 0 22px -4px rgba(98, 214, 255, .8) !important; }
