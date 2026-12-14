@@ -356,7 +356,7 @@
       message.textContent = quotes.length ? 'Vos devis sont enregistrés automatiquement et visibles par votre enseignant.' : 'Aucun devis pour l’instant. Créez votre premier devis.';
       const list = el('div', { class: 'devis-list' }, quotes.map(quote => el('button', { type: 'button', class: 'devis-entry', onclick: () => showQuote(quote.id) },
         el('span', { class: 'devis-entry-title', text: quote.project || 'Devis sans objet' }),
-        el('span', { class: 'devis-entry-meta', text: suppliersLabel(quote) + ' · ' + quote.number }),
+        el('span', { class: 'devis-entry-meta', text: suppliersLabel(quote) + '\u00a0· ' + quote.number }),
         el('span', { class: 'devis-entry-meta' }, el('b', { text: euro.format(Number(quote.total_ttc) || 0) + ' TTC' }), quote.locked_at ? el('span', { class: 'devis-chip devis-locked', text: '🔒 Verrouillé par l’enseignant' }) : null))));
       fill(content, 
         el('div', { class: 'devis-toolbar' }, el('button', { type: 'button', class: 'portal-button devis-primary', text: '＋ Nouveau devis', onclick: () => showQuote(null) })),
