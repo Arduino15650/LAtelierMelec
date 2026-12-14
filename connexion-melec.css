@@ -27,6 +27,9 @@ html body:not(#cx-a):not(#cx-b):not(#cx-c) #cloudGate .cloud-home-link svg { wid
 html body:not(#cx-a):not(#cx-b):not(#cx-c) #cloudGate .cloud-home-link:hover { border-color: #ff8a1e; box-shadow: 0 0 0 2px rgba(255, 138, 30, .3); }
 html body:not(#cx-a):not(#cx-b):not(#cx-c) #cloudGate .cx-head { display: flex !important; align-items: center !important; gap: 12px !important; margin: 0 52px 2px 0 !important; padding: 0 !important; }
 html body:not(#cx-a):not(#cx-b):not(#cx-c) #cloudGate section > h1 { margin: 0 0 10px 52px !important; padding: 0 !important; }
+/* Sans formulaire affiché (conflit de sauvegarde, onglet en pause, reconnexion) : le message passe sous l'icône au lieu de la chevaucher. */
+html body:not(#cx-a):not(#cx-b):not(#cx-c) #cloudGate .cloud-card:not(:has(> section:not([hidden]))) .cx-head { margin-bottom: 16px !important; }
+html body:not(#cx-a):not(#cx-b):not(#cx-c) #cloudGate .cloud-card:not(:has(> section:not([hidden]))) .cx-head .cx-icon { margin-bottom: 0 !important; }
 
 /* ---------- Espace élève : #studentAuth ---------- */
 html body:not(#cx-a):not(#cx-b):not(#cx-c) #studentAuth {

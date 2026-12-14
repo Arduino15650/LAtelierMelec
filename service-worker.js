@@ -19,6 +19,9 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   // Ne jamais mettre en cache les réponses privées de Supabase.
   if (new URL(event.request.url).origin !== self.location.origin) return;
+  // Version publiée (lue toutes les 5 minutes avec ?t=…) : toujours le réseau, jamais de copie gardée,
+  // sinon une nouvelle copie s'ajouterait au cache à chaque vérification.
+  if (/\/version\.json$/.test(new URL(event.request.url).pathname)) return;
   // Un script ou une feuille de style reçus sous forme de page HTML (fichier absent pendant une mise en ligne)
   // ne sont jamais gardés : sinon la page resterait blanche tant que le cache n'est pas vidé.
   const attenduHtml = event.request.mode === 'navigate' || /\.html?$/.test(new URL(event.request.url).pathname);
