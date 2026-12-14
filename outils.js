@@ -737,7 +737,7 @@
     tabs.append(button);
     const message = el('p', { class: 'portal-small', role: 'status', 'aria-live': 'polite' });
     const content = el('div', { class: 'ot-space' });
-    const pane = el('section', { id: 'studentToolsPane', class: 'student-pane ot-pane' }, el('h2', { text: 'Mes outils · CV et lettres de motivation' }), message, content);
+    const pane = el('section', { id: 'studentToolsPane', class: 'student-pane ot-pane' }, el('h2', { text: 'Mes outils\u00a0· CV et lettres de motivation' }), message, content);
     pane.hidden = true;
     dashboard.append(pane);
     const savedBodies = new Map();

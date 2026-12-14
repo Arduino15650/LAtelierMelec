@@ -154,7 +154,7 @@ html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g
 html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body :is(main.shell .content, #studentDashboard) .referential-section:first-of-type { border-top: 1px solid var(--sc-filet-fort) !important; }
 
 /* 9. Espace : en-têtes de page et accueil resserrés (plus de bandeau vide) */
-html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body main.shell .content .page-head { margin-bottom: 14px !important; padding-bottom: 0 !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body main.shell .content .page-head { margin-bottom: 14px !important; padding-bottom: 16px !important; }
 html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .home-screen { padding-top: 18px !important; }
 html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .home-hero { min-height: 0 !important; height: auto !important; padding: 0 !important; margin: 0 0 16px !important; }
 html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body #homeView .tableau-atelier { padding: 0 !important; margin: 0 !important; border-top: 1px solid var(--sc-filet-fort) !important; }
@@ -509,3 +509,14 @@ html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g
 html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q):not(#sc-r) :is(main.shell .content, #studentDashboard) :is(button, a, .button):is([class*="entry"], [class*="tile"], [class*="card"], [class*="item"], .ot-action, [class*="doc"]:not(button[class*="doc-"]):not(.ot-doc-actions *)) { border-radius: 10px !important; }
 /* Parcours en 4 étapes : le numéro ne recouvre plus le texte */
 html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q):not(#sc-r) #studentDashboard .ot-steps > li { padding: 12px 14px 12px 50px !important; position: relative !important; }
+
+/* SUIVI&PFMP sur tablette et téléphone : les rubriques s'enchaînent en capsules sur plusieurs par ligne (plus une par ligne) */
+@media (max-width: 1023px) {
+  html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q) #suiviView .su-tabs { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q) #suiviView .su-tabs :is(> button, .su-group-panel > button) { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; display: inline-flex !important; justify-content: center !important; align-items: center !important; text-align: center !important; white-space: nowrap !important; padding-inline: 14px !important; }
+}
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q) #suiviView .su-tabs { margin-bottom: 8px !important; }
+
+/* Espace élève : Actualiser, Contacter, Déconnexion sur une même ligne (retour à la ligne seulement si la place manque) */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q) #studentDashboard .student-refresh-actions { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q) #studentDashboard .student-refresh-actions > button { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; white-space: nowrap !important; padding-inline: 12px !important; }
