@@ -117,9 +117,9 @@
       const list = element('ul');
       competence.criteria.forEach(criterion => list.append(element('li', '', criterion)));
       const knowledge = (competence.knowledge || []).map(key => MELEC.knowledge[key]).filter(Boolean);
-      if (knowledge.length) fold.append(element('p', 'student-reference-detail', 'Connaissances associées : ' + knowledge.join(' · ')));
+      if (knowledge.length) fold.append(element('p', 'student-reference-detail', 'Connaissances associées : ' + knowledge.join('\u00a0· ')));
       const attitudes = (competence.attitudes || []).map(key => key + ' — ' + (MELEC.attitudes[key] || '')).filter(Boolean);
-      if (attitudes.length) fold.append(element('p', 'student-reference-detail', 'Attitudes professionnelles : ' + attitudes.join(' · ')));
+      if (attitudes.length) fold.append(element('p', 'student-reference-detail', 'Attitudes professionnelles : ' + attitudes.join('\u00a0· ')));
       fold.append(list);
       competencies.append(fold);
     });
