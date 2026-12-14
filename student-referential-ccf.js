@@ -82,7 +82,7 @@
   }).observe(dashboard, { attributes: true, attributeFilter: ['hidden'] });
 
   function renderReference() {
-    message.textContent = MELEC.source.title + ' · ' + MELEC.source.publication;
+    message.textContent = MELEC.source.title + '\u00a0· ' + MELEC.source.publication;
     const blocks = element('details', 'student-reference-fold');
     blocks.append(element('summary', '', 'Blocs professionnels et unités'));
     const blockList = element('div', 'student-reference-grid');
