@@ -1,26 +1,11 @@
 (function () {
   'use strict';
+  // Téléphone et tablette : le bouton « ☰ Menu » vit dans la barre haute, à côté du bouton Quitter,
+  // au lieu d'occuper une bande entière sous l'en-tête (environ 90 px gagnés en haut de chaque écran).
   const button = document.getElementById('mobileMenuToggle');
   const header = document.querySelector('.topbar');
-  const home = document.getElementById('homeView');
-  if (!button || !header || !home) return;
-
-  function placeMenu() {
-    const intro = document.body.classList.contains('home-active') &&
-      !home.classList.contains('hidden') ? home.querySelector('.home-intro') : null;
-    const heading = intro && intro.querySelector('h1');
-    if (heading) {
-      if (button.parentElement !== intro || button.previousElementSibling !== heading) {
-        heading.after(button);
-      }
-    } else if (button.previousElementSibling !== header) {
-      header.after(button);
-    }
-  }
-
-  new MutationObserver(placeMenu).observe(home, { childList: true });
-  new MutationObserver(placeMenu).observe(document.body, {
-    attributes: true, attributeFilter: ['class']
-  });
-  placeMenu();
+  if (!button || !header) return;
+  const exit = document.getElementById('mobileExitButton');
+  if (exit && exit.parentElement === header) header.insertBefore(button, exit);
+  else header.appendChild(button);
 })();
