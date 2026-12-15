@@ -312,9 +312,12 @@
   <div id="toast" class="toast"></div>
   <script>/* Code chargé seulement à l'ouverture du menu concerné (Devis élèves, CV et lettres, Audience) :
      l'espace enseignant s'ouvre plus vite. À la publication, chaque groupe devient un seul fichier assemblé. */
-  window.MELEC_LAZY={"devis":["devis.js?v=20261123-legrand"],"outils":["outils-rendu.js?v=20261211-trad","outils-pdf.js?v=20261211-adr","outils-exemples.js?v=20261124-4","outils-import.js?v=20261211-import","outils.js?v=20261211-nettoyer"],"audience":["audience-tableau.js?v=20261207-par-site"]};
+  window.MELEC_LAZY={"devis":["devis.js?v=20261123-legrand"],"outils":["outils-rendu.js?v=20261211-trad","outils-pdf.js?v=20261211-adr","outils-exemples.js?v=20261124-4","outils-import.js?v=20261211-import","outils.js?v=20261211-nettoyer"],"audience":["audience-tableau.js?v=20261207-par-site"],"suivi":["pfmp.js?v=20261015-charge","suivi-core.js?v=20261015-suivi","suivi.js?v=20261211-purge"]};
   (function(){var pending={};window.melecLoad=function(name){if(pending[name])return pending[name];var files=window.MELEC_LAZY[name]||[];pending[name]=files.reduce(function(chain,src){return chain.then(function(){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=function(){delete pending[name];if(window.MelecVersion)window.MelecVersion.verifier(true);reject(new Error('Chargement impossible : vérifiez la connexion, ou affichez la nouvelle version du site si elle est proposée.'))};document.body.appendChild(s)})})},Promise.resolve());return pending[name]};
-  document.addEventListener('DOMContentLoaded',function(){var view=document.getElementById('audienceView');if(!view)return;var watch=function(){if(!view.classList.contains('hidden'))window.melecLoad('audience').catch(function(){})};new MutationObserver(watch).observe(view,{attributes:true,attributeFilter:['class']});watch()})})();</script>
+  document.addEventListener('DOMContentLoaded',function(){var view=document.getElementById('audienceView');if(!view)return;var watch=function(){if(!view.classList.contains('hidden'))window.melecLoad('audience').catch(function(){})};new MutationObserver(watch).observe(view,{attributes:true,attributeFilter:['class']});watch()});
+  // SUIVI&PFMP (pfmp, suivi-core, suivi) : chargés à la première ouverture de leur vue, puis la vue est rouverte
+  // (bascule synchrone de la classe hidden : les modules ouvrent leur vue en observant cette classe).
+  document.addEventListener('DOMContentLoaded',function(){var ids=['suiviView','pfmpView'],done=false;var watch=function(){if(done)return;var open=ids.map(function(id){return document.getElementById(id)}).filter(function(v){return v&&!v.classList.contains('hidden')});if(!open.length)return;done=true;window.melecLoad('suivi').then(function(){open.forEach(function(v){if(!v.classList.contains('hidden')){v.classList.add('hidden');v.classList.remove('hidden')}})},function(){done=false})};ids.forEach(function(id){var v=document.getElementById(id);if(v)new MutationObserver(watch).observe(v,{attributes:true,attributeFilter:['class']})});watch()})})();</script>
   <script src="referential.js?v=20261012-bo"></script>
   <script src="notation.js"></script>
   <script src="app.js?v=20261016-domaines2"></script>
@@ -333,16 +336,13 @@
   <script src="pdf-compress.js?v=20261013-1"></script>
   <script src="menus-groupes.js?v=20261207-un-seul-menu"></script>
   <script src="teaching-space.js?v=20261211-purge"></script>
-  <script src="pfmp.js?v=20261015-charge"></script>
-  <script src="suivi-core.js?v=20261015-suivi"></script>
-  <script src="suivi.js?v=20261211-purge"></script>
   <script src="magasin.js?v=20261215a"></script>
   <script src="pdf-generator-v2.js?v=20260911-1"></script>
   <script src="melec-mfa.js?v=20261013-obligatoire1"></script>
-  <script src="cloud-sync.js?v=20261214a"></script>
+  <script src="cloud-sync.js?v=20261215a"></script>
   <script src="mot-de-passe.js?v=20261124-2"></script>
   <script src="registre.js?v=20261015-base"></script>
-  <script src="purge-classe.js?v=20261211-purge"></script>
+  <script src="purge-classe.js?v=20261215a"></script>
   <script src="activity-reuse.js?v=20260930-competences1"></script>
   <script src="activity-overview-filter.js?v=20261215a"></script>
   <script src="evaluation-student-filter.js?v=20260928-2"></script>
