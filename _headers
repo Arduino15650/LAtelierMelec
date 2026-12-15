@@ -26,3 +26,28 @@
 # Correcteur des CV et lettres : le dossier porte la version de Grammalecte, son contenu ne change pas.
 /vendor/grammalecte-2.3.0/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Polices auto-hébergées : elles ne changent pas de contenu sous le même nom.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images (logo, icônes, fonds) : un mois en cache.
+/*.webp
+  Cache-Control: public, max-age=2592000
+/*.png
+  Cache-Control: public, max-age=2592000
+
+# Bibliothèques PDF, Word et Excel chargées à part : une semaine en cache
+# (les pages les appellent avec un numéro de version, ?v=…, changé à chaque mise à jour).
+/pdf.min.mjs
+  Cache-Control: public, max-age=604800
+/pdf.worker.min.mjs
+  Cache-Control: public, max-age=604800
+/pdf-lib.min.js
+  Cache-Control: public, max-age=604800
+/jspdf.umd.min.js
+  Cache-Control: public, max-age=604800
+/docx.min.js
+  Cache-Control: public, max-age=604800
+/xlsx.full.min.js
+  Cache-Control: public, max-age=604800

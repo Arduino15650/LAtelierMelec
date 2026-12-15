@@ -1,9 +1,20 @@
-# Seule la page d'accueil (présentation publique) est ouverte aux moteurs de recherche.
+# La page d'accueil (présentation publique) et les mentions légales sont ouvertes aux moteurs de recherche,
+# avec les styles, scripts et images dont l'accueil a besoin pour s'afficher comme chez un visiteur.
 # Les espaces élève et enseignant, les documents de TP et les catalogues restent exclus.
 User-agent: *
 Allow: /$
+Allow: /index.html$
+Allow: /mentions-legales.html
 Allow: /sitemap.xml
+Allow: /index-
+Allow: /coupures.js
+Allow: /manifest.webmanifest
 Allow: /logo-bac-pro-melec-v3.png
+Allow: /logo-bac-pro-melec-v3.webp
+Allow: /logo-melec-192.webp
+Allow: /background-melec-tools.webp
+Allow: /icon-
+Allow: /fonts/
 Disallow: /
 
 Sitemap: https://latelier.melec-addict.fr/sitemap.xml
