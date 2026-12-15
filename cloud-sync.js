@@ -445,7 +445,9 @@
       } catch { /* stockage indisponible : la déconnexion continue */ }
     }
     clearSession();
-    window.MelecPfmpForget?.();
+    // Annuaire PFMP : module chargé à la demande ; s'il n'a pas été ouvert, on efface quand même sa copie locale.
+    if (window.MelecPfmpForget) window.MelecPfmpForget();
+    else { try { indexedDB.deleteDatabase('melec-pfmp'); } catch { /* rien à effacer */ } }
     userId = '';
     revision = 0;
     conflicted = false;

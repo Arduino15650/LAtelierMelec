@@ -73,7 +73,7 @@
     try { reg = registryPart(className); } catch (error) { errors.push('Registre : ' + error.message); }
     try { base = await rpc('inventaire', className); }
     catch (error) { errors.push(/melec_purge_classe|PGRST202|404|not find|n’existe|does not exist/i.test(error.message) ? 'Base en ligne : la fonction de purge n’est pas encore installée.' : 'Base en ligne : ' + error.message); }
-    try { suivi = window.MelecSuivi ? await window.MelecSuivi.purgeClass(className, false) : null; if (!suivi) throw new Error('module absent.'); }
+    try { if (!window.MelecSuivi && typeof window.melecLoad === 'function') await window.melecLoad('suivi'); suivi = window.MelecSuivi ? await window.MelecSuivi.purgeClass(className, false) : null; if (!suivi) throw new Error('module absent.'); }
     catch (error) { errors.push('SUIVI&PFMP : ' + error.message); }
     if (!node.isConnected) return;
     const empty = !errors.length && [reg.bilan, base, suivi.bilan].every(o => Object.values(o).every(v => typeof v !== 'number' || v === 0));
