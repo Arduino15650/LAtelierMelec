@@ -328,7 +328,7 @@
     async function open() {
       if (!loaded) fill(root, el('div', { class: 'teach-card', text: 'Connexion au magasin…' }));
       try { await Promise.all([load(), loadCounts(), rpc('store_version').then(v => { version = v; })]); }
-      catch (error) { online = false; if (!loaded) { fill(root, el('div', { class: 'teach-card' }, el('h2', { text: 'Accès équipe' }), el('p', { text: 'Magasin indisponible : ' + error.message }))); return; } }
+      catch (error) { online = false; if (!loaded) { fill(root, el('div', { class: 'teach-card' }, el('h2', { text: 'Magasin' }), el('p', { text: 'Magasin indisponible : ' + error.message }))); return; } }
       render(); schedule();
     }
     async function mutate(body, message) {
@@ -528,7 +528,7 @@
       const waiting = counts.filter(c => !c.loaded_at).length;
       keepFocus(root, () => fill(root,
         el('div', { class: 'teach-head mg-head' },
-          el('div', {}, el('span', { class: 'mg-eyebrow', text: 'Gestion du matériel électrique' }), el('h1', { text: 'Accès équipe' }), el('p', { text: 'Votre magasin. En temps réel. Un inventaire organisé : chaque entrée et sortie enregistrée.' })),
+          el('div', {}, el('span', { class: 'mg-eyebrow', text: 'Gestion du matériel électrique' }), el('h1', { text: 'Magasin' }), el('p', { text: 'Votre magasin. En temps réel. Un inventaire organisé : chaque entrée et sortie enregistrée.' })),
           el('div', { class: 'mg-head-actions' },
             // Les deux rubriques sont sur la ligne du titre, à côté des actions (une ligne de moins).
             el('div', { class: 'teach-tabs mg-sections', role: 'tablist' },
