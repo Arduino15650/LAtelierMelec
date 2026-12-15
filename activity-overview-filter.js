@@ -5,7 +5,14 @@
   if (!root || typeof renderActivities !== 'function') return;
   const fullRender = renderActivities;
   const previousShow = show;
-  let selection = '';
+  // Dernier choix d'affichage retenu d'une ouverture à l'autre.
+  const CLE_FILTRE = 'melec-activites-filtre';
+  function memorise() {
+    let valeur = '';
+    try { valeur = localStorage.getItem(CLE_FILTRE) || ''; } catch (e) { valeur = ''; }
+    return ['all', 'evaluated', 'pending'].includes(valeur) ? valeur : '';
+  }
+  let selection = memorise();
 
   function picker() {
     const section = document.createElement('section');
@@ -19,6 +26,7 @@
     section.querySelector('select').value = selection;
     section.querySelector('select').addEventListener('change', function (event) {
       selection = event.target.value;
+      try { if (selection) localStorage.setItem(CLE_FILTRE, selection); else localStorage.removeItem(CLE_FILTRE); } catch (e) { /* stockage indisponible */ }
       window.melecActivityEvaluationFilter = selection;
       renderActivities();
     });
@@ -105,8 +113,8 @@
   window.renderActivities = renderActivities;
 
   show = function (name) {
-    if (name === 'activities') selection = '';
-    if (name !== 'editor') window.melecActivityEvaluationFilter = '';
+    if (name === 'activities') selection = memorise();
+    if (name !== 'editor') window.melecActivityEvaluationFilter = name === 'activities' ? selection : '';
     return previousShow.apply(this, arguments);
   };
   window.show = show;

@@ -30,6 +30,7 @@
     const allActivities=Array.isArray(state.activities)?state.activities:[];
     const classes=[...new Set(allStudents.map(student=>student.className).filter(Boolean))]
       .sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+    if(!choice.className&&!choice.choisi){let r='';try{r=localStorage.getItem('melec-derniere-classe')||''}catch{}if(classes.includes(r))choice.className=r}
     if(choice.className&&!classes.includes(choice.className)){
       choice.className='';choice.groupId='';choice.studentIds.clear();
     }
@@ -110,7 +111,8 @@
     });
     const classSelect=target.querySelector('#ccfCompactClass');
     if(classSelect)classSelect.onchange=()=>{
-      choice.className=classSelect.value;choice.groupId='';choice.studentIds.clear();renderCcfCompact();
+      choice.className=classSelect.value;choice.choisi=true;try{classSelect.value?localStorage.setItem('melec-derniere-classe',classSelect.value):localStorage.removeItem('melec-derniere-classe')}catch{}
+      choice.groupId='';choice.studentIds.clear();renderCcfCompact();
     };
     target.querySelectorAll('[data-ccf-group]').forEach(button=>button.onclick=()=>{
       choice.groupId=button.dataset.ccfGroup;choice.studentIds.clear();renderCcfCompact();
