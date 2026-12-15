@@ -763,3 +763,11 @@ html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g
 @media (max-width: 899px) {
   html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q):not(#sc-r):not(#sc-s) #homeView .home-intro h1 { display: block !important; position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
 }
+
+/* Fenêtres de connexion (enseignant, élève) : jamais plus larges que l'écran sur téléphone (connexion-melec.css donne 100vw - 24px sans tenir compte de la marge de la fenêtre) */
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q):not(#sc-r):not(#sc-s) :is(#cloudGate .cloud-card, #studentAuth) { max-width: 100% !important; box-sizing: border-box !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q):not(#sc-r):not(#sc-s) #cloudGate { grid-template-columns: minmax(0, 1fr) !important; }
+html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q):not(#sc-r):not(#sc-s) #cloudGate .cloud-card { width: min(440px, 100%) !important; }
+@media (max-width: 359px) {
+  html:not(#sc-a):not(#sc-b):not(#sc-c):not(#sc-d):not(#sc-e):not(#sc-f):not(#sc-g):not(#sc-h):not(#sc-i):not(#sc-j):not(#sc-k):not(#sc-l) body:not(#sc-m):not(#sc-n):not(#sc-o):not(#sc-p):not(#sc-q):not(#sc-r):not(#sc-s) #cloudGate .cx-kicker { font-size: 11px !important; letter-spacing: .06em !important; white-space: nowrap !important; }
+}
