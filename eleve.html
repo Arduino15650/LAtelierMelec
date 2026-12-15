@@ -162,7 +162,7 @@ var o=new MutationObserver(sync);o.observe(auth,{attributes:true,attributeFilter
   <script>
   // Rubriques Devis, Mes outils (CV et lettres), PFMP et Magasin : chargées après la connexion, quand le
   // tableau de bord s'affiche. La page de connexion n'attend plus ces 360 Ko de scripts (ordre conservé).
-  window.MELEC_LAZY={"espace":["devis.js?v=20261123-legrand","outils-rendu.js?v=20261211-trad","outils-pdf.js?v=20261211-adr","outils-exemples.js?v=20261124-4","outils-word.js?v=20261211-pays","outils-traduction.js?v=20261211-trad","outils-import.js?v=20261211-import","outils.js?v=20261214-correcteur","pfmp.js?v=20261015-charge","magasin.js?v=20261123-focus"]};
+  window.MELEC_LAZY={"espace":["devis.js?v=20261123-legrand","outils-rendu.js?v=20261211-trad","outils-pdf.js?v=20261211-adr","outils-exemples.js?v=20261124-4","outils-word.js?v=20261211-pays","outils-traduction.js?v=20261211-trad","outils-import.js?v=20261211-import","outils.js?v=20261214-correcteur","pfmp.js?v=20261015-charge","magasin.js?v=20261215a"]};
   // Déconnexion avant le chargement de la PFMP : l'annuaire gardé sur le poste est quand même effacé.
   window.MelecPfmpForget=function(){try{indexedDB.deleteDatabase('melec-pfmp')}catch(e){}};
   (function(){var pending={};window.melecLoad=function(name){if(pending[name])return pending[name];var files=window.MELEC_LAZY[name]||[];pending[name]=files.reduce(function(chain,src){return chain.then(function(){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=function(){delete pending[name];if(window.MelecVersion)window.MelecVersion.verifier(true);reject(new Error('Chargement impossible'))};document.body.appendChild(s)})})},Promise.resolve());return pending[name]};
