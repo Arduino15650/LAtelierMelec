@@ -10,7 +10,10 @@
     var NB = '\u00a0';
     var t = texte
       .replace(/(\d)\s+(?=[\p{L}%€/])/gu, '$1' + NB)
-      .replace(/\s+([=:÷×/])\s+/g, NB + '$1' + NB)
+      .replace(/\s+([=:÷×])\s+/g, NB + '$1' + NB)
+      // « / » reste collé au mot qui le précède, la ligne peut se couper après (« Ajouter / exporter »
+      // ne forme plus un seul bloc trop large pour un bouton étroit, coupé au milieu d'un mot).
+      .replace(/\s+\/\s+/g, NB + '/ ')
       .replace(/«[ \t]+/g, '«' + NB)
       .replace(/[ \t]+([•—–])[ \t]+/g, ' $1' + NB)
       .replace(/[ \t]+([»;!?])/g, NB + '$1')

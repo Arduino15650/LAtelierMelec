@@ -8,9 +8,11 @@ L'application est publiée sur Cloudflare Pages (projet `lateliermelec`, domaine
 
 ## Données
 
-Les classes, les élèves, les activités et les notes sont enregistrés dans le stockage local du navigateur utilisé. Ils ne sont pas synchronisés entre appareils. Exportez régulièrement une sauvegarde depuis l'application avant de changer d'appareil ou d'effacer les données du navigateur.
+Les données de l'enseignant (classes, élèves, activités, évaluations) sont enregistrées dans Supabase et synchronisées entre ses appareils, avec une file d'envoi locale quand la connexion est coupée. L'espace élève lit ses TP, résultats et documents depuis Supabase, selon les règles d'accès de la base. Une sauvegarde JSON peut toujours être exportée depuis l'application.
 
-Les fichiers de listes d'élèves, documents de travail et données temporaires du dossier d'origine ne font pas partie de ce dépôt public.
+Les fichiers de listes d'élèves, documents de travail et données temporaires du dossier d'origine ne font pas partie de ce dépôt.
+
+Architecture, installation, base de données, déploiement et procédure de mise à jour : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Évaluation
 
@@ -18,9 +20,10 @@ Les niveaux NE, N1, N2, N3 et N4 permettent d'évaluer la maîtrise globale des 
 
 ## Tests automatiques
 
-Les tests utilisent l’outil intégré à Node.js (version 20 ou plus), sans aucune dépendance à installer :
+Les tests utilisent l’outil intégré à Node.js (version 20 ou plus) et une base PostgreSQL de test (PGlite) :
 
 ```
+npm ci
 npm test
 ```
 
