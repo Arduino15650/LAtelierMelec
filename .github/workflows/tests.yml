@@ -6,6 +6,11 @@ on:
     branches: [main]
 
 # Les tests lisent seulement le dépôt.
+# Un nouvel envoi sur la même branche annule le contrôle devenu inutile
+# (économie des minutes GitHub Actions, quota épuisé le 21/12/2026).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 
