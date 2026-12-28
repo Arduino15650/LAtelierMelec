@@ -11,6 +11,10 @@ Le workflow [Lecture quotidienne Supabase](https://github.com/Arduino15650/LAtel
 
 La migration [github_daily_health](../../supabase/migrations/20261013183717_github_daily_health.sql) crée une fonction SQL stable, à droits de l'appelant, sans lecture de table ni écriture. Les fonctions métier, les données, les règles RLS et l'authentification restent inchangées. La migration a été appliquée à cette base lors de l'installation du workflow.
 
+## Autres bases réveillées ici
+
+La tâche « autres-bases » lit aussi, deux fois par jour, les bases **MELEC-Addict** (`ougnmqhsigsgxdiwormj`) et **Carnet de compétences** (`njhhdbykhtwaxzlevqmg`) par `public.github_daily_health()`. Leurs dépôts sont privés : leurs tâches GitHub s'arrêtent quand le quota mensuel du compte est épuisé, ce qui a provoqué la mise en pause de MELEC-Addict le 28/12/2026. Ce dépôt est public, ses exécutions ne consomment pas ce quota.
+
 ## Étape Réactiver
 
 À chaque exécution, même si la lecture échoue, GitHub reçoit une demande d'activation de ce même workflow et son état `active` est vérifié. Le jeton temporaire GitHub dispose uniquement de `actions: write`. La tâche ne crée aucun commit et ne modifie aucun fichier du site.

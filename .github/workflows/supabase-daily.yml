@@ -4,6 +4,9 @@
 # vérifie le service de connexion, puis confirme à GitHub que la tâche reste active
 # (GitHub désactive les tâches planifiées d'un dépôt sans activité depuis 60 jours).
 # En cas d'échec, GitHub envoie un e-mail au propriétaire du dépôt.
+# Les bases MELEC-Addict et Carnet de compétences sont aussi réveillées ici (tâche « autres-bases ») :
+# leurs dépôts sont privés, donc arrêtés quand le quota mensuel GitHub Actions du compte est épuisé
+# (base MELEC-Addict mise en pause le 28/12/2026). Ce dépôt est public : ses exécutions sont gratuites.
 name: Maintien en éveil Supabase
 
 on:
@@ -84,3 +87,46 @@ jobs:
           fi
           echo 'GitHub confirme que cette tâche est active.'
           echo '### Réactivation GitHub confirmée' >> "$GITHUB_STEP_SUMMARY"
+
+  autres-bases:
+    if: github.repository == 'Arduino15650/LAtelierMelec'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Clés publiques, déjà présentes dans les pages des sites : ce ne sont pas des secrets.
+          - site: MELEC-Addict
+            url: https://ougnmqhsigsgxdiwormj.supabase.co
+            cle: sb_publishable_Ie6EHlbZd6qEbQYZ8tOUgg_9cNIvhUS
+          - site: Carnet de compétences
+            url: https://njhhdbykhtwaxzlevqmg.supabase.co
+            cle: sb_publishable_qQAi-MTwV9wUrOg4M3Jj5Q_QeQAGGPs
+    steps:
+      - name: Réveil de la base (${{ matrix.site }})
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ matrix.url }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ matrix.cle }}
+          SITE: ${{ matrix.site }}
+        run: |
+          set -euo pipefail
+          # Trois lectures espacées : Supabase attend « quelques requêtes par jour ».
+          for passage in 1 2 3; do
+            reponse="$(curl --fail --silent --show-error \
+              --proto '=https' --connect-timeout 10 --max-time 30 \
+              --retry 4 --retry-delay 10 --retry-all-errors --retry-max-time 80 \
+              --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+              --header 'Accept: application/json' \
+              --header 'Cache-Control: no-cache' \
+              "$SUPABASE_URL/rest/v1/rpc/github_daily_health")" || {
+                echo "::error::$SITE ne répond pas (base en pause ?)."; exit 1; }
+            if [ "$reponse" != '"ok"' ]; then
+              echo "::error::$SITE ne renvoie pas la confirmation attendue."
+              exit 1
+            fi
+            [ "$passage" = 3 ] || sleep 5
+          done
+          echo "### $SITE : base active" >> "$GITHUB_STEP_SUMMARY"
